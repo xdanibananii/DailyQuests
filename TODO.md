@@ -39,3 +39,8 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 - [x] Potwierdzono 79 kontraktów w `npc_quests.yml` (starsza dokumentacja README mówiła o 59).
 - [x] Nether i End domyślnie wyłączone w `config.yml`.
 - [ ] Nie przeprowadzono jeszcze testów funkcjonalnych na żywym serwerze Minecraft; udany build potwierdza kompilację, nie poprawność wszystkich mechanik.
+
+
+## Cleanup puli zadań (v13)
+- Usunięto 33 banalne/zapychające zadania: krótkie spacery, zbieranie podstawowych bloków i roślin, crafting drobnych przedmiotów, jedzenie banalnych produktów oraz zabijanie zwierząt gospodarskich.
+- Migracja `quest-pool-v13.done` usuwa te konkretne ID także z istniejących serwerowych `tasks.yml`; inne customowe zadania pozostają zachowane.
