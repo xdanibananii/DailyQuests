@@ -2,6 +2,14 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
+## Zakres kolejnej aktualizacji — w trakcie wdrażania
+
+- [ ] Nowe gwiazdki: Overworld 1 ★ za zadanie, Nether 2 ★ za zadanie.
+- [ ] Osobne bonusy kompletów Overworld/Nether: +5 ★ każdy, raz dziennie; Overworld zachowuje bonus +250 XP i streak.
+- [ ] Dodano nowe zadania z umiarkowanie podniesionymi nagrodami; usunięto zadania pryzmarynowe i przygotowano migrację istniejących pul.
+- [ ] GUI pokazuje przetłumaczone nazwy materiałów celu i nagrody według języka klienta.
+- [ ] Po wdrożeniu wykonać statyczny audyt puli i test na serwerze; **niekompilowano jeszcze**.
+
 ## Priorytet 0 — bezpieczeństwo danych
 
 - [ ] **Sprawdzić mechanizm `test-reset-v2.done`.** W `DailyQuestsPlugin.onEnable()` brak znacznika powoduje `DELETE FROM player_tasks`. Ustalić, czy obecne instalacje mogą utracić postęp przy aktualizacji.
