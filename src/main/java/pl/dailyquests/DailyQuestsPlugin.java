@@ -63,7 +63,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @Override public void onEnable() {
         saveDefaultConfig();
         saveResource("tasks.yml", false);
-        File poolMarker = new File(getDataFolder(), "quest-pool-v12.done");
+        File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
         if (!poolMarker.exists()) {
             mergeDefaultTasks();
             try { poolMarker.createNewFile(); } catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika aktualizacji puli zadan: " + ex.getMessage()); }
@@ -135,12 +135,16 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
         if (currentTasks == null) currentTasks = current.createSection("tasks");
         // Remove the requested prismarine-family quests from existing server pools as well.
+        // Cleanup low-value filler tasks from existing server pools (v13).
         int removedPrismarine = 0;
+        int removedFiller = 0;
+        Set<String> fillerTaskIds = Set.of("walk_500", "walk_750", "break_granite", "break_diorite", "break_andesite", "break_gravel", "break_sand", "break_snow", "break_dead_bush", "break_fern", "break_moss", "break_brown_mushroom", "break_red_mushroom", "break_lily_pad", "break_vine", "break_seagrass", "break_kelp", "easy_craft_ladders", "easy_craft_signs", "easy_craft_boat", "craft_trapdoor", "craft_painting", "craft_composter", "craft_loom", "craft_stonecutter", "eat_cookie", "eat_melon_slice", "eat_dried_kelp", "kill_pig", "kill_cow", "kill_sheep", "kill_chicken", "kill_bat");
         for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
             ConfigurationSection existing = currentTasks.getConfigurationSection(id);
             if (existing == null) continue;
             String target = existing.getString("target", "");
             String reward = existing.getString("reward-item", "");
+            if (fillerTaskIds.contains(id)) { currentTasks.set(id, null); removedFiller++; continue; }
             if (id.toLowerCase(Locale.ROOT).contains("prismarine")
                     || target.toUpperCase(Locale.ROOT).contains("PRISMARINE")
                     || reward.toUpperCase(Locale.ROOT).contains("PRISMARINE")) {
@@ -166,7 +170,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         try {
             current.save(poolFile);
-            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych; pozostałe własne zadania zachowano.");
+            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych i " + removedFiller + " zadań niskiej jakości; pozostałe własne zadania zachowano.");
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
         }
