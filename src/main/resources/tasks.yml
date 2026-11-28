@@ -1627,17 +1627,7 @@ tasks:
     reward-xp: 550
     reward-item: GHAST_TEAR
     reward-item-amount: 2
-  nether_hoglin:
-    name: "&cPolowanie na hogliny"
-    description: "&7Pokonaj 8 hoglinów"
-    difficulty: HARD
-    type: KILL
-    dimension: NETHER
-    target: HOGLIN
-    amount: 8
-    reward-xp: 540
-    reward-item: PORKCHOP
-    reward-item-amount: 16
+
   nether_zoglin:
     name: "&cDzika bestia"
     description: "&7Pokonaj 4 zogliny"
