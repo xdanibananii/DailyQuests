@@ -131,6 +131,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (defaultTasks == null) return;
         ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
         if (currentTasks == null) currentTasks = current.createSection("tasks");
+        // Remove the requested prismarine-family quests from existing server pools as well.
+        int removedPrismarine = 0;
+        for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
+            ConfigurationSection existing = currentTasks.getConfigurationSection(id);
+            if (existing == null) continue;
+            String target = existing.getString("target", "");
+            String reward = existing.getString("reward-item", "");
+            if (id.toLowerCase(Locale.ROOT).contains("prismarine")
+                    || target.toUpperCase(Locale.ROOT).contains("PRISMARINE")
+                    || reward.toUpperCase(Locale.ROOT).contains("PRISMARINE")) {
+                currentTasks.set(id, null);
+                removedPrismarine++;
+            }
+        }
         int added = 0;
         for (String id : defaultTasks.getKeys(false)) {
             ConfigurationSection defaultsForTask = defaultTasks.getConfigurationSection(id);
@@ -149,7 +163,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         try {
             current.save(poolFile);
-            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji; własne zadania zachowano.");
+            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych; pozostałe własne zadania zachowano.");
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
         }
