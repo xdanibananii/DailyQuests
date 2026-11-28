@@ -2,6 +2,16 @@
 
 > Ten plik jest głównym punktem startowym dla każdej nowej sesji pracy nad pluginem. Przed zmianami w kodzie przeczytaj ten plik, `TODO.md`, `CHANGELOG.md` i odpowiednie pliki źródłowe. Kod i konfiguracja są nadrzędne wobec dokumentacji, jeśli występuje rozbieżność.
 
+## Bieżące niezbudowane zmiany na develop
+
+W trakcie kolejnej aktualizacji (jeszcze bez kompilacji):
+- 1 ★ za zadanie Overworld; 2 ★ za zadanie Nether.
+- +5 ★ za komplet Overworld i osobne +5 ★ za komplet Nether, zapisane idempotentnie w SQLite; bonus Overworldu nadal daje +250 XP/streak.
+- 15 nowych zadań po odfiltrowaniu kolizji ID; usunięte zadania/cele/nagrody pryzmarynowe.
+- Migracja puli przez marker `quest-pool-v10.done` dodaje nowe zadania i usuwa pryzmarynowe wpisy z istniejącego `tasks.yml`.
+- GUI ma translatable target/reward material names dla języka klienta Minecraft.
+- Zmiany są na `develop`; przed kompilacją trzeba jeszcze przejrzeć diff i sprawdzić kompatybilność API oraz statycznie YAML.
+
 ## Stan projektu
 
 - **Projekt:** DailyQuests — plugin Minecraft.
