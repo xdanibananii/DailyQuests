@@ -49,11 +49,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private SnafNpcSystem snafNpcSystem;
 
     private record TaskSlot(int slot, String taskId) { }
+    private static final class ComboPart { String type,target,label; int amount,progress; }
     private record CampfireFood(Material result, int amount) { }
     private record PendingMapHint(String mapId, long expiresAt) { }
 
     private static final class Task {
         String id, name, description, type, target, rewardItem, dimension, difficulty;
+        List<ComboPart> comboParts=new ArrayList<>();
         int amount, xp, itemAmount, progress;
         boolean claimed, requiresNether;
     }
@@ -84,6 +86,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
                 File resetMarker = new File(getDataFolder(), "test-reset-v2.done");
                 if (!resetMarker.exists()) {
@@ -270,7 +273,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         t.id=id;t.name=color(c.getString("name",id));t.description=color(c.getString("description",""));
         t.type=c.getString("type","").toUpperCase(Locale.ROOT);t.target=c.getString("target","ANY").toUpperCase(Locale.ROOT);t.dimension=c.getString("dimension","OVERWORLD").toUpperCase(Locale.ROOT);t.difficulty=c.getString("difficulty","MEDIUM").toUpperCase(Locale.ROOT);
         t.amount=Math.max(1,c.getInt("amount",1));t.xp=Math.max(0,c.getInt("reward-xp",0));
-        t.rewardItem=c.getString("reward-item","").toUpperCase(Locale.ROOT);t.itemAmount=Math.max(1,c.getInt("reward-item-amount",1));t.requiresNether=c.getBoolean("requires-nether",false);return t;
+        t.rewardItem=c.getString("reward-item","").toUpperCase(Locale.ROOT);t.itemAmount=Math.max(1,c.getInt("reward-item-amount",1));t.requiresNether=c.getBoolean("requires-nether",false);
+        if(t.type.equals("COMBO")) {
+            ConfigurationSection parts=c.getConfigurationSection("combo");
+            if(parts!=null) for(String key:parts.getKeys(false)) {
+                ConfigurationSection part=parts.getConfigurationSection(key); if(part==null)continue;
+                ComboPart cp=new ComboPart(); cp.type=part.getString("type","").toUpperCase(Locale.ROOT);
+                cp.target=part.getString("target","ANY").toUpperCase(Locale.ROOT); cp.label=color(part.getString("label",cp.type));
+                cp.amount=Math.max(1,part.getInt("amount",1)); t.comboParts.add(cp);
+            }
+            t.amount=Math.max(1,t.comboParts.size());
+        }
+        return t;
     }
 
     private String color(String s){return ChatColor.translateAlternateColorCodes('&',s==null?"":s);}
@@ -306,6 +320,41 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
+    private void loadComboProgress(UUID uuid,Task task) {
+        if(task.comboParts.isEmpty())return;
+        try(PreparedStatement q=db.prepareStatement("SELECT part,progress FROM combo_progress WHERE uuid=? AND day=? AND task_id=?")) {
+            q.setString(1,uuid.toString());q.setString(2,today());q.setString(3,task.id);
+            try(ResultSet rs=q.executeQuery()) { while(rs.next()) { int idx=rs.getInt(1); if(idx>=0&&idx<task.comboParts.size())task.comboParts.get(idx).progress=rs.getInt(2); } }
+        } catch(SQLException ex){getLogger().warning("Nie udało się odczytać postępu combo: "+ex.getMessage());}
+        task.progress=(int)task.comboParts.stream().filter(part->part.progress>=part.amount).count();
+    }
+    private void saveComboProgress(UUID uuid,Task task,int partIndex) {
+        ComboPart part=task.comboParts.get(partIndex);
+        try(PreparedStatement p=db.prepareStatement("INSERT OR REPLACE INTO combo_progress(uuid,day,task_id,part,progress) VALUES(?,?,?,?,?)")) {
+            p.setString(1,uuid.toString());p.setString(2,today());p.setString(3,task.id);p.setInt(4,partIndex);p.setInt(5,part.progress);p.executeUpdate();
+        } catch(SQLException ex){getLogger().warning("Nie udało się zapisać postępu combo: "+ex.getMessage());}
+    }
+    private void updateEvent(Player p,Task t,String type,String target,int delta) {
+        if(t.type.equals("COMBO")) { updateCombo(p,t,type,target,delta); return; }
+        if(t.type.equals(type)&&(t.target.equals("ANY")||t.target.equals(target))) update(p,t,delta);
+    }
+    private void updateCombo(Player p,Task t,String type,String target,int delta) {
+        if(delta<=0||t.claimed||!dimensionMatches(t,p.getWorld()))return;
+        List<Task> list=cache.get(p.getUniqueId()); if(list==null)list=ensureTasks(p);
+        for(int i=0;i<list.size();i++)if(list.get(i).id.equals(t.id)) {
+            Task actual=list.get(i);int before=actual.progress;
+            for(int k=0;k<actual.comboParts.size();k++) {
+                ComboPart part=actual.comboParts.get(k);
+                if(part.type.equals(type)&&(part.target.equals("ANY")||part.target.equals(target))&&part.progress<part.amount) {
+                    part.progress=Math.min(part.amount,part.progress+delta);saveComboProgress(p.getUniqueId(),actual,k);
+                }
+            }
+            actual.progress=(int)actual.comboParts.stream().filter(part->part.progress>=part.amount).count();
+            save(p.getUniqueId(),i,actual);
+            if(before<actual.amount&&actual.progress>=actual.amount)announceCompleted(p,actual);
+            break;
+        }
+    }
     private void update(Player p,Task t,int delta) {
         if(delta<=0 || !isTaskEnabled(t))return;
         List<Task> list=cache.get(p.getUniqueId());
@@ -315,26 +364,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             int before=actual.progress;
             actual.progress=Math.min(actual.amount,actual.progress+delta);
             save(p.getUniqueId(),i,actual);
-            if(before<actual.amount && actual.progress>=actual.amount){
-                ChatColor difficultyColor = switch (actual.difficulty) {
-                    case "EASY" -> ChatColor.GREEN;
-                    case "HARD" -> ChatColor.RED;
-                    default -> ChatColor.YELLOW;
-                };
-                Component announcement = Component.text("★ ", NamedTextColor.GOLD)
-                        .append(Component.text(p.getName(), NamedTextColor.WHITE))
-                        .append(Component.text(" ukończył zadanie ", NamedTextColor.GRAY))
-                        .append(LegacyComponentSerializer.legacySection().deserialize(difficultyColor + actual.name)
-                                .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
-                                        LegacyComponentSerializer.legacySection().deserialize(
-                                                actual.description == null || actual.description.isBlank()
-                                                        ? "Brak opisu zadania." : actual.description))));
-                Bukkit.broadcast(announcement);
-            }
+            if(before<actual.amount && actual.progress>=actual.amount)announceCompleted(p,actual);
             break;
         }
     }
 
+    private void announceCompleted(Player p,Task actual) {
+        ChatColor difficultyColor = switch (actual.difficulty) { case "EASY" -> ChatColor.GREEN; case "HARD" -> ChatColor.RED; default -> ChatColor.YELLOW; };
+        Component announcement = Component.text("★ ", NamedTextColor.GOLD)
+                .append(Component.text(p.getName(), NamedTextColor.WHITE))
+                .append(Component.text(" ukończył zadanie ", NamedTextColor.GRAY))
+                .append(LegacyComponentSerializer.legacySection().deserialize(difficultyColor + actual.name)
+                        .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
+                                LegacyComponentSerializer.legacySection().deserialize(actual.description==null||actual.description.isBlank()?"Brak opisu zadania.":actual.description))));
+        Bukkit.broadcast(announcement);
+    }
     private void rerollAll(CommandSender sender) {
         String day=today();
         // Preserve every task already assigned today, including for offline players.
