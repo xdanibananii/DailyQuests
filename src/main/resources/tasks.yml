@@ -2938,3 +2938,130 @@ tasks:
         type: BREAK
         target: WHEAT
         amount: 32
+
+  combo_cook_and_hunt:
+    name: "&6Łowca i kucharz"
+    description: "&7Upoluj 6 kurczaków i upiecz 8 surowych mięs"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 430
+    reward-item: COOKED_CHICKEN
+    reward-item-amount: 8
+    combo:
+      hunt:
+        label: "&cUpoluj kurczaki"
+        type: KILL
+        target: CHICKEN
+        amount: 6
+      cook:
+        label: "&6Upiecz mięso"
+        type: CRAFT
+        target: COOKED_BEEF
+        amount: 8
+  combo_wood_and_home:
+    name: "&eBudowniczy osady"
+    description: "&7Zbierz 64 deski i wytwórz 12 skrzyń"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 400
+    reward-item: CHEST
+    reward-item-amount: 8
+    combo:
+      lumber:
+        label: "&eZbierz deski"
+        type: BREAK
+        target: OAK_PLANKS
+        amount: 64
+      storage:
+        label: "&6Wytwórz skrzynie"
+        type: CRAFT
+        target: CHEST
+        amount: 12
+  combo_shepherd:
+    name: "&aPasterz"
+    description: "&7Zbierz 16 wełen i rozmnoż 4 owce"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 420
+    reward-item: WHITE_WOOL
+    reward-item-amount: 16
+    combo:
+      shear:
+        label: "&fZbierz wełnę"
+        type: BREAK
+        target: WHITE_WOOL
+        amount: 16
+      breed:
+        label: "&aRozmnoż owce"
+        type: BREED
+        target: SHEEP
+        amount: 4
+  combo_cave_explorer:
+    name: "&8Kartograf jaskiń"
+    description: "&7Wydobądź 20 węgla i 12 rud żelaza"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 460
+    reward-item: TORCH
+    reward-item-amount: 32
+    combo:
+      coal:
+        label: "&8Wydobądź węgiel"
+        type: BREAK
+        target: COAL_ORE
+        amount: 20
+      iron:
+        label: "&fWydobądź rudy żelaza"
+        type: BREAK
+        target: IRON_ORE
+        amount: 12
+  combo_nether_survivor:
+    name: "&cPróba ognia"
+    description: "&7Pokonaj 5 piglinów i zbierz 32 netherracku"
+    difficulty: HARD
+    type: COMBO
+    dimension: NETHER
+    amount: 2
+    reward-xp: 600
+    reward-item: GOLD_INGOT
+    reward-item-amount: 12
+    combo:
+      piglins:
+        label: "&cPokonaj pigliny"
+        type: KILL
+        target: PIGLIN
+        amount: 5
+      netherrack:
+        label: "&4Zbierz netherrack"
+        type: BREAK
+        target: NETHERRACK
+        amount: 32
+  combo_bastion_looter:
+    name: "&6Łupieżca Netheru"
+    description: "&7Zbierz 12 bloków pozłacanego czernitu i 16 sztabek złota"
+    difficulty: HARD
+    type: COMBO
+    dimension: NETHER
+    amount: 2
+    reward-xp: 650
+    reward-item: GOLD_INGOT
+    reward-item-amount: 10
+    combo:
+      gilded:
+        label: "&6Zbierz pozłacany czernit"
+        type: BREAK
+        target: GILDED_BLACKSTONE
+        amount: 12
+      gold:
+        label: "&eZdobądź sztabki złota"
+        type: BREAK
+        target: GOLD_INGOT
+        amount: 16
