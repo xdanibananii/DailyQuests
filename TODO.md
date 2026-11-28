@@ -8,6 +8,7 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 - [ ] Osobne bonusy kompletów Overworld/Nether: +5 ★ każdy, raz dziennie; Overworld zachowuje bonus +250 XP i streak.
 - [ ] Dodano nowe zadania z umiarkowanie podniesionymi nagrodami; usunięto zadania pryzmarynowe i przygotowano migrację istniejących pul.
 - [ ] GUI pokazuje przetłumaczone nazwy materiałów celu i nagrody według języka klienta.
+- [ ] Combo quests: dodano system dwóch (lub więcej) celów, osobny progres w SQLite, GUI i przykładowe combo. **Niekompilowano jeszcze — wymagany test serwerowy.**
 - [ ] Po wdrożeniu wykonać statyczny audyt puli i test na serwerze; **niekompilowano jeszcze**.
 
 ## Priorytet 0 — bezpieczeństwo danych
