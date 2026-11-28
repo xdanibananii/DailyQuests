@@ -1111,8 +1111,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         };
         if(t.type.equals("WALK")) return Material.LEATHER_BOOTS;
         if(t.type.equals("FISH")) return Material.FISHING_ROD;
-        Material icon=material(t.target);
-        return icon==null?Material.WRITABLE_BOOK:icon;
+        // Some crop block materials (e.g. CARROTS) are not valid ItemStack icons.
+        Material icon=switch(t.target){
+            case "CARROTS" -> Material.CARROT;
+            case "BEETROOTS" -> Material.BEETROOT;
+            default -> material(t.target);
+        };
+        return icon==null || !icon.isItem()?Material.WRITABLE_BOOK:icon;
     }
     private ItemStack make(Material mat,String name,List<String> lore){
         ItemStack item=new ItemStack(mat);ItemMeta meta=item.getItemMeta();meta.setDisplayName(name);meta.setLore(lore);item.setItemMeta(meta);return item;
