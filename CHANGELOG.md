@@ -34,3 +34,8 @@ Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 ## Starsze wersje
 
 Historia starszych zmian nie została jeszcze w całości odtworzona z commitów. Nie dopisuj niezweryfikowanych szczegółów; kolejne wpisy uzupełniaj na podstawie PR/commitów i potwierdzonych zmian.
+
+
+## Unreleased — cleanup puli
+- Usunięto 33 zadania typu filler o niskiej wartości i nudnym gameplayu.
+- Dodano migrację puli v13, która usuwa te ID z istniejących konfiguracji bez resetowania danych graczy.
