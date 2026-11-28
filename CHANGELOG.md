@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
+## [Unreleased] — prace na develop
+
+- Zmieniono gwiazdki: 1 ★ za każde odebrane zadanie Overworldu, 2 ★ za każde zadanie Netheru.
+- Komplet Overworldu i komplet Netheru liczą się oddzielnie; każdy daje dodatkowe +5 ★ raz dziennie. Bonus Overworldu zachowuje +250 XP i aktualizację streaka.
+- Dodano 15 nowych zadań (różne typy, Overworld i Nether) z umiarkowanie lepszymi nagrodami.
+- Usunięto zadania powiązane z pryzmarynem; migracja puli usuwa je także z istniejących plików serwerowych.
+- GUI pokazuje lokalizowane nazwy materiałów celu i nagród przez translacje klienta Minecraft.
+
 ## [1.1.9] — 2026-11-23
 
 - Zaktualizowano numer wersji Maven i pluginu.
