@@ -2841,7 +2841,7 @@ tasks:
     reward-xp: 360
     reward-item: COOKED_SALMON
     reward-item-amount: 8
-  nether_soul_sand:
+  nether_collect_soul_sand:
     name: "&8Ziemia dusz"
     description: "&7Zbierz 48 bloków piasku dusz"
     difficulty: MEDIUM
