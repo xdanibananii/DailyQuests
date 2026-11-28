@@ -136,8 +136,7 @@ tasks:
     reward-xp: 290
     reward-item: BAKED_POTATO
     reward-item-amount: 8
-  walk_500:
-    name: "&aMały krok dla Steve’a"
+
     description: "&7Przejdź 500 bloków"
     difficulty: EASY
     type: WALK
@@ -720,8 +719,7 @@ tasks:
     reward-item: IRON_INGOT
     reward-item-amount: 12
   # Dodatkowa pula sezonowa 1.0.1
-  break_granite:
-    name: "&aGranitowy fundament"
+
     description: "&7Wydobądź 48 bloków granitu"
     difficulty: EASY
     type: BREAK
@@ -730,8 +728,7 @@ tasks:
     reward-xp: 220
     reward-item: STONE_BRICKS
     reward-item-amount: 16
-  break_diorite:
-    name: "&aBiała skała"
+
     description: "&7Wydobądź 32 bloki diorytu"
     difficulty: EASY
     type: BREAK
@@ -740,8 +737,7 @@ tasks:
     reward-xp: 210
     reward-item: QUARTZ
     reward-item-amount: 8
-  break_andesite:
-    name: "&aSzary szlak"
+
     description: "&7Wydobądź 32 bloki andezytu"
     difficulty: EASY
     type: BREAK
@@ -800,8 +796,7 @@ tasks:
     reward-xp: 330
     reward-item: LAPIS_LAZULI
     reward-item-amount: 24
-  break_gravel:
-    name: "&aŻwirowy interes"
+
     description: "&7Zbierz 48 bloków żwiru"
     difficulty: EASY
     type: BREAK
@@ -810,8 +805,7 @@ tasks:
     reward-xp: 200
     reward-item: FLINT
     reward-item-amount: 16
-  break_sand:
-    name: "&aPiaskowy transport"
+
     description: "&7Zbierz 64 bloki piasku"
     difficulty: EASY
     type: BREAK
@@ -830,8 +824,7 @@ tasks:
     reward-xp: 220
     reward-item: BRICK
     reward-item-amount: 16
-  break_snow:
-    name: "&aZimowe zapasy"
+
     description: "&7Zbierz 48 bloków śniegu"
     difficulty: EASY
     type: BREAK
@@ -860,8 +853,7 @@ tasks:
     reward-xp: 320
     reward-item: STRING
     reward-item-amount: 16
-  break_moss:
-    name: "&aZielony zakątek"
+
     description: "&7Zbierz 32 bloki mchu"
     difficulty: EASY
     type: BREAK
@@ -1115,8 +1107,7 @@ tasks:
     reward-xp: 520
     reward-item: MAGMA_CREAM
     reward-item-amount: 8
-  kill_pig:
-    name: "&aWieprzowa dostawa"
+
     description: "&7Pokonaj 8 świń"
     difficulty: EASY
     type: KILL
@@ -1125,8 +1116,7 @@ tasks:
     reward-xp: 200
     reward-item: PORKCHOP
     reward-item-amount: 12
-  kill_cow:
-    name: "&aMięsne zamówienie"
+
     description: "&7Pokonaj 8 krów"
     difficulty: EASY
     type: KILL
@@ -1135,8 +1125,7 @@ tasks:
     reward-xp: 220
     reward-item: BEEF
     reward-item-amount: 12
-  kill_sheep:
-    name: "&aWełniany interes"
+
     description: "&7Pokonaj 8 owiec"
     difficulty: EASY
     type: KILL
@@ -1145,8 +1134,7 @@ tasks:
     reward-xp: 210
     reward-item: MUTTON
     reward-item-amount: 12
-  kill_chicken:
-    name: "&aDrobiowy obiad"
+
     description: "&7Pokonaj 10 kurczaków"
     difficulty: EASY
     type: KILL
@@ -1879,8 +1867,7 @@ tasks:
     reward-xp: 310
     reward-item: CHERRY_PLANKS
     reward-item-amount: 24
-  break_brown_mushroom:
-    name: "&aGrzybowe zbiory"
+
     description: "&7Zbierz 16 brązowych grzybów"
     difficulty: EASY
     type: BREAK
@@ -1889,8 +1876,7 @@ tasks:
     reward-xp: 220
     reward-item: MUSHROOM_STEW
     reward-item-amount: 4
-  break_red_mushroom:
-    name: "&aCzerwone kapelusze"
+
     description: "&7Zbierz 16 czerwonych grzybów"
     difficulty: EASY
     type: BREAK
@@ -1899,8 +1885,7 @@ tasks:
     reward-xp: 220
     reward-item: MUSHROOM_STEW
     reward-item-amount: 4
-  break_lily_pad:
-    name: "&aWodne liście"
+
     description: "&7Zbierz 16 lilii wodnych"
     difficulty: EASY
     type: BREAK
@@ -1909,8 +1894,7 @@ tasks:
     reward-xp: 220
     reward-item: OAK_BOAT
     reward-item-amount: 2
-  break_vine:
-    name: "&aPnącza dżungli"
+
     description: "&7Zbierz 32 pnącza"
     difficulty: EASY
     type: BREAK
@@ -1919,8 +1903,7 @@ tasks:
     reward-xp: 220
     reward-item: SHEARS
     reward-item-amount: 1
-  break_fern:
-    name: "&aLeśna wyprawa"
+
     description: "&7Zbierz 24 paprocie"
     difficulty: EASY
     type: BREAK
@@ -1929,8 +1912,7 @@ tasks:
     reward-xp: 210
     reward-item: BONE_MEAL
     reward-item-amount: 16
-  break_dead_bush:
-    name: "&aPustynne krzewy"
+
     description: "&7Zbierz 16 uschniętych krzewów"
     difficulty: EASY
     type: BREAK
@@ -1939,8 +1921,7 @@ tasks:
     reward-xp: 210
     reward-item: STICK
     reward-item-amount: 32
-  break_seagrass:
-    name: "&aPodwodna łąka"
+
     description: "&7Zbierz 32 wodorosty"
     difficulty: EASY
     type: BREAK
@@ -1949,8 +1930,7 @@ tasks:
     reward-xp: 220
     reward-item: KELP
     reward-item-amount: 24
-  break_kelp:
-    name: "&aMorski zbiór"
+
     description: "&7Zbierz 48 wodorostów kelp"
     difficulty: EASY
     type: BREAK
@@ -2069,8 +2049,7 @@ tasks:
     reward-xp: 370
     reward-item: GOLDEN_APPLE
     reward-item-amount: 1
-  kill_bat:
-    name: "&aNocny obserwator"
+
     description: "&7Spotkaj i pokonaj 5 nietoperzy"
     difficulty: EASY
     type: KILL
@@ -2259,8 +2238,7 @@ tasks:
     reward-xp: 490
     reward-item: BOWL
     reward-item-amount: 8
-  eat_dried_kelp:
-    name: "&aMorska przekąska"
+
     description: "&7Zjedz 24 suszone wodorosty"
     difficulty: EASY
     type: EAT
@@ -2342,8 +2320,7 @@ tasks:
     reward-xp: 350
     reward-item: HONEYCOMB
     reward-item-amount: 8
-  craft_stonecutter:
-    name: "&6Precyzja kamieniarza"
+
     description: "&7Wytwórz 3 kamieniarze"
     difficulty: EASY
     type: CRAFT
@@ -2352,8 +2329,7 @@ tasks:
     reward-xp: 240
     reward-item: IRON_INGOT
     reward-item-amount: 6
-  craft_loom:
-    name: "&dTkacki warsztat"
+
     description: "&7Wytwórz 4 krosna"
     difficulty: EASY
     type: CRAFT
@@ -2362,8 +2338,7 @@ tasks:
     reward-xp: 240
     reward-item: WHITE_WOOL
     reward-item-amount: 16
-  craft_composter:
-    name: "&aKompost dla królestwa"
+
     description: "&7Wytwórz 4 kompostowniki"
     difficulty: EASY
     type: CRAFT
@@ -2392,8 +2367,7 @@ tasks:
     reward-xp: 350
     reward-item: ARROW
     reward-item-amount: 24
-  craft_trapdoor:
-    name: "&6Sekretne przejście"
+
     description: "&7Wytwórz 16 klap"
     difficulty: EASY
     type: CRAFT
@@ -2402,8 +2376,7 @@ tasks:
     reward-xp: 220
     reward-item: OAK_PLANKS
     reward-item-amount: 24
-  craft_painting:
-    name: "&aGaleria Steve'a"
+
     description: "&7Wytwórz 8 obrazów"
     difficulty: EASY
     type: CRAFT
@@ -2432,8 +2405,7 @@ tasks:
     reward-xp: 350
     reward-item: RAIL
     reward-item-amount: 24
-  eat_cookie:
-    name: "&6Słodka przerwa"
+
     description: "&7Zjedz 16 ciastek"
     difficulty: EASY
     type: EAT
@@ -2452,8 +2424,7 @@ tasks:
     reward-xp: 320
     reward-item: PUMPKIN
     reward-item-amount: 4
-  eat_melon_slice:
-    name: "&aOwocowy odpoczynek"
+
     description: "&7Zjedz 16 kawałków arbuza"
     difficulty: EASY
     type: EAT
@@ -2512,8 +2483,7 @@ tasks:
     reward-xp: 490
     reward-item: HONEY_BOTTLE
     reward-item-amount: 4
-  walk_750:
-    name: "&dSzlak odkrywcy"
+
     description: "&7Przejdź 750 bloków"
     difficulty: EASY
     type: WALK
@@ -2608,8 +2578,7 @@ tasks:
     reward-xp: 210
     reward-item: BREAD
     reward-item-amount: 5
-  easy_craft_ladders:
-    name: "&6Drabina do nieba"
+
     description: "&7Wytwórz 12 drabin"
     difficulty: EASY
     type: CRAFT
@@ -2619,8 +2588,7 @@ tasks:
     reward-xp: 220
     reward-item: STICK
     reward-item-amount: 16
-  easy_craft_signs:
-    name: "&eTabliczkowy szyfr"
+
     description: "&7Wytwórz 8 tabliczek"
     difficulty: EASY
     type: CRAFT
@@ -2630,8 +2598,7 @@ tasks:
     reward-xp: 210
     reward-item: OAK_PLANKS
     reward-item-amount: 12
-  easy_craft_boat:
-    name: "&bRejs po przygodę"
+
     description: "&7Wytwórz 2 dębowe łódki"
     difficulty: EASY
     type: CRAFT
