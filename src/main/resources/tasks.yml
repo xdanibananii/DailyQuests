@@ -2941,7 +2941,7 @@ tasks:
 
   combo_cook_and_hunt:
     name: "&6Łowca i kucharz"
-    description: "&7Upoluj 6 kurczaków i upiecz 8 surowych mięs"
+    description: "&7Upoluj 6 kurczaków i wytwórz 8 pieczonych wołowin"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -3046,7 +3046,7 @@ tasks:
         amount: 32
   combo_bastion_looter:
     name: "&6Łupieżca Netheru"
-    description: "&7Zbierz 12 bloków pozłacanego czernitu i 16 sztabek złota"
+    description: "&7Zbierz 12 bloków pozłacanego czernitu i pokonaj 4 pigliny"
     difficulty: HARD
     type: COMBO
     dimension: NETHER
@@ -3063,5 +3063,5 @@ tasks:
       gold:
         label: "&eZdobądź sztabki złota"
         type: BREAK
-        target: GOLD_INGOT
-        amount: 16
+        target: PIGLIN
+        amount: 4
