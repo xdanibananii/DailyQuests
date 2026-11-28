@@ -4,6 +4,16 @@ Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
 ## [Unreleased] — prace na develop
 
+## [Unreleased] — combo quest system
+
+- Added combo tasks with multiple independent objectives and shared rewards.
+- Combo objectives track progress separately in SQLite and persist across restarts.
+- The daily GUI displays each objective and its individual progress; the task completes only when every objective is complete.
+- Added examples: swim + fish cod, mine iron + craft iron pickaxes, breed animals + harvest wheat.
+- Migration marker bumped to quest-pool-v11.done.
+
+
+
 - Zmieniono gwiazdki: 1 ★ za każde odebrane zadanie Overworldu, 2 ★ za każde zadanie Netheru.
 - Komplet Overworldu i komplet Netheru liczą się oddzielnie; każdy daje dodatkowe +5 ★ raz dziennie. Bonus Overworldu zachowuje +250 XP i aktualizację streaka.
 - Dodano 15 nowych zadań (różne typy, Overworld i Nether) z umiarkowanie lepszymi nagrodami.
