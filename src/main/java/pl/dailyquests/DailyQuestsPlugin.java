@@ -826,14 +826,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return task != null && isDimensionEnabled(task.dimension)
                 && (!task.requiresNether || isDimensionEnabled("NETHER"));
     }
-
     private boolean dimensionMatches(Task t, World world) {
         if (!isTaskEnabled(t)) return false;
+
+        // Nether quests are challenges by objective, not by location.
+        // Once Nether quests are enabled, players can complete their block,
+        // kill, fishing, and other tracked objectives in any dimension.
+        if (t.dimension.equals("NETHER")) return true;
+
         String actual=world.getEnvironment().name();
         String required=t.dimension.equals("END") ? "THE_END" : t.dimension;
         return required.equals("OVERWORLD") ? actual.equals("NORMAL") : required.equals(actual);
     }
-
     private String weekKey(){java.time.temporal.WeekFields wf=java.time.temporal.WeekFields.ISO;LocalDate d=LocalDate.now(zone);return d.get(wf.weekBasedYear())+"-W"+String.format(Locale.ROOT,"%02d",d.get(wf.weekOfWeekBasedYear()));}
     private boolean claimDailySetBonus(Player player,String dimension) {
         try(PreparedStatement statement=db.prepareStatement(
