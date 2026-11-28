@@ -61,7 +61,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @Override public void onEnable() {
         saveDefaultConfig();
         saveResource("tasks.yml", false);
-        File poolMarker = new File(getDataFolder(), "quest-pool-v9.done");
+        File poolMarker = new File(getDataFolder(), "quest-pool-v10.done");
         if (!poolMarker.exists()) {
             mergeDefaultTasks();
             try { poolMarker.createNewFile(); } catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika aktualizacji puli zadan: " + ex.getMessage()); }
@@ -83,6 +83,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS weekly_tasks (uuid TEXT NOT NULL, week TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, challenge_id TEXT NOT NULL DEFAULT '', PRIMARY KEY(uuid,week))");
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
                 File resetMarker = new File(getDataFolder(), "test-reset-v2.done");
                 if (!resetMarker.exists()) {
@@ -771,6 +772,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private String weekKey(){java.time.temporal.WeekFields wf=java.time.temporal.WeekFields.ISO;LocalDate d=LocalDate.now(zone);return d.get(wf.weekBasedYear())+"-W"+String.format(Locale.ROOT,"%02d",d.get(wf.weekOfWeekBasedYear()));}
+    private boolean claimDailySetBonus(Player player,String dimension) {
+        try(PreparedStatement statement=db.prepareStatement(
+                "INSERT OR IGNORE INTO daily_set_rewards(uuid,day,dimension) VALUES(?,?,?)")) {
+            statement.setString(1,player.getUniqueId().toString());
+            statement.setString(2,today());
+            statement.setString(3,dimension);
+            return statement.executeUpdate()==1;
+        } catch(SQLException ex) {
+            getLogger().warning("Nie udało się zapisać bonusu za komplet "+dimension+": "+ex.getMessage());
+            return false;
+        }
+    }
+
     private void incrementCompleted(UUID uuid){try(PreparedStatement p=db.prepareStatement("INSERT INTO player_stats(uuid,total_completed) VALUES(?,1) ON CONFLICT(uuid) DO UPDATE SET total_completed=total_completed+1")){p.setString(1,uuid.toString());p.executeUpdate();}catch(SQLException e){getLogger().warning(e.getMessage());}}
     private void updateStreak(Player p) {
         String day = today();
@@ -1073,6 +1087,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             lore.add(progressBar(t.progress,t.amount));
             lore.add(ChatColor.WHITE.toString()+t.progress+ChatColor.GRAY+" / "+ChatColor.WHITE+t.amount);
             lore.add("");
+            lore.add(ChatColor.DARK_GRAY+"CEL");
+            if(!t.target.equals("ANY")) lore.add(ChatColor.AQUA+"✦ "+t.target);
+            lore.add("");
             lore.add(ChatColor.DARK_GRAY+"NAGRODA");
             lore.add(ChatColor.GREEN+"✦ "+t.xp+" XP");
             if(!t.rewardItem.isBlank()) lore.add(ChatColor.AQUA+"✦ "+t.itemAmount+"x "+t.rewardItem);
@@ -1080,14 +1097,27 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             lore.add(status);
             ItemStack taskItem=make(t.claimed?Material.LIME_STAINED_GLASS_PANE:(t.progress>=t.amount?Material.GOLD_BLOCK:icon),ChatColor.WHITE+t.name,lore);
             Material rewardMaterial=material(t.rewardItem);
-            if(rewardMaterial!=null && !t.rewardItem.isBlank()) {
+            if((rewardMaterial!=null && !t.rewardItem.isBlank()) || !t.target.equals("ANY")) {
                 List<Component> translatedLore=new ArrayList<>();
                 String rewardPrefix=ChatColor.AQUA+"✦ "+t.itemAmount+"x "+t.rewardItem;
+                String targetPrefix=ChatColor.AQUA+"✦ "+t.target;
                 for(String line:lore) {
-                    if(line.equals(rewardPrefix))
+                    if(rewardMaterial!=null && line.equals(rewardPrefix))
                         translatedLore.add(Component.text("✦ "+t.itemAmount+"x ",NamedTextColor.AQUA)
                                 .append(Component.translatable(rewardMaterial.getTranslationKey())));
-                    else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
+                    else if(line.equals(targetPrefix)) {
+                        Material targetMaterial=material(t.target);
+                        if(targetMaterial!=null) translatedLore.add(Component.text("✦ ",NamedTextColor.AQUA)
+                                .append(Component.translatable(targetMaterial.getTranslationKey())));
+                        else {
+                            EntityType targetEntity;
+                            try { targetEntity=EntityType.valueOf(t.target); }
+                            catch(Exception ignored) { targetEntity=null; }
+                            if(targetEntity!=null) translatedLore.add(Component.text("✦ ",NamedTextColor.AQUA)
+                                    .append(Component.translatable(targetEntity.translationKey())));
+                            else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
+                        }
+                    } else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
                 }
                 ItemMeta taskMeta=taskItem.getItemMeta();
                 taskMeta.lore(translatedLore);
@@ -1452,9 +1482,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         incrementCompleted(p.getUniqueId());
         Material reward=material(t.rewardItem);
         if(reward!=null){ItemStack item=new ItemStack(reward,t.itemAmount);Map<Integer,ItemStack> overflow=p.getInventory().addItem(item);overflow.values().forEach(it->p.getWorld().dropItemNaturally(p.getLocation(),it));}
-        p.sendMessage(ChatColor.GREEN+"Odebrano nagrode za: "+ChatColor.RESET+t.name);
-        boolean all=tasks.size()==requiredTaskCount()&&tasks.stream().allMatch(x->x.claimed);
-        if(all){p.giveExp(250);updateStreak(p);crateSystem.awardStars(p,5);p.sendMessage(ChatColor.GOLD+"Ukończyłeś wszystkie "+tasks.size()+" zadań! Bonus: 250 XP i +5 gwiazdek do skrzynki.");}
+        p.sendMessage(ChatColor.GREEN+"Odebrano nagrodę za: "+ChatColor.RESET+t.name);
+        int taskStars=t.dimension.equals("NETHER")?2:1;
+        crateSystem.awardStars(p,taskStars);
+        p.sendMessage(ChatColor.GOLD+"Za zadanie otrzymujesz "+taskStars+" ★");
+        for(String setDimension : List.of("OVERWORLD","NETHER")) {
+            List<Task> setTasks=tasks.stream().filter(x->x.dimension.equals(setDimension)).toList();
+            if(setTasks.isEmpty() || setTasks.stream().anyMatch(x->!x.claimed)) continue;
+            if(claimDailySetBonus(p,setDimension)) {
+                crateSystem.awardStars(p,5);
+                if(setDimension.equals("OVERWORLD")) { p.giveExp(250); updateStreak(p); }
+                String label=setDimension.equals("NETHER")?"kompletu Netheru":"kompletu zadań dziennych";
+                p.sendMessage(ChatColor.GOLD+"Ukończyłeś "+label+"! Bonus: +5 ★"
+                        +(setDimension.equals("OVERWORLD")?" i 250 XP.":"."));
+            }
+        }
         open(p);
     }
     @EventHandler public void onDrag(InventoryDragEvent e){if(TITLE.equals(e.getView().getTitle()))e.setCancelled(true);}
