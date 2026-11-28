@@ -3,6 +3,7 @@
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
 ## [Unreleased] — prace na develop
+- Zadania Netheru (niszczenie bloków, zabijanie mobów, łowienie i inne śledzone cele) można zaliczać w dowolnym wymiarze, gdy Nether jest aktywowany.
 
 ## [Unreleased] — combo quest system
 
