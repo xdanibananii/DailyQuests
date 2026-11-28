@@ -337,7 +337,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
     private void updateEvent(Player p,Task t,String type,String target,int delta) {
         if(t.type.equals("COMBO")) { updateCombo(p,t,type,target,delta); return; }
-        if(t.type.equals(type)&&(t.target.equals("ANY")||t.target.equals(target))) update(p,t,delta);
+        if(t.type.equals(type)&&(t.target.equals("ANY")||t.target.equals(target)||(t.target.equals("KELP_PLANT")&&target.equals("KELP")))) update(p,t,delta);
     }
     private void updateCombo(Player p,Task t,String type,String target,int delta) {
         if(delta<=0||t.claimed||!dimensionMatches(t,p.getWorld()))return;
