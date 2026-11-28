@@ -2874,3 +2874,67 @@ tasks:
     reward-xp: 560
     reward-item: GOLD_INGOT
     reward-item-amount: 12
+
+  combo_swim_and_fish:
+    name: "&bWyprawa rybaka"
+    description: "&7Przepłyń 100 bloków i wyłów 8 dorszy"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 450
+    reward-item: COOKED_COD
+    reward-item-amount: 8
+    combo:
+      swim:
+        label: "&bPrzepłyń bloki"
+        type: SWIM
+        target: ANY
+        amount: 100
+      fish:
+        label: "&eWyłów dorsze"
+        type: FISH
+        target: COD
+        amount: 8
+  combo_miner_and_smith:
+    name: "&6Górnik i kowal"
+    description: "&7Wydobądź 20 rud żelaza i wytwórz 4 żelazne kilofy"
+    difficulty: HARD
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 520
+    reward-item: IRON_INGOT
+    reward-item-amount: 16
+    combo:
+      mine:
+        label: "&7Wydobądź rudy żelaza"
+        type: BREAK
+        target: IRON_ORE
+        amount: 20
+      craft:
+        label: "&fWytwórz żelazne kilofy"
+        type: CRAFT
+        target: IRON_PICKAXE
+        amount: 4
+  combo_farmer:
+    name: "&aGospodarz"
+    description: "&7Rozmnoż 3 zwierzęta i zbierz 32 pszenice"
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    amount: 2
+    reward-xp: 420
+    reward-item: BREAD
+    reward-item-amount: 16
+    combo:
+      breed:
+        label: "&aRozmnoż zwierzęta"
+        type: BREED
+        target: ANY
+        amount: 3
+      harvest:
+        label: "&eZbierz pszenicę"
+        type: BREAK
+        target: WHEAT
+        amount: 32
