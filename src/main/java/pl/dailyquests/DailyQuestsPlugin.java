@@ -1128,7 +1128,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                             try { targetEntity=EntityType.valueOf(t.target); }
                             catch(Exception ignored) { targetEntity=null; }
                             if(targetEntity!=null) translatedLore.add(Component.text("✦ ",NamedTextColor.AQUA)
-                                    .append(Component.translatable(targetEntity.translationKey())));
+                                    .append(Component.translatable(targetEntity.getTranslationKey())));
                             else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
                         }
                     } else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
