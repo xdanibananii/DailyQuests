@@ -1147,7 +1147,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             lore.add(ChatColor.WHITE.toString()+t.progress+ChatColor.GRAY+" / "+ChatColor.WHITE+t.amount);
             lore.add("");
             lore.add(ChatColor.DARK_GRAY+"CEL");
-            if(!t.target.equals("ANY")) lore.add(ChatColor.AQUA+"✦ "+t.target);
+            if(t.type.equals("COMBO")) {
+                lore.add(ChatColor.LIGHT_PURPLE+"✦ ZADANIE COMBO");
+                for(ComboPart part:t.comboParts) lore.add((part.progress>=part.amount?ChatColor.GREEN:ChatColor.YELLOW)+"• "+ChatColor.WHITE+ChatColor.stripColor(part.label)+ChatColor.GRAY+" ("+part.progress+"/"+part.amount+")");
+            } else if(!t.target.equals("ANY")) lore.add(ChatColor.AQUA+"✦ "+t.target);
             lore.add("");
             lore.add(ChatColor.DARK_GRAY+"NAGRODA");
             lore.add(ChatColor.GREEN+"✦ "+t.xp+" XP");
@@ -1305,15 +1308,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         int amount = (brokenType == Material.KELP || brokenType == Material.KELP_PLANT)
                 ? countKelpSegments(e.getBlock()) : 1;
         updateWeekly(e.getPlayer(),"BREAK",type,amount);
-        for(Task t:ensureTasks(e.getPlayer()))if(t.type.equals("BREAK")&&dimensionMatches(t,e.getBlock().getWorld())
-                &&(t.target.equals("ANY")||t.target.equals(type)
-                ||(t.target.equals("KELP_PLANT")&&type.equals("KELP"))))update(e.getPlayer(),t,amount);
+        for(Task t:ensureTasks(e.getPlayer()))if(dimensionMatches(t,e.getBlock().getWorld()))
+            updateEvent(e.getPlayer(),t,"BREAK",type,amount);
     }
     @EventHandler public void onKill(EntityDeathEvent e){
         Player p=e.getEntity().getKiller();if(p==null)return;
         String type=e.getEntityType().name();
         updateWeekly(p,"KILL",type,1);
-        for(Task t:ensureTasks(p))if(t.type.equals("KILL")&&dimensionMatches(t,e.getEntity().getWorld())&&(t.target.equals("ANY")||t.target.equals(type)))update(p,t,1);
+        for(Task t:ensureTasks(p))if(dimensionMatches(t,e.getEntity().getWorld()))updateEvent(p,t,"KILL",type,1);
     }
     private long countCraftedItems(Player player, Material material) {
         long total = 0;
@@ -1353,9 +1355,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         String type = result.name();
         updateWeekly(player, "CRAFT", type, amount);
         for (Task task : ensureTasks(player)) {
-            if (task.type.equals("CRAFT") && (task.target.equals("ANY") || task.target.equals(type))) {
-                update(player, task, amount);
-            }
+            updateEvent(player,task,"CRAFT",type,amount);
         }
     }
 
