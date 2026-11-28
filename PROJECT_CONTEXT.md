@@ -10,6 +10,7 @@ W trakcie kolejnej aktualizacji (jeszcze bez kompilacji):
 - 15 nowych zadań po odfiltrowaniu kolizji ID; usunięte zadania/cele/nagrody pryzmarynowe.
 - Migracja puli przez marker `quest-pool-v10.done` dodaje nowe zadania i usuwa pryzmarynowe wpisy z istniejącego `tasks.yml`.
 - GUI ma translatable target/reward material names dla języka klienta Minecraft.
+- Combo quest system: task type COMBO with multiple objectives; per-part progress persisted in SQLite `combo_progress`, shown in GUI, completes only when all parts complete. Pool examples include SWIM+FISH COD, BREAK IRON_ORE+CRAFT IRON_PICKAXE, BREED+BREAK WHEAT. Marker `quest-pool-v11.done`.
 - Zmiany są na `develop`; przed kompilacją trzeba jeszcze przejrzeć diff i sprawdzić kompatybilność API oraz statycznie YAML.
 
 ## Stan projektu
