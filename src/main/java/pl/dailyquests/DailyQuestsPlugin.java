@@ -209,6 +209,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                     if(task==null || !isTaskEnabled(task)) continue;
                     task.progress=rs.getInt(2);
                     task.claimed=rs.getInt(3)==1;
+                    loadComboProgress(uuid,task);
                     List<Task> destination=task.dimension.equals("NETHER")?nether:base;
                     int limit=task.dimension.equals("NETHER")?requiredNether:requiredBase;
                     if(destination.size()<limit) destination.add(task);
@@ -1415,14 +1416,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         String caughtType = caught.getItemStack().getType().name();
         updateWeekly(e.getPlayer(),"FISH",caughtType,1);
         for(Task t:ensureTasks(e.getPlayer()))
-            if(t.type.equals("FISH") && dimensionMatches(t,e.getPlayer().getWorld())
-                    && (t.target.equals("ANY") || t.target.equals(caughtType))) update(e.getPlayer(),t,1);
+            if(dimensionMatches(t,e.getPlayer().getWorld())) updateEvent(e.getPlayer(),t,"FISH",caughtType,1);
     }
     
-    @EventHandler public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))if(t.type.equals("EAT")&&(t.target.equals("ANY")||t.target.equals(e.getItem().getType().name())))update(e.getPlayer(),t,1);}
-    @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))if(t.type.equals("ENCHANT"))update(e.getEnchanter(),t,1);}
-    @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))if(t.type.equals("BREED")&&(t.target.equals("ANY")||t.target.equals(e.getEntity().getType().name())))update(p,t,1);}}
-    @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))if(t.type.equals("ANVIL"))update(p,t,1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))if(t.type.equals("TRADE"))update(p,t,1);}}
+    @EventHandler public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))updateEvent(e.getPlayer(),t,"EAT",e.getItem().getType().name(),1);}
+    @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
+    @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
+    @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"ANVIL","ANY",1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"TRADE","ANY",1);}}
     @EventHandler public void onMove(PlayerMoveEvent e){
         if(e.getTo()==null)return;
         Player player=e.getPlayer();
@@ -1450,7 +1450,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         String movementType=swimming?"SWIM":"WALK";
         updateWeekly(player,movementType,"ANY",blocks);
         for(Task task:ensureTasks(player)) {
-            if(task.type.equals(movementType)&&dimensionMatches(task,to.getWorld())) update(player,task,blocks);
+            if(dimensionMatches(task,to.getWorld())) updateEvent(player,task,movementType,"ANY",blocks);
         }
     }
     @EventHandler public void onInventoryClick(InventoryClickEvent e){
