@@ -2,8 +2,12 @@
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
+## [1.1.10] — 2026-11-29
+- Zadania Netheru można zaliczać w dowolnym wymiarie (blokowanie, moby, fishing i inne cele).
+- Usunięto 33 fillerowe zadania; migracja v13 usuwa je z istniejących serwerowych tasks.yml bez kasowania customowych zadań.
+- Dodano/utrwalono combo questy, system bonusowych gwiazdek za komplety i lokalizowane nazwy materiałów w GUI.
+
 ## [Unreleased] — prace na develop
-- Zadania Netheru (niszczenie bloków, zabijanie mobów, łowienie i inne śledzone cele) można zaliczać w dowolnym wymiarze, gdy Nether jest aktywowany.
 
 ## [Unreleased] — combo quest system
 
