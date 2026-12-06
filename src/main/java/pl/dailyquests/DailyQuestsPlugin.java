@@ -89,6 +89,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             try { taskPoolMarkerV15.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
+        File taskPoolMarkerV16 = new File(getDataFolder(), "quest-pool-v16.done");
+        if (!taskPoolMarkerV16.exists() && migrateTaskPoolV16(originalTaskIds)) {
+            try { taskPoolMarkerV16.createNewFile(); }
+            catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v16: " + ex.getMessage()); }
+        }
         if (getConfig().contains("reset-data-on-next-start")) {
             getConfig().set("reset-data-on-next-start", null);
             saveConfig();
@@ -335,6 +340,70 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             return false;
         }
     }
+
+
+    /**
+     * Naprawia 15 wpisów puli, do których w poprzedniej wersji zostały wklejone
+     * pola usuniętych zadań. Nie dotyka postępów graczy zapisanych w bazie.
+     */
+    private boolean migrateTaskPoolV16(Set<String> existingTaskIds) {
+        File poolFile = new File(getDataFolder(), "tasks.yml");
+        org.bukkit.configuration.file.YamlConfiguration current =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration defaults;
+        try (InputStreamReader reader = new InputStreamReader(
+                Objects.requireNonNull(getResource("tasks.yml")), StandardCharsets.UTF_8)) {
+            defaults = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(reader);
+        } catch (Exception ex) {
+            getLogger().warning("Migracja puli v16: nie udało się wczytać domyślnej puli: " + ex.getMessage());
+            return false;
+        }
+        ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
+        ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
+        if (currentTasks == null || defaultTasks == null) return false;
+
+        List<String> repairIds = List.of(
+                "walk_1000", "anvil_repairs", "break_lapis", "break_clay", "break_cobweb",
+                "kill_magma_cube", "break_cherry", "kill_zombie_villager", "eat_suspicious_stew",
+                "kill_bee", "craft_crossbow", "craft_chest_minecart", "eat_pumpkin_pie",
+                "breed_bees", "easy_harvest_wheat"
+        );
+        int repaired = 0;
+        for (String id : repairIds) {
+            ConfigurationSection source = defaultTasks.getConfigurationSection(id);
+            if (source == null) {
+                getLogger().warning("Migracja puli v16: brak wzorcowego zadania " + id + " w zasobach pluginu.");
+                return false;
+            }
+            ConfigurationSection destination = currentTasks.getConfigurationSection(id);
+            if (destination == null) destination = currentTasks.createSection(id);
+            for (String key : new HashSet<>(destination.getKeys(false))) destination.set(key, null);
+            for (String key : source.getKeys(false)) destination.set(key, source.get(key));
+
+            // Zachowaj balans nagród wprowadzony migracją v15 na istniejących serwerach.
+            if (existingTaskIds.contains(id)) {
+                if (source.contains("reward-xp")) {
+                    int xp = Math.max(0, source.getInt("reward-xp"));
+                    destination.set("reward-xp", (int) (Math.round((xp * 1.10) / 10.0) * 10));
+                }
+                if (source.contains("reward-item-amount")) {
+                    int amount = Math.max(1, source.getInt("reward-item-amount"));
+                    destination.set("reward-item-amount", Math.max(amount, (int) Math.round(amount * 1.15)));
+                }
+            }
+            repaired++;
+        }
+        try {
+            current.save(poolFile);
+            getLogger().info("Migracja puli v16 naprawiła " + repaired
+                    + " wpisów zadań. Postępy graczy i pozostałe wpisy puli zostały zachowane.");
+            return true;
+        } catch (java.io.IOException ex) {
+            getLogger().warning("Nie udało się zapisać migracji puli v16: " + ex.getMessage());
+            return false;
+        }
+    }
+
 
         Connection database() { return db; }
 
