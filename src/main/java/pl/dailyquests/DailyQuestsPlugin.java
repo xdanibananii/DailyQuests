@@ -242,6 +242,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
         if (currentTasks == null || defaultTasks == null) return false;
         currentTasks.set("end_dragon_breath_craft", null);
+        int removedDeepslate = 0;
+        for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
+            ConfigurationSection task = currentTasks.getConfigurationSection(id);
+            if (task == null) continue;
+            String target = task.getString("target", "");
+            String description = task.getString("description", "");
+            if (target.toUpperCase(Locale.ROOT).startsWith("DEEPSLATE")
+                    || id.toLowerCase(Locale.ROOT).contains("deepslate")
+                    || description.toLowerCase(Locale.ROOT).contains("łupk")) {
+                currentTasks.set(id, null);
+                removedDeepslate++;
+            }
+        }
         for (String id : List.of("nether_walk", "nether_brew", "end_chorus")) {
             ConfigurationSection source = defaultTasks.getConfigurationSection(id);
             ConfigurationSection destination = currentTasks.getConfigurationSection(id);
@@ -251,12 +264,22 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 if (source.contains(key)) destination.set(key, source.get(key));
             }
         }
+        for (String id : List.of("break_turtle_egg", "break_campfire", "break_bookshelf",
+                "break_beehive", "break_oak_leaves", "break_glow_lichen",
+                "break_honeycomb_block", "medium_farm_melon", "hard_collect_amethyst", "end_dragon_head")) {
+            ConfigurationSection source = defaultTasks.getConfigurationSection(id);
+            ConfigurationSection destination = currentTasks.getConfigurationSection(id);
+            if (source != null && destination != null && source.contains("description")) {
+                destination.set("description", source.getString("description"));
+            }
+        }
         for (String id : currentTasks.getKeys(false)) {
             ConfigurationSection task = currentTasks.getConfigurationSection(id);
             if (task != null && "THE_END".equalsIgnoreCase(task.getString("dimension", ""))) {
                 task.set("requires-nether", null);
             }
         }
+        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych z istniejącej puli.");
         try {
             current.save(poolFile);
             getLogger().info("Migracja puli v15 zakończona: dodano zadania Endu, usunięto cele łupkowe i poprawiono błędne cele/nagrody.");
@@ -1263,7 +1286,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         inv.setItem(49,make(Material.CLOCK,ChatColor.AQUA+"Postęp dnia",
             List.of(ChatColor.GRAY+"Ukończone: "+ChatColor.GREEN+tasks.stream().filter(t->t.progress>=t.amount).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                     ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
-                    ChatColor.DARK_GRAY+"Bonus za komplet: "+ChatColor.GOLD+"250 XP")));
+                    ChatColor.DARK_GRAY+"Bonus Overworld: "+ChatColor.GOLD+"250 XP + 5 ★",
+                    ChatColor.DARK_GRAY+"Bonus Nether / End: "+ChatColor.GOLD+"5 ★")));
         inv.setItem(11,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ OVERWORLD ✦",
                 List.of(ChatColor.GRAY+"5 codziennych wyzwań.")));
         if(isDimensionEnabled("NETHER")) {
