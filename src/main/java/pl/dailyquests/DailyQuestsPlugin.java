@@ -20,7 +20,7 @@ import org.bukkit.event.player.*;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.potion.PotionMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -1766,7 +1766,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Material reward=material(t.rewardItem);
         if(reward!=null){
             ItemStack item=new ItemStack(reward,t.itemAmount);
-            if(reward==Material.POTION) {
+            if(reward==Material.POTION || reward==Material.SPLASH_POTION || reward==Material.LINGERING_POTION) {
                 PotionType potionType;
                 try { potionType=PotionType.valueOf(t.rewardPotionType); }
                 catch(IllegalArgumentException ex) { potionType=PotionType.SWIFTNESS; }
