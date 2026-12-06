@@ -64,6 +64,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     @Override public void onEnable() {
+        boolean existingTaskPool = new File(getDataFolder(), "tasks.yml").exists();
         saveDefaultConfig();
         saveResource("tasks.yml", false);
         File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
@@ -77,7 +78,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji combo v14: " + ex.getMessage()); }
         }
         File taskPoolMarkerV15 = new File(getDataFolder(), "quest-pool-v15.done");
-        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15()) {
+        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15(existingTaskPool)) {
             try { taskPoolMarkerV15.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
@@ -225,9 +226,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return true;
     }
 
-    private boolean migrateTaskPoolV15() {
-        mergeDefaultTasks();
+    private boolean migrateTaskPoolV15(boolean scaleExistingRewards) {
         File poolFile = new File(getDataFolder(), "tasks.yml");
+        org.bukkit.configuration.file.YamlConfiguration beforeMerge =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        ConfigurationSection previousTasks = beforeMerge.getConfigurationSection("tasks");
+        Set<String> existingTaskIds = previousTasks == null
+                ? Collections.emptySet() : new HashSet<>(previousTasks.getKeys(false));
+        mergeDefaultTasks();
         org.bukkit.configuration.file.YamlConfiguration current =
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
         org.bukkit.configuration.file.YamlConfiguration defaults;
@@ -260,7 +266,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             ConfigurationSection destination = currentTasks.getConfigurationSection(id);
             if (source == null || destination == null) continue;
             for (String key : List.of("name", "description", "type", "target", "reward-item",
-                    "reward-item-amount", "reward-potion", "reward-potion-name")) {
+                    "reward-potion", "reward-potion-name")) {
                 if (source.contains(key)) destination.set(key, source.get(key));
             }
         }
@@ -281,7 +287,23 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 task.set("requires-nether", null);
             }
         }
-        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych z istniejącej puli.");
+        int boostedRewards = 0;
+        if (scaleExistingRewards) {
+            for (String id : existingTaskIds) {
+                ConfigurationSection task = currentTasks.getConfigurationSection(id);
+                if (task == null || !defaultTasks.isConfigurationSection(id)) continue;
+                if (task.contains("reward-xp")) {
+                    int oldXp = Math.max(0, task.getInt("reward-xp"));
+                    task.set("reward-xp", (int) (Math.round((oldXp * 1.10) / 10.0) * 10));
+                }
+                if (task.contains("reward-item-amount")) {
+                    int oldAmount = Math.max(1, task.getInt("reward-item-amount"));
+                    task.set("reward-item-amount", Math.max(oldAmount, (int) Math.round(oldAmount * 1.15)));
+                }
+                boostedRewards++;
+            }
+        }
+        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych i wzmocniła nagrody w " + boostedRewards + " istniejących zadaniach.");
         try {
             current.save(poolFile);
             getLogger().info("Migracja puli v15 zakończona: dodano zadania Endu, usunięto cele łupkowe i poprawiono błędne cele/nagrody.");
