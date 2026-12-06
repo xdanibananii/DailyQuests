@@ -90,7 +90,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
         File taskPoolMarkerV16 = new File(getDataFolder(), "quest-pool-v16.done");
-        if (!taskPoolMarkerV16.exists() && migrateTaskPoolV16(originalTaskIds)) {
+        // Naprawa v16 zależy od zakończonej migracji v15, która scala pulę i balansuje nagrody.
+        if (taskPoolMarkerV15.exists() && !taskPoolMarkerV16.exists()
+                && migrateTaskPoolV16(originalTaskIds)) {
             try { taskPoolMarkerV16.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v16: " + ex.getMessage()); }
         }
