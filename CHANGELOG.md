@@ -5,7 +5,7 @@ Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 ## [1.1.12] — 2026-12-06
 
 - Przeprowadzono audyt puli zadań i zwiększono ją do 256 wpisów, w tym 28 zadań Endu i 11 combo.
-- Usunięto zadania związane z łupkiem i rudami w łupku; migracja v15 usuwa je także z istniejących konfiguracji.
+- Usunięto zadania związane z łupkiem i rudami w łupku; migracja v15 usuwa je także z istniejących konfiguracji oraz usuwa błędne cele wydobywania piglinów.
 - Dodano 3 codzienne zadania Endu jako niezależną sekcję GUI. Za zadanie Endu przyznawane są 3 ★, a za komplet kolejne 5 ★.
 - Ujednolicono losowanie, zapisywanie postępu, przerzuty i odbiór bonusów dla Overworldu, Netheru i Endu.
 - Naprawiono rozbieżności opisów i celów, m.in. refrenus, ametyst, arbuzy, smoczą głowę i zadania niszczenia bloków.
