@@ -5,7 +5,7 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 ## Przygotowanie 1.1.12 — audyt puli zadań
 
 - [x] Rozszerzono pulę do 256 zadań; End ma 28 zadań, w tym 2 combo.
-- [x] Usunięto 4 zadania dotyczące łupku i rud w łupku.
+- [x] Usunięto 4 zadania dotyczące łupku i rud w łupku oraz dodano migracyjne czyszczenie błędnych celów `BREAK PIGLIN` (pigliny są celami `KILL`).
 - [x] Dodano migrację v15, która dopisuje nowe zadania do istniejących `tasks.yml`, usuwa zadania łupkowe i poprawia znane błędne definicje.
 - [x] Naprawiono opisy zadań, w których opis mówił o przedmiocie/dropie, a licznik śledził blok (m.in. refrenus, ametyst, arbuzy i bloki dekoracyjne).
 - [x] Zadania zbiorów upraw liczą wyłącznie dojrzałe marchewki, ziemniaki, buraki, pszenicę i brodawki Netheru.
