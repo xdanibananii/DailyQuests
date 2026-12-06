@@ -2,6 +2,14 @@
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
+## [1.1.13] — 2026-12-06
+
+- Naprawiono 15 wpisów puli zadań, w których pozostałości usuniętych zadań nadpisywały cele i nagrody.
+- Dodano migrację puli v16, która odtwarza prawidłowe definicje zadań bez resetowania postępów graczy.
+- Zachowano balans nagród v15 na istniejących serwerach; czysta instalacja otrzymuje wartości domyślne.
+- Oczyszczono `tasks.yml` z osieroconych fragmentów konfiguracji.
+
+
 ## [1.1.12] — 2026-12-06
 
 - Przeprowadzono audyt puli zadań i zwiększono ją do 256 wpisów, w tym 28 zadań Endu i 11 combo.
