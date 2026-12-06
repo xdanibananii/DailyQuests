@@ -68,6 +68,16 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             mergeDefaultTasks();
             try { poolMarker.createNewFile(); } catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika aktualizacji puli zadan: " + ex.getMessage()); }
         }
+        File comboFixMarker = new File(getDataFolder(), "quest-pool-v14.done");
+        if (!comboFixMarker.exists() && migrateShepherdCombo()) {
+            try { comboFixMarker.createNewFile(); }
+            catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji combo v14: " + ex.getMessage()); }
+        }
+        if (getConfig().contains("reset-data-on-next-start")) {
+            getConfig().set("reset-data-on-next-start", null);
+            saveConfig();
+            getLogger().info("Usunięto nieużywaną opcję reset-data-on-next-start z konfiguracji.");
+        }
         reloadTaskPool();
         try { zone = ZoneId.of(getConfig().getString("timezone", "Europe/Warsaw")); }
         catch (Exception ex) { zone = ZoneId.systemDefault(); getLogger().warning("Nieprawidlowa strefa czasowa; uzywam strefy serwera."); }
@@ -170,6 +180,32 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
         }
+    }
+
+    private boolean migrateShepherdCombo() {
+        File poolFile = new File(getDataFolder(), "tasks.yml");
+        org.bukkit.configuration.file.YamlConfiguration current =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        ConfigurationSection part = current.getConfigurationSection("tasks.combo_shepherd.combo.shear");
+        if (part == null) {
+            getLogger().warning("Migracja combo v14: nie znaleziono tasks.combo_shepherd.combo.shear; ponowię przy kolejnym uruchomieniu.");
+            return false;
+        }
+        String type = part.getString("type", "").toUpperCase(Locale.ROOT);
+        String target = part.getString("target", "").toUpperCase(Locale.ROOT);
+        if ("BREAK".equals(type) && "WHITE_WOOL".equals(target)) {
+            part.set("type", "SHEAR");
+            try {
+                current.save(poolFile);
+                getLogger().info("Migracja combo v14: zadanie pasterza poprawione na zbieranie wełny przez strzyżenie owiec.");
+                return true;
+            } catch (java.io.IOException ex) {
+                getLogger().warning("Nie udało się zapisać migracji combo v14: " + ex.getMessage());
+                return false;
+            }
+        }
+        // Keep customized objectives intact; the default broken objective is migrated only once.
+        return true;
     }
 
     Connection database() { return db; }
@@ -1427,9 +1463,15 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
     @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
     @EventHandler public void onShear(org.bukkit.event.player.PlayerShearEntityEvent e) {
-        if(e.isCancelled()) return;
-        String target=e.getEntity().getType().name();
-        for(Task task:ensureTasks(e.getPlayer())) updateEvent(e.getPlayer(),task,"SHEAR",target,1);
+        if (e.isCancelled()) return;
+        int wool = e.getDrops().stream()
+                .filter(drop -> drop.getType() == Material.WHITE_WOOL)
+                .mapToInt(ItemStack::getAmount)
+                .sum();
+        if (wool <= 0) return;
+        for (Task task : ensureTasks(e.getPlayer())) {
+            updateEvent(e.getPlayer(), task, "SHEAR", Material.WHITE_WOOL.name(), wool);
+        }
     }
     @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"ANVIL","ANY",1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"TRADE","ANY",1);}}
     @EventHandler public void onMove(PlayerMoveEvent e){
