@@ -2961,7 +2961,7 @@ tasks:
     combo:
       shear:
         label: "&fZbierz wełnę"
-        type: BREAK
+        type: SHEAR
         target: WHITE_WOOL
         amount: 16
       breed:
