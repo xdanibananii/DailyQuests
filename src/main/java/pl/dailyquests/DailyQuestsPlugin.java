@@ -251,11 +251,31 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (currentTasks == null || defaultTasks == null) return false;
         currentTasks.set("end_dragon_breath_craft", null);
         int removedDeepslate = 0;
+        int removedInvalidPiglin = 0;
         for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
             ConfigurationSection task = currentTasks.getConfigurationSection(id);
             if (task == null) continue;
             String target = task.getString("target", "");
+            String type = task.getString("type", "");
             String description = task.getString("description", "");
+            ConfigurationSection combo = task.getConfigurationSection("combo");
+            boolean invalidPiglinBreak = "BREAK".equalsIgnoreCase(type)
+                    && "PIGLIN".equalsIgnoreCase(target);
+            if (combo != null) {
+                for (String partId : combo.getKeys(false)) {
+                    ConfigurationSection part = combo.getConfigurationSection(partId);
+                    if (part != null && "BREAK".equalsIgnoreCase(part.getString("type", ""))
+                            && "PIGLIN".equalsIgnoreCase(part.getString("target", ""))) {
+                        invalidPiglinBreak = true;
+                        break;
+                    }
+                }
+            }
+            if (invalidPiglinBreak) {
+                currentTasks.set(id, null);
+                removedInvalidPiglin++;
+                continue;
+            }
             if (target.toUpperCase(Locale.ROOT).startsWith("DEEPSLATE")
                     || id.toLowerCase(Locale.ROOT).contains("deepslate")
                     || description.toLowerCase(Locale.ROOT).contains("łupk")) {
@@ -305,7 +325,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 boostedRewards++;
             }
         }
-        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych i wzmocniła nagrody w " + boostedRewards + " istniejących zadaniach.");
+        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych oraz " + removedInvalidPiglin + " błędnych zadań wydobywania piglinów; wzmocniono nagrody w " + boostedRewards + " istniejących zadaniach.");
         try {
             current.save(poolFile);
             getLogger().info("Migracja puli v15 zakończona: dodano zadania Endu, usunięto cele łupkowe i poprawiono błędne cele/nagrody.");
