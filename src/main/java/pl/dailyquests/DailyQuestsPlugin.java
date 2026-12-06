@@ -1406,16 +1406,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                     ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                     ChatColor.DARK_GRAY+"Bonus Overworld: "+ChatColor.GOLD+"250 XP + 5 ★",
                     ChatColor.DARK_GRAY+"Bonus Nether / End: "+ChatColor.GOLD+"5 ★")));
+        boolean netherEnabled = isDimensionEnabled("NETHER");
+        boolean endEnabled = isDimensionEnabled("THE_END");
+        // Zakładki wymiarów są zawsze widoczne - wyłączone wymiary są oznaczone na szaro.
         inv.setItem(11,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ OVERWORLD ✦",
-                List.of(ChatColor.GRAY+"5 codziennych wyzwań.")));
-        if(isDimensionEnabled("NETHER")) {
-            inv.setItem(13,make(Material.NETHERRACK,ChatColor.RED+"✦ NETHER ✦",
-                    List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 2 ★ za zadanie, 5 ★ za komplet.")));
-        }
-        if(isDimensionEnabled("THE_END")) {
-            inv.setItem(15,make(Material.END_STONE,ChatColor.LIGHT_PURPLE+"✦ END ✦",
-                    List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 3 ★ za zadanie, 5 ★ za komplet.")));
-        }
+                List.of(ChatColor.GRAY+"5 codziennych wyzwań.",ChatColor.GREEN+"● AKTYWNY")));
+        inv.setItem(13,make(netherEnabled?Material.NETHERRACK:Material.GRAY_DYE,
+                (netherEnabled?ChatColor.RED:ChatColor.DARK_GRAY)+"✦ NETHER ✦",
+                netherEnabled
+                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 2 ★ za zadanie, 5 ★ za komplet.")
+                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.",ChatColor.DARK_GRAY+"Ustaw dimensions.nether-enabled: true")));
+        inv.setItem(15,make(endEnabled?Material.END_STONE:Material.GRAY_DYE,
+                (endEnabled?ChatColor.LIGHT_PURPLE:ChatColor.DARK_GRAY)+"✦ END ✦",
+                endEnabled
+                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 3 ★ za zadanie, 5 ★ za komplet.")
+                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.",ChatColor.DARK_GRAY+"Ustaw dimensions.end-enabled: true")));
         // Każdy wymiar ma własny rząd. Pozycje są wyliczane według wymiaru,
         // a nie indeksu na wspólnej liście - działa też przy wyłączonym Netherze lub Endzie.
         for(int i=0;i<tasks.size();i++){
@@ -1489,9 +1494,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(tasks.get(i).dimension.equals(task.dimension)) ordinal++;
         }
         int[] slots=switch(task.dimension) {
-            case "NETHER" -> new int[]{28,29,30};
-            case "THE_END","END" -> new int[]{37,38,39};
-            default -> new int[]{19,20,21,22,23};
+            // Rzędy są symetrycznie wyśrodkowane względem 9 kolumn GUI.
+            case "NETHER" -> new int[]{30,31,32};
+            case "THE_END","END" -> new int[]{39,40,41};
+            default -> new int[]{20,21,22,23,24};
         };
         return ordinal<slots.length?slots[ordinal]:-1;
     }
