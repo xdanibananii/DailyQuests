@@ -2,30 +2,28 @@
 
 > Ten plik jest głównym punktem startowym dla każdej nowej sesji pracy nad pluginem. Przed zmianami w kodzie przeczytaj ten plik, `TODO.md`, `CHANGELOG.md` i odpowiednie pliki źródłowe. Kod i konfiguracja są nadrzędne wobec dokumentacji, jeśli występuje rozbieżność.
 
-## Bieżące niezbudowane zmiany na develop
+## Bieżący stan gałęzi develop
 
-W trakcie kolejnej aktualizacji (jeszcze bez kompilacji):
-- 1 ★ za zadanie Overworld; 2 ★ za zadanie Nether.
-- +5 ★ za komplet Overworld i osobne +5 ★ za komplet Nether, zapisane idempotentnie w SQLite; bonus Overworldu nadal daje +250 XP/streak.
-- 15 nowych zadań po odfiltrowaniu kolizji ID; usunięte zadania/cele/nagrody pryzmarynowe.
-- Migracja puli przez marker `quest-pool-v10.done` dodaje nowe zadania i usuwa pryzmarynowe wpisy z istniejącego `tasks.yml`.
-- GUI ma translatable target/reward material names dla języka klienta Minecraft.
-- Combo quest system: task type COMBO with multiple objectives; per-part progress persisted in SQLite `combo_progress`, shown in GUI, completes only when all parts complete. Current pool includes 9 combos. Marker `quest-pool-v12.done`.
-- Cleanup v13: removed 33 low-value filler tasks (small walking distances, basic gathering, trivial crafting/eating and farm-animal kills); existing task pools migrate by exact IDs while preserving custom tasks.
-- Zmiany są na `develop`; przed kompilacją trzeba jeszcze przejrzeć diff i sprawdzić kompatybilność API oraz statycznie YAML.
+- **Wersja kodu:** 1.1.11 (zmiany po audycie; build GitHub Actions do potwierdzenia).
+- **Ostatnia poprawka bezpieczeństwa:** usunięto testowy reset `player_tasks` z `onEnable()`. Plugin nie powinien kasować postępu przy starcie ani aktualizacji.
+- **Konfiguracja:** usunięto przestarzały `reset-data-on-next-start` z domyślnego configu; przy starcie stary klucz jest usuwany z istniejącego configu.
+- **Migracja puli v14:** poprawia domyślne combo pasterza, aby postęp za wełnę był liczony z faktycznego strzyżenia owiec.
+- **Kontrola wymiarów:** zwykłe zadania i combo są filtrowane przez wspólną kontrolę wymiaru.
+- **Statyczny audyt `tasks.yml`:** 250 zadań, w tym 9 combo; wymagane pola i nazwy wymiarów sprawdzone.
+- **Nadal wymagane:** build GitHub Actions oraz test na żywym serwerze Paper 26.3, szczególnie aktualizacja istniejącej instalacji, migracja combo pasterza i zachowanie danych SQLite.
 
 ## Stan projektu
 
 - **Projekt:** DailyQuests — plugin Minecraft.
 - **Repozytorium:** [xdanibananii/DailyQuests](https://github.com/xdanibananii/DailyQuests)
-- **Wersja kodu:** 1.1.9.
+- **Wersja kodu:** 1.1.11.
 - **Główna technologia:** Java + Paper API.
 - **Wersja API:** Paper 26.3 (`26.3.build.242-stable`).
 - **Wymagana Java:** 25.
 - **Build:** Maven, `mvn -B clean package`.
 - **Główna gałąź stabilna:** `main`.
 - **Gałąź rozwojowa:** `develop`.
-- **Bieżący punkt odniesienia 1.1.9:** commit `de719276df23768ba37b0c8424ba28b7038e4684` (gałąź testowa, z której utworzono `develop`).
+- **Poprzedni punkt odniesienia:** commit `01c46a5d57281ca3df8883e1b3f4a0d79606f22c` (DailyQuests 1.1.10 na `develop`).
 - **Baza danych:** SQLite, plik `plugins/DailyQuests/dailyquests.db`.
 - **Zależności runtime:** Paper; sterownik SQLite jest dołączany do JAR przez Maven Shade. Plugin nie wymaga Citizens.
 
@@ -57,7 +55,7 @@ Aktualnie główna logika jest mocno skupiona w `DailyQuestsPlugin.java`. Nie wy
 Pliki domyślne znajdują się w `src/main/resources/`; po instalacji użytkownik edytuje ich kopie w `plugins/DailyQuests/`.
 
 - `config.yml` — strefa czasowa, liczba zadań, wygląd GUI, przełączniki Nether/End.
-- `tasks.yml` — pula 264 zadań dziennych.
+- `tasks.yml` — pula 250 zadań dziennych (stan po cleanup v13).
 - `npc_quests.yml` — pula 79 kontraktów Michaiła.
 - `rewards.yml` — nagrody skrzynki i ich wagi.
 - `plugin.yml` — wersja, główna klasa, komenda i uprawnienia.
@@ -104,9 +102,9 @@ Przy niejasnościach zawsze sprawdź `showHelp()` i `onCommand()` w aktualnym `D
 
 W kodzie główna klasa tworzy tabele m.in. `player_tasks`, `player_stats`, `weekly_tasks`, `task_history` i `placed_wood_blocks`. Przed każdą aktualizacją wykonuj kopię całego katalogu `plugins/DailyQuests/`, w szczególności `dailyquests.db`.
 
-**Ważne do sprawdzenia przed kolejnym wydaniem:** w `DailyQuestsPlugin.onEnable()` znajduje się mechanizm znacznika `test-reset-v2.done`. Jeżeli tego pliku nie ma, kod wykonuje `DELETE FROM player_tasks` i dopiero potem tworzy znacznik. Może to wyzerować dzienne zadania przy aktualizacji istniejącej instalacji, która nie ma tego znacznika. Nie usuwaj tego mechanizmu ani nie zmieniaj go pochopnie — najpierw ustal, czy był jednorazowym resetem testowym, a następnie przygotuj bezpieczną migrację bez utraty danych.
+**Naprawione w 1.1.11:** wcześniejszy testowy mechanizm `test-reset-v2.done` wykonywał `DELETE FROM player_tasks`, jeśli brakowało pliku znacznika. Został usunięty z uruchamiania pluginu; istniejące rekordy i sam plik bazy nie są czyszczone. Historyczny marker może pozostać w katalogu danych i jest ignorowany.
 
-W domyślnym `config.yml` występuje `reset-data-on-next-start: true`, ale w aktualnym `DailyQuestsPlugin.java` nie znaleziono odczytu tego klucza. Traktuj go jako prawdopodobnie nieużywaną, mylącą opcję do weryfikacji.
+Przestarzały klucz `reset-data-on-next-start` nie jest już częścią domyślnego configu i jest usuwany z istniejącej konfiguracji przy uruchomieniu. Nie należy dodawać mechanizmu automatycznego resetowania postępów do zwykłych aktualizacji.
 
 ## Standard pracy i wydawania
 
