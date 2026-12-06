@@ -1366,13 +1366,37 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ItemStack dark=make(Material.BLACK_STAINED_GLASS_PANE," ",List.of());
         ItemStack accent=make(Material.CYAN_STAINED_GLASS_PANE," ",List.of());
         for(int i=0;i<54;i++) inv.setItem(i,dark);
-        for(int i=0;i<9;i++){inv.setItem(i,accent);inv.setItem(45+i,accent);}
-        for(int row=1;row<=4;row++){inv.setItem(row*9,accent);inv.setItem(row*9+8,accent);}
-        inv.setItem(4,make(Material.NETHER_STAR,ChatColor.GOLD+"✦  CODZIENNE WYZWANIA  ✦",
-            List.of(ChatColor.GRAY+"Wykonuj zadania, zdobywaj nagrody i XP.",
-                    ChatColor.DARK_GRAY+"━━━━━━━━━━━━━━━━━━━━",
-                    ChatColor.YELLOW+"Reset: "+ChatColor.WHITE+today(),
-                    ChatColor.GRAY+"Kliknij ukończone zadanie, aby odebrać nagrodę.")));
+        // Ramka boczna - rzędy zadań i separatory pozostają czytelne.
+        for(int row=1;row<6;row++){inv.setItem(row*9,accent);inv.setItem(row*9+8,accent);}
+        // Górny pasek: trzy skróty po lewej i trzy wymiary pośrodku.
+        inv.setItem(0,make(Material.CLOCK,ChatColor.LIGHT_PURPLE+"✦ WYZWANIE TYGODNIA ✦",
+                List.of(ChatColor.GRAY+"Kliknij, aby zobaczyć postęp i nagrodę.")));
+        inv.setItem(1,make(Material.BOOK,ChatColor.AQUA+"POSTĘP DNIA",
+                List.of(ChatColor.GRAY+"Sprawdź ukończone i odebrane zadania.")));
+        inv.setItem(2,make(rerollMode.contains(p.getUniqueId())?Material.REDSTONE_BLOCK:Material.EXPERIENCE_BOTTLE,
+                rerollMode.contains(p.getUniqueId())?ChatColor.RED+"ANULUJ PRZERZUT":ChatColor.LIGHT_PURPLE+"PRZERZUĆ ZADANIE",
+                List.of(ChatColor.GRAY+"Koszt: "+ChatColor.YELLOW+"5 poziomów XP",
+                        ChatColor.GRAY+"Kliknij, a następnie wybierz zadanie.")));
+        inv.setItem(4,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ OVERWORLD ✦",
+                List.of(ChatColor.GRAY+"5 codziennych wyzwań.",ChatColor.GREEN+"● AKTYWNY")));
+        inv.setItem(5,make(isDimensionEnabled("NETHER")?Material.NETHERRACK:Material.GRAY_DYE,
+                (isDimensionEnabled("NETHER")?ChatColor.RED:ChatColor.DARK_GRAY)+"✦ NETHER ✦",
+                isDimensionEnabled("NETHER")
+                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"2 ★ za zadanie")
+                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.")));
+        inv.setItem(6,make(isDimensionEnabled("THE_END")?Material.END_STONE:Material.GRAY_DYE,
+                (isDimensionEnabled("THE_END")?ChatColor.LIGHT_PURPLE:ChatColor.DARK_GRAY)+"✦ END ✦",
+                isDimensionEnabled("THE_END")
+                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"3 ★ za zadanie")
+                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.")));
+        // Pełne rzędy odstępu z czytelnymi separatorami pomiędzy wymiarami.
+        ItemStack separator=make(Material.GRAY_STAINED_GLASS_PANE,ChatColor.DARK_GRAY+" ",List.of());
+        for(int slot=18;slot<27;slot++) inv.setItem(slot,separator);
+        for(int slot=36;slot<45;slot++) inv.setItem(slot,separator);
+        inv.setItem(22,make(Material.NETHERRACK,ChatColor.RED+"✦ WYZWANIA NETHER ✦",
+                List.of(ChatColor.GRAY+"Kolejny zestaw codziennych wyzwań.")));
+        inv.setItem(40,make(Material.END_STONE,ChatColor.LIGHT_PURPLE+"✦ WYZWANIA END ✦",
+                List.of(ChatColor.GRAY+"Ostatni zestaw codziennych wyzwań.")));
         WeeklyChallenge weekly = weeklyChallenge();
         int weeklyProgress = 0;
         boolean weeklyClaimed = false;
@@ -1383,44 +1407,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().warning("Nie udało się odczytać podsumowania wyzwania tygodnia: " + ex.getMessage());
         }
         int weeklyCurrent = Math.min(weeklyProgress, weekly.amount());
-        inv.setItem(48, make(Material.CLOCK, ChatColor.LIGHT_PURPLE + "✦ WYZWANIE TYGODNIA ✦",
-                List.of(ChatColor.YELLOW + weekly.title(),
-                        ChatColor.GRAY + weekly.description(),
-                        "",
-                        ChatColor.DARK_GRAY + "POSTĘP",
-                        progressBar(weeklyCurrent, weekly.amount()),
-                        ChatColor.AQUA.toString() + weeklyCurrent + ChatColor.GRAY + " / " + weekly.amount(),
-                        weeklyClaimed ? ChatColor.GREEN + "✔ Nagroda odebrana"
-                                : weeklyCurrent >= weekly.amount() ? ChatColor.GOLD + "★ Ukończone"
-                                : ChatColor.YELLOW + "◷ W trakcie",
-                        "",
-                        ChatColor.GREEN + "Nagroda: " + weekly.xp() + " XP, " + weekly.emeralds() + " szmaragdów, 10 ★",
-                        ChatColor.YELLOW + "Kliknij, aby zobaczyć szczegóły.")));
-        inv.setItem(50,make(rerollMode.contains(p.getUniqueId())?Material.REDSTONE_BLOCK:Material.EXPERIENCE_BOTTLE,
-            rerollMode.contains(p.getUniqueId())?ChatColor.RED+"Anuluj przerzut":ChatColor.LIGHT_PURPLE+"Przerzuć jedno zadanie",
-            List.of(ChatColor.GRAY+"Koszt: "+ChatColor.YELLOW+"5 poziomów XP",
-                    ChatColor.GRAY+"Kliknij, aby "+(rerollMode.contains(p.getUniqueId())?"wyłączyć":"włączyć")+" tryb przerzutu.",
-                    ChatColor.DARK_GRAY+"Następnie kliknij wybrane zadanie.")));
-        inv.setItem(49,make(Material.CLOCK,ChatColor.AQUA+"Postęp dnia",
-            List.of(ChatColor.GRAY+"Ukończone: "+ChatColor.GREEN+tasks.stream().filter(t->t.progress>=t.amount).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
-                    ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
-                    ChatColor.DARK_GRAY+"Bonus Overworld: "+ChatColor.GOLD+"250 XP + 5 ★",
-                    ChatColor.DARK_GRAY+"Bonus Nether / End: "+ChatColor.GOLD+"5 ★")));
-        boolean netherEnabled = isDimensionEnabled("NETHER");
-        boolean endEnabled = isDimensionEnabled("THE_END");
-        // Zakładki wymiarów są zawsze widoczne - wyłączone wymiary są oznaczone na szaro.
-        inv.setItem(11,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ OVERWORLD ✦",
-                List.of(ChatColor.GRAY+"5 codziennych wyzwań.",ChatColor.GREEN+"● AKTYWNY")));
-        inv.setItem(13,make(netherEnabled?Material.NETHERRACK:Material.GRAY_DYE,
-                (netherEnabled?ChatColor.RED:ChatColor.DARK_GRAY)+"✦ NETHER ✦",
-                netherEnabled
-                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 2 ★ za zadanie, 5 ★ za komplet.")
-                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.",ChatColor.DARK_GRAY+"Ustaw dimensions.nether-enabled: true")));
-        inv.setItem(15,make(endEnabled?Material.END_STONE:Material.GRAY_DYE,
-                (endEnabled?ChatColor.LIGHT_PURPLE:ChatColor.DARK_GRAY)+"✦ END ✦",
-                endEnabled
-                        ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 3 ★ za zadanie, 5 ★ za komplet.")
-                        :List.of(ChatColor.GRAY+"Wymiar wyłączony.",ChatColor.DARK_GRAY+"Ustaw dimensions.end-enabled: true")));
+        // Szczegóły wyzwania tygodnia i statystyki są dostępne po kliknięciu skrótów w górnym pasku.
+        inv.setItem(0,make(Material.CLOCK,ChatColor.LIGHT_PURPLE+"✦ WYZWANIE TYGODNIA ✦",
+                List.of(ChatColor.YELLOW+weekly.title(),ChatColor.GRAY+weekly.description(),"",
+                        ChatColor.DARK_GRAY+"POSTĘP",progressBar(weeklyCurrent,weekly.amount()),
+                        ChatColor.AQUA.toString()+weeklyCurrent+ChatColor.GRAY+" / "+weekly.amount(),
+                        weeklyClaimed?ChatColor.GREEN+"✔ Nagroda odebrana"
+                                :weeklyCurrent>=weekly.amount()?ChatColor.GOLD+"★ Ukończone":ChatColor.YELLOW+"◷ W trakcie",
+                        "",ChatColor.GREEN+"Nagroda: "+weekly.xp()+" XP, "+weekly.emeralds()+" szmaragdów, 10 ★",
+                        ChatColor.YELLOW+"Kliknij, aby zobaczyć szczegóły.")));
+        inv.setItem(1,make(Material.CLOCK,ChatColor.AQUA+"POSTĘP DNIA",
+                List.of(ChatColor.GRAY+"Ukończone: "+ChatColor.GREEN+tasks.stream().filter(t->t.progress>=t.amount).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
+                        ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
+                        ChatColor.DARK_GRAY+"Bonus Overworld: "+ChatColor.GOLD+"250 XP + 5 ★",
+                        ChatColor.DARK_GRAY+"Bonus Nether / End: "+ChatColor.GOLD+"5 ★")));
+        // Zakładki wymiarów znajdują się w górnym pasku GUI.
         // Każdy wymiar ma własny rząd. Pozycje są wyliczane według wymiaru,
         // a nie indeksu na wspólnej liście - działa też przy wyłączonym Netherze lub Endzie.
         for(int i=0;i<tasks.size();i++){
@@ -1494,10 +1495,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(tasks.get(i).dimension.equals(task.dimension)) ordinal++;
         }
         int[] slots=switch(task.dimension) {
-            // Rzędy są symetrycznie wyśrodkowane względem 9 kolumn GUI.
+            // Każdy wymiar ma własny rząd, z pełnym rzędem odstępu pomiędzy nimi.
             case "NETHER" -> new int[]{30,31,32};
-            case "THE_END","END" -> new int[]{39,40,41};
-            default -> new int[]{20,21,22,23,24};
+            case "THE_END","END" -> new int[]{48,49,50};
+            default -> new int[]{11,12,13,14,15};
         };
         return ordinal<slots.length?slots[ordinal]:-1;
     }
@@ -1831,7 +1832,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if(!TITLE.equals(e.getView().getTitle()))return;
         e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player p))return;
         int slot=e.getRawSlot();
-        if (slot == 48) {
+        if (slot == 0) {
             WeeklyChallenge challenge = weeklyChallenge();
             try {
                 int[] state = weeklyProgress(p.getUniqueId(), challenge);
@@ -1846,7 +1847,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
             return;
         }
-        if(slot==50) {
+        if(slot==2) {
             if(!rerollMode.add(p.getUniqueId())) rerollMode.remove(p.getUniqueId());
             p.sendMessage(rerollMode.contains(p.getUniqueId())
                     ?ChatColor.LIGHT_PURPLE+"Tryb przerzutu aktywny. Kliknij zadanie, które chcesz wylosować ponownie."
