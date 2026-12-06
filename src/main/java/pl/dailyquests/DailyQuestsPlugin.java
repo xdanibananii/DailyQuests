@@ -208,7 +208,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         try {
             current.save(poolFile);
-            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych, " + removedDeepslate + " zadań łupkowych i " + removedFiller + " zadań niskiej jakości; pozostałe własne zadania zachowano.");
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
         }
@@ -229,7 +228,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             part.set("type", "SHEAR");
             try {
                 current.save(poolFile);
-                getLogger().info("Migracja combo v14: zadanie pasterza poprawione na zbieranie wełny przez strzyżenie owiec.");
                 return true;
             } catch (java.io.IOException ex) {
                 getLogger().warning("Nie udało się zapisać migracji combo v14: " + ex.getMessage());
@@ -332,10 +330,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 boostedRewards++;
             }
         }
-        getLogger().info("Migracja v15 usunęła " + removedDeepslate + " zadań łupkowych oraz " + removedInvalidPiglin + " błędnych zadań wydobywania piglinów; wzmocniono nagrody w " + boostedRewards + " istniejących zadaniach.");
         try {
             current.save(poolFile);
-            getLogger().info("Migracja puli v15 zakończona: dodano zadania Endu, usunięto cele łupkowe i poprawiono błędne cele/nagrody.");
             return true;
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać migracji puli v15: " + ex.getMessage());
@@ -397,8 +393,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         try {
             current.save(poolFile);
-            getLogger().info("Migracja puli v16 naprawiła " + repaired
-                    + " wpisów zadań. Postępy graczy i pozostałe wpisy puli zostały zachowane.");
             return true;
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać migracji puli v16: " + ex.getMessage());
