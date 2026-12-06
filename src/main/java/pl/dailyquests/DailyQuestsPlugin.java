@@ -64,7 +64,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     @Override public void onEnable() {
-        boolean existingTaskPool = new File(getDataFolder(), "tasks.yml").exists();
+        Set<String> originalTaskIds = new HashSet<>();
+        File originalPoolFile = new File(getDataFolder(), "tasks.yml");
+        if (originalPoolFile.exists()) {
+            org.bukkit.configuration.file.YamlConfiguration originalPool =
+                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(originalPoolFile);
+            ConfigurationSection originalTasks = originalPool.getConfigurationSection("tasks");
+            if (originalTasks != null) originalTaskIds.addAll(originalTasks.getKeys(false));
+        }
         saveDefaultConfig();
         saveResource("tasks.yml", false);
         File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
@@ -78,7 +85,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji combo v14: " + ex.getMessage()); }
         }
         File taskPoolMarkerV15 = new File(getDataFolder(), "quest-pool-v15.done");
-        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15(existingTaskPool)) {
+        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15(originalTaskIds)) {
             try { taskPoolMarkerV15.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
@@ -226,13 +233,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return true;
     }
 
-    private boolean migrateTaskPoolV15(boolean scaleExistingRewards) {
+    private boolean migrateTaskPoolV15(Set<String> existingTaskIds) {
         File poolFile = new File(getDataFolder(), "tasks.yml");
-        org.bukkit.configuration.file.YamlConfiguration beforeMerge =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
-        ConfigurationSection previousTasks = beforeMerge.getConfigurationSection("tasks");
-        Set<String> existingTaskIds = previousTasks == null
-                ? Collections.emptySet() : new HashSet<>(previousTasks.getKeys(false));
         mergeDefaultTasks();
         org.bukkit.configuration.file.YamlConfiguration current =
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
@@ -288,7 +290,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
         }
         int boostedRewards = 0;
-        if (scaleExistingRewards) {
+        if (!existingTaskIds.isEmpty()) {
             for (String id : existingTaskIds) {
                 ConfigurationSection task = currentTasks.getConfigurationSection(id);
                 if (task == null || !defaultTasks.isConfigurationSection(id)) continue;
