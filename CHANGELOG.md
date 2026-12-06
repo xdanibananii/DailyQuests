@@ -2,6 +2,22 @@
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
+## [1.1.12] — 2026-12-06
+
+- Przeprowadzono audyt puli zadań i zwiększono ją do 256 wpisów, w tym 28 zadań Endu i 11 combo.
+- Usunięto zadania związane z łupkiem i rudami w łupku; migracja v15 usuwa je także z istniejących konfiguracji.
+- Dodano 3 codzienne zadania Endu jako niezależną sekcję GUI. Za zadanie Endu przyznawane są 3 ★, a za komplet kolejne 5 ★.
+- Ujednolicono losowanie, zapisywanie postępu, przerzuty i odbiór bonusów dla Overworldu, Netheru i Endu.
+- Naprawiono rozbieżności opisów i celów, m.in. refrenus, ametyst, arbuzy, smoczą głowę i zadania niszczenia bloków.
+- Zadania zbiorów upraw zaliczają wyłącznie dojrzałe marchewki, ziemniaki, buraki, pszenicę i brodawki Netheru.
+- Usunięto niewykonalne zadanie craftowania oddechu smoka oraz dopasowano zadanie „Kuźnia Netheru” do zdarzenia kowadła.
+- Nagrody mikstur mają przypisane efekty (szybkość, odporność na ogień); obsługiwane są mikstury zwykłe, rozpryskowe i utrzymujące się.
+- Poprawiono opisy celów w GUI, aby jasno wskazywały czynność, np. „Pokonaj: Piglin”, oraz ikony dla upraw i bloków bez przedmiotu w ekwipunku.
+- Podniesiono balans nagród: XP +10%, ilości przedmiotów +15%.
+- Dodano migrację puli v15; istniejące customowe wpisy poza usuwanymi zadaniami łupkowymi są zachowywane.
+
+> Kompilacja i testy funkcjonalne celowo nie zostały uruchomione — użytkownik poprosił, aby na tym etapie nie kompilować.
+
 ## [1.1.11] — 2026-12-06
 
 - Usunięto testowy reset `player_tasks` z uruchamiania pluginu; aktualizacja nie kasuje dziennego postępu graczy.
