@@ -1,6 +1,6 @@
 # DailyQuests
 
-**DailyQuests 1.1.9** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
+**DailyQuests 1.1.12** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
 
 Plugin korzysta z Paper API i SQLite. Nie wymaga Citizens ani innych pluginów zewnętrznych.
 
@@ -16,19 +16,20 @@ Nie zakładaj zgodności ze starszymi wersjami Paper/Minecraft bez osobnego test
 
 1. Zatrzymaj serwer.
 2. Zrób kopię całego katalogu `plugins/DailyQuests/`, szczególnie `dailyquests.db`.
-3. Umieść `DailyQuests-1.1.9.jar` w katalogu `plugins`.
+3. Umieść `DailyQuests-1.1.12.jar` w katalogu `plugins`.
 4. Uruchom serwer i sprawdź konsolę pod kątem błędów.
 
-Nie usuwaj bazy `dailyquests.db), jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
+Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
 
 ## Funkcje
 
-- 5 indywidualnych zadań dziennych dla każdego gracza.
-- Po włączeniu Netheru dochodzą 3 dodatkowe zadania.
-- Pula 264 zadań obejmująca różne aktywności Minecrafta.
-- Zadania Netheru i Endu sterowane niezależnymi przełącznikami.
-- Nagrody XP i przedmioty odbierane ręcznie w GUI.
-- Bonus za ukończenie całego zestawu: 250 XP i 5 gwiazdek.
+- 5 indywidualnych zadań Overworldu dla każdego gracza.
+- Po włączeniu Netheru dochodzą 3 zadania Netheru; po włączeniu Endu kolejne 3 zadania Endu.
+- Pula 256 zadań, w tym 28 wyzwań Endu i zadania combo.
+- Nether i End są sterowane niezależnymi przełącznikami.
+- Za zadanie: Overworld 1 ★, Nether 2 ★, End 3 ★.
+- Za komplet każdej sekcji wymiarowej: dodatkowe 5 ★; komplet Overworldu daje dodatkowo 250 XP.
+- Nagrody XP, przedmioty oraz mikstury z przypisanymi efektami odbierane ręcznie w GUI.
 - Historia przydzielonych zadań ograniczająca powtórki.
 - Wyzwania tygodniowe, serie ukończeń i ranking.
 - Gwiazdki i skrzynka z animacją losowania nagród.
@@ -92,6 +93,7 @@ Pula zadań dziennych. Każde zadanie ma unikalny identyfikator i pola takie jak
 - `type` — typ aktywności, np. `BREAK`, `KILL`, `CRAFT`, `FISH`, `WALK`, `SWIM`, `EAT`, `ENCHANT`, `BREED`, `TRADE`, `ANVIL`.
 - `target`, `amount` — cel i wymagany postęp.
 - `reward-xp`, `reward-item`, `reward-item-amount` — nagroda.
+- `reward-potion`, `reward-potion-name` — typ i nazwa mikstury, gdy nagrodą jest `POTION`, `SPLASH_POTION` lub `LINGERING_POTION`.
 - `difficulty`, `dimension` — poziom trudności i opcjonalny wymiar.
 
 Po zmianach użyj `/dq reload`. Zachowuj unikalne identyfikatory. Nie usuwaj istniejących wpisów graczy bez uzgodnienia.
