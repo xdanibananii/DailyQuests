@@ -1,3 +1,7 @@
+## 1.1.15
+- Przebudowano sekcję wymiarów w GUI `/zadania`: zakładki Overworld, Nether i End są zawsze widoczne; wyłączone wymiary są czytelnie oznaczone.
+- Wyśrodkowano rzędy zadań w każdym wymiarze, aby GUI było symetryczne i nie sprawiało wrażenia przesuniętego w lewo.
+
 # Changelog
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
