@@ -1263,14 +1263,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             List.of(ChatColor.GRAY+"Ukończone: "+ChatColor.GREEN+tasks.stream().filter(t->t.progress>=t.amount).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                     ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                     ChatColor.DARK_GRAY+"Bonus za komplet: "+ChatColor.GOLD+"250 XP")));
-        inv.setItem(13,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ ZADANIA CODZIENNE ✦",
-                List.of(ChatColor.GRAY+"Pięć podstawowych wyzwań na dziś.")));
+        inv.setItem(11,make(Material.WRITABLE_BOOK,ChatColor.AQUA+"✦ OVERWORLD ✦",
+                List.of(ChatColor.GRAY+"5 codziennych wyzwań.")));
         if(isDimensionEnabled("NETHER")) {
-            inv.setItem(31,make(Material.NETHERRACK,ChatColor.RED+"✦ ZADANIA NETHERU ✦",
-                    List.of(ChatColor.GRAY+"Trzy dodatkowe wyzwania z Netheru.")));
+            inv.setItem(13,make(Material.NETHERRACK,ChatColor.RED+"✦ NETHER ✦",
+                    List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 2 ★ za zadanie, 5 ★ za komplet.")));
         }
-        // Obie sekcje są wyśrodkowane: 5 zadań w rzędzie, 3 zadania w rzędzie.
-        int[] slots={20,21,22,23,24,39,40,41};
+        if(isDimensionEnabled("THE_END")) {
+            inv.setItem(15,make(Material.END_STONE,ChatColor.LIGHT_PURPLE+"✦ END ✦",
+                    List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 3 ★ za zadanie, 5 ★ za komplet.")));
+        }
+        // Sekcje mają osobne, wyśrodkowane rzędy: Overworld (5), Nether (3), End (3).
+        int[] slots={19,20,21,22,23,28,29,30,37,38,39};
         for(int i=0;i<tasks.size()&&i<slots.length;i++){
             Task t=tasks.get(i);
             Material icon=taskIcon(t);
@@ -1288,32 +1292,37 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(t.type.equals("COMBO")) {
                 lore.add(ChatColor.LIGHT_PURPLE+"✦ ZADANIE COMBO");
                 for(ComboPart part:t.comboParts) lore.add((part.progress>=part.amount?ChatColor.GREEN:ChatColor.YELLOW)+"• "+ChatColor.WHITE+ChatColor.stripColor(part.label)+ChatColor.GRAY+" ("+part.progress+"/"+part.amount+")");
-            } else if(!t.target.equals("ANY")) lore.add(ChatColor.AQUA+"✦ "+t.target);
+            } else if(!t.target.equals("ANY")) lore.add(ChatColor.AQUA+"✦ "+targetActionLabel(t.type)+": "+t.target);
             lore.add("");
             lore.add(ChatColor.DARK_GRAY+"NAGRODA");
             lore.add(ChatColor.GREEN+"✦ "+t.xp+" XP");
-            if(!t.rewardItem.isBlank()) lore.add(ChatColor.AQUA+"✦ "+t.itemAmount+"x "+t.rewardItem);
+            Material rewardMaterial=material(t.rewardItem);
+            String rewardLabel=rewardMaterial==Material.POTION&&!t.rewardPotionName.isBlank()
+                    ?t.rewardPotionName:t.rewardItem;
+            if(!t.rewardItem.isBlank()) lore.add(ChatColor.AQUA+"✦ "+t.itemAmount+"x "+rewardLabel);
             lore.add("");
             lore.add(status);
             ItemStack taskItem=make(t.claimed?Material.LIME_STAINED_GLASS_PANE:(t.progress>=t.amount?Material.GOLD_BLOCK:icon),ChatColor.WHITE+t.name,lore);
-            Material rewardMaterial=material(t.rewardItem);
             if((rewardMaterial!=null && !t.rewardItem.isBlank()) || !t.target.equals("ANY")) {
                 List<Component> translatedLore=new ArrayList<>();
-                String rewardPrefix=ChatColor.AQUA+"✦ "+t.itemAmount+"x "+t.rewardItem;
-                String targetPrefix=ChatColor.AQUA+"✦ "+t.target;
+                String rewardPrefix=ChatColor.AQUA+"✦ "+t.itemAmount+"x "+rewardLabel;
+                String targetPrefix=ChatColor.AQUA+"✦ "+targetActionLabel(t.type)+": "+t.target;
                 for(String line:lore) {
-                    if(rewardMaterial!=null && line.equals(rewardPrefix))
+                    if(rewardMaterial==Material.POTION && line.equals(rewardPrefix)) {
+                        translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
+                    } else if(rewardMaterial!=null && line.equals(rewardPrefix)) {
                         translatedLore.add(Component.text("✦ "+t.itemAmount+"x ",NamedTextColor.AQUA)
                                 .append(Component.translatable(rewardMaterial.getTranslationKey())));
-                    else if(line.equals(targetPrefix)) {
+                    } else if(line.equals(targetPrefix)) {
+                        Component prefix=Component.text("✦ "+targetActionLabel(t.type)+": ",NamedTextColor.AQUA);
                         Material targetMaterial=material(t.target);
-                        if(targetMaterial!=null) translatedLore.add(Component.text("✦ ",NamedTextColor.AQUA)
+                        if(targetMaterial!=null) translatedLore.add(prefix
                                 .append(Component.translatable(targetMaterial.getTranslationKey())));
                         else {
                             EntityType targetEntity;
                             try { targetEntity=EntityType.valueOf(t.target); }
                             catch(Exception ignored) { targetEntity=null; }
-                            if(targetEntity!=null) translatedLore.add(Component.text("✦ ",NamedTextColor.AQUA)
+                            if(targetEntity!=null) translatedLore.add(prefix
                                     .append(Component.translatable(targetEntity.getTranslationKey())));
                             else translatedLore.add(LegacyComponentSerializer.legacySection().deserialize(line));
                         }
@@ -1327,6 +1336,23 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         p.openInventory(inv);
     }
+    private String targetActionLabel(String type) {
+        return switch(type) {
+            case "BREAK" -> "Zbierz / wydobądź";
+            case "KILL" -> "Pokonaj";
+            case "CRAFT" -> "Wytwórz";
+            case "FISH" -> "Złów";
+            case "WALK" -> "Przejdź";
+            case "SWIM" -> "Przepłyń";
+            case "EAT" -> "Zjedz";
+            case "ENCHANT" -> "Zaklnij";
+            case "BREED" -> "Rozmnóż";
+            case "TRADE" -> "Wymień";
+            case "ANVIL" -> "Użyj kowadła";
+            default -> "Cel";
+        };
+    }
+
     private String progressBar(int progress,int amount){
         int filled=Math.min(10,(int)Math.floor(10.0*progress/Math.max(1,amount)));
         return ChatColor.GREEN+"▰".repeat(filled)+ChatColor.DARK_GRAY+"▰".repeat(10-filled);
@@ -1631,10 +1657,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         List<Task> tasks=ensureTasks(p);
         int index=switch(slot) {
-            case 20,21,22,23,24 -> slot-20;
-            case 39 -> 5;
-            case 40 -> 6;
-            case 41 -> 7;
+            case 19,20,21,22,23 -> slot-19;
+            case 28,29,30 -> 5+slot-28;
+            case 37,38,39 -> 8+slot-37;
             default -> -1;
         };
         if(index<0 || index>=tasks.size()) return;
