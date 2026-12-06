@@ -785,7 +785,7 @@ tasks:
     reward-item-amount: 16
   break_clay:
     name: "&aGlina na warsztat"
-    description: "&7Zbierz 32 bloki gliny"
+    description: "&7Zniszcz 32 bloki gliny"
     difficulty: EASY
     type: BREAK
     target: CLAY
@@ -804,7 +804,7 @@ tasks:
     reward-item-amount: 32
   break_ice:
     name: "&eLodowy magazyn"
-    description: "&7Zbierz 24 bloki lodu"
+    description: "&7Zniszcz 24 bloki lodu"
     difficulty: MEDIUM
     type: BREAK
     target: ICE
@@ -814,7 +814,7 @@ tasks:
     reward-item-amount: 5
   break_cobweb:
     name: "&ePajęcza kryjówka"
-    description: "&7Zbierz 8 pajęczyn"
+    description: "&7Zniszcz 8 pajęczyn"
     difficulty: MEDIUM
     type: BREAK
     target: COBWEB
@@ -884,7 +884,7 @@ tasks:
     reward-item-amount: 5
   break_melon:
     name: "&aSoczysta dostawa"
-    description: "&7Zbierz 48 kawałków arbuza"
+    description: "&7Zniszcz 48 bloków arbuza"
     difficulty: EASY
     type: BREAK
     target: MELON
@@ -916,7 +916,7 @@ tasks:
     reward-item-amount: 28
   break_sculk:
     name: "&cEcho pod ziemią"
-    description: "&7Zbierz 16 bloków sculku"
+    description: "&7Zniszcz 16 bloków sculku"
     difficulty: HARD
     type: BREAK
     target: SCULK
@@ -956,7 +956,7 @@ tasks:
     reward-item-amount: 18
   break_glass:
     name: "&aSzklana dostawa"
-    description: "&7Zbierz 32 bloki szkła"
+    description: "&7Zniszcz 32 bloki szkła"
     difficulty: EASY
     type: BREAK
     target: GLASS
@@ -1509,7 +1509,7 @@ tasks:
     reward-item-amount: 28
   nether_glowstone:
     name: "&eBlask Netheru"
-    description: "&7Zbierz 32 bloki jasnogłazu"
+    description: "&7Zniszcz 32 bloki jasnogłazu"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -2779,7 +2779,7 @@ tasks:
     reward-item-amount: 18
   nether_gold_block:
     name: "&6Złoto na wygnaniu"
-    description: "&7Zbierz 16 bloków pozłacanego czernitu"
+    description: "&7Zniszcz 16 bloków pozłacanego czernitu"
     difficulty: HARD
     type: BREAK
     dimension: NETHER
