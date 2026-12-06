@@ -88,12 +88,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
-                File resetMarker = new File(getDataFolder(), "test-reset-v2.done");
-                if (!resetMarker.exists()) {
-                    s.executeUpdate("DELETE FROM player_tasks");
-                    try { resetMarker.createNewFile(); } catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika resetu: " + ex.getMessage()); }
-                    getLogger().info("Wyczyszczono dane testowe graczy.");
-                }
+                // Never clear player progress during plugin startup or upgrades.
+                // Legacy test-reset-v2.done markers are intentionally ignored.
             }
         } catch (SQLException e) { getLogger().severe("Nie mozna otworzyc SQLite: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         Objects.requireNonNull(getCommand("zadania")).setExecutor(this);
@@ -361,7 +357,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
     private void update(Player p,Task t,int delta) {
-        if(delta<=0 || !isTaskEnabled(t))return;
+        if(delta<=0 || !dimensionMatches(t,p.getWorld()))return;
         List<Task> list=cache.get(p.getUniqueId());
         if(list==null) list=ensureTasks(p);
         for(int i=0;i<list.size();i++) if(list.get(i).id.equals(t.id)){
@@ -1430,6 +1426,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))updateEvent(e.getPlayer(),t,"EAT",e.getItem().getType().name(),1);}
     @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
     @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
+    @EventHandler public void onShear(org.bukkit.event.player.PlayerShearEntityEvent e) {
+        if(e.isCancelled()) return;
+        String target=e.getEntity().getType().name();
+        for(Task task:ensureTasks(e.getPlayer())) updateEvent(e.getPlayer(),task,"SHEAR",target,1);
+    }
     @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"ANVIL","ANY",1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"TRADE","ANY",1);}}
     @EventHandler public void onMove(PlayerMoveEvent e){
         if(e.getTo()==null)return;
