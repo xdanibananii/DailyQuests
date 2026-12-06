@@ -1,3 +1,7 @@
+## 1.1.17
+- Wyśrodkowano górny pasek GUI `/zadania`: sześć elementów jest rozmieszczonych symetrycznie w dwóch równych grupach, z wolnym slotem pośrodku.
+- Zaktualizowano obsługę kliknięć wyzwania tygodnia i przerzutu do nowych pozycji.
+
 ## 1.1.16
 - Przebudowano układ GUI `/zadania`: Overworld, Nether i End mają osobne rzędy z pełnym rzędem odstępu pomiędzy sekcjami.
 - Przeniesiono skróty do wyzwania tygodnia, postępu dnia i przerzutu do górnego paska, aby zwolnić miejsce na czytelny układ zadań.
