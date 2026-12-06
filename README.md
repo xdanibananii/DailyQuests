@@ -1,6 +1,6 @@
 # DailyQuests
 
-**DailyQuests 1.1.12** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
+**DailyQuests 1.1.13** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
 
 Plugin korzysta z Paper API i SQLite. Nie wymaga Citizens ani innych pluginów zewnętrznych.
 
@@ -16,7 +16,7 @@ Nie zakładaj zgodności ze starszymi wersjami Paper/Minecraft bez osobnego test
 
 1. Zatrzymaj serwer.
 2. Zrób kopię całego katalogu `plugins/DailyQuests/`, szczególnie `dailyquests.db`.
-3. Umieść `DailyQuests-1.1.12.jar` w katalogu `plugins`.
+3. Umieść `DailyQuests-1.1.13.jar` w katalogu `plugins`.
 4. Uruchom serwer i sprawdź konsolę pod kątem błędów.
 
 Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
