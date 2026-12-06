@@ -2,7 +2,25 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
+## Przygotowanie 1.1.12 — audyt puli zadań
+
+- [x] Rozszerzono pulę do 256 zadań; End ma 28 zadań, w tym 2 combo.
+- [x] Usunięto 4 zadania dotyczące łupku i rud w łupku.
+- [x] Dodano migrację v15, która dopisuje nowe zadania do istniejących `tasks.yml`, usuwa zadania łupkowe i poprawia znane błędne definicje.
+- [x] Naprawiono opisy zadań, w których opis mówił o przedmiocie/dropie, a licznik śledził blok (m.in. refrenus, ametyst, arbuzy i bloki dekoracyjne).
+- [x] Zadania zbiorów upraw liczą wyłącznie dojrzałe marchewki, ziemniaki, buraki, pszenicę i brodawki Netheru.
+- [x] Usunięto niewykonalne zadanie craftowania oddechu smoka; zadanie alchemiczne Netheru dopasowano do faktycznego zdarzenia kowadła.
+- [x] Nagrody mikstur mają jawne efekty: szybkość i odporność na ogień; kod obsługuje też mikstury rozpryskowe i utrzymujące się.
+- [x] Dodano osobny zestaw Endu: 3 zadania dziennie, 3 ★ za zadanie, +5 ★ za komplet.
+- [x] Zmieniono losowanie, zapisy slotów, przerzut i GUI tak, aby Overworld, Nether i End miały niezależne sekcje.
+- [x] Podniesiono nagrody w puli: XP +10%, ilości przedmiotów +15% (zaokrąglenie do pełnej sztuki).
+- [ ] Sprawdzić build GitHub Actions po zgodzie użytkownika na kompilację.
+- [ ] Test Paper 26.3: przełączanie End/Nether, zachowanie postępu z SQLite, komplet Endu, gwiazdki, przerzuty w obrębie wymiaru, mikstury i dojrzałość upraw.
+- [ ] Zweryfikować wizualnie GUI przy aktywnych obu wymiarach jednocześnie.
+
 ## Audyt i poprawki 1.1.11
+
+
 
 - [x] Usunięto destrukcyjny testowy reset `player_tasks` z uruchamiania pluginu. Start i aktualizacja nie kasują już dziennego postępu.
 - [x] Usunięto martwy wpis `reset-data-on-next-start` z domyślnego configu; przy starcie usuwany jest też ten przestarzały klucz z istniejącej konfiguracji.
