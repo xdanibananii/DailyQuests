@@ -137,16 +137,6 @@ tasks:
     reward-item: BAKED_POTATO
     reward-item-amount: 9
 
-    description: "&7Przejdź 500 bloków"
-    difficulty: EASY
-    type: WALK
-    target: ANY
-    amount: 500
-    reward-xp: 180
-    reward-item: BREAD
-    reward-item-amount: 4
-
-  # Dodatkowe wyzwania Overworld
   break_diamond:
     name: "&bDiamentowa gorączka"
     description: "&7Wydobądź 5 rud diamentu"
@@ -699,32 +689,6 @@ tasks:
     reward-item-amount: 14
   # Dodatkowa pula sezonowa 1.0.1
 
-    description: "&7Wydobądź 48 bloków granitu"
-    difficulty: EASY
-    type: BREAK
-    target: GRANITE
-    amount: 48
-    reward-xp: 220
-    reward-item: STONE_BRICKS
-    reward-item-amount: 16
-
-    description: "&7Wydobądź 32 bloki diorytu"
-    difficulty: EASY
-    type: BREAK
-    target: DIORITE
-    amount: 32
-    reward-xp: 210
-    reward-item: QUARTZ
-    reward-item-amount: 8
-
-    description: "&7Wydobądź 32 bloki andezytu"
-    difficulty: EASY
-    type: BREAK
-    target: ANDESITE
-    amount: 32
-    reward-xp: 210
-    reward-item: IRON_INGOT
-    reward-item-amount: 6
   break_copper:
     name: "&aMiedziana żyła"
     description: "&7Wydobądź 20 rud miedzi"
@@ -766,23 +730,6 @@ tasks:
     reward-item: LAPIS_LAZULI
     reward-item-amount: 28
 
-    description: "&7Zbierz 48 bloków żwiru"
-    difficulty: EASY
-    type: BREAK
-    target: GRAVEL
-    amount: 48
-    reward-xp: 200
-    reward-item: FLINT
-    reward-item-amount: 16
-
-    description: "&7Zbierz 64 bloki piasku"
-    difficulty: EASY
-    type: BREAK
-    target: SAND
-    amount: 64
-    reward-xp: 200
-    reward-item: GLASS
-    reward-item-amount: 16
   break_clay:
     name: "&aGlina na warsztat"
     description: "&7Zniszcz 32 bloki gliny"
@@ -794,14 +741,6 @@ tasks:
     reward-item: BRICK
     reward-item-amount: 18
 
-    description: "&7Zbierz 48 bloków śniegu"
-    difficulty: EASY
-    type: BREAK
-    target: SNOW_BLOCK
-    amount: 48
-    reward-xp: 220
-    reward-item: SNOWBALL
-    reward-item-amount: 32
   break_ice:
     name: "&eLodowy magazyn"
     description: "&7Zniszcz 24 bloki lodu"
@@ -823,14 +762,6 @@ tasks:
     reward-item: STRING
     reward-item-amount: 18
 
-    description: "&7Zbierz 32 bloki mchu"
-    difficulty: EASY
-    type: BREAK
-    target: MOSS_BLOCK
-    amount: 32
-    reward-xp: 220
-    reward-item: BONE_MEAL
-    reward-item-amount: 24
   break_bamboo:
     name: "&aBambusowy zagajnik"
     description: "&7Zbierz 64 pędy bambusa"
@@ -1077,41 +1008,6 @@ tasks:
     reward-item: MAGMA_CREAM
     reward-item-amount: 9
 
-    description: "&7Pokonaj 8 świń"
-    difficulty: EASY
-    type: KILL
-    target: PIG
-    amount: 8
-    reward-xp: 200
-    reward-item: PORKCHOP
-    reward-item-amount: 12
-
-    description: "&7Pokonaj 8 krów"
-    difficulty: EASY
-    type: KILL
-    target: COW
-    amount: 8
-    reward-xp: 220
-    reward-item: BEEF
-    reward-item-amount: 12
-
-    description: "&7Pokonaj 8 owiec"
-    difficulty: EASY
-    type: KILL
-    target: SHEEP
-    amount: 8
-    reward-xp: 210
-    reward-item: MUTTON
-    reward-item-amount: 12
-
-    description: "&7Pokonaj 10 kurczaków"
-    difficulty: EASY
-    type: KILL
-    target: CHICKEN
-    amount: 10
-    reward-xp: 210
-    reward-item: CHICKEN
-    reward-item-amount: 16
   kill_ravager:
     name: "&cBestia z najazdu"
     description: "&7Pokonaj 1 rozjuszyciela"
@@ -1826,77 +1722,6 @@ tasks:
     reward-item: CHERRY_PLANKS
     reward-item-amount: 28
 
-    description: "&7Zbierz 16 brązowych grzybów"
-    difficulty: EASY
-    type: BREAK
-    target: BROWN_MUSHROOM
-    amount: 16
-    reward-xp: 220
-    reward-item: MUSHROOM_STEW
-    reward-item-amount: 4
-
-    description: "&7Zbierz 16 czerwonych grzybów"
-    difficulty: EASY
-    type: BREAK
-    target: RED_MUSHROOM
-    amount: 16
-    reward-xp: 220
-    reward-item: MUSHROOM_STEW
-    reward-item-amount: 4
-
-    description: "&7Zbierz 16 lilii wodnych"
-    difficulty: EASY
-    type: BREAK
-    target: LILY_PAD
-    amount: 16
-    reward-xp: 220
-    reward-item: OAK_BOAT
-    reward-item-amount: 2
-
-    description: "&7Zbierz 32 pnącza"
-    difficulty: EASY
-    type: BREAK
-    target: VINE
-    amount: 32
-    reward-xp: 220
-    reward-item: SHEARS
-    reward-item-amount: 1
-
-    description: "&7Zbierz 24 paprocie"
-    difficulty: EASY
-    type: BREAK
-    target: FERN
-    amount: 24
-    reward-xp: 210
-    reward-item: BONE_MEAL
-    reward-item-amount: 16
-
-    description: "&7Zbierz 16 uschniętych krzewów"
-    difficulty: EASY
-    type: BREAK
-    target: DEAD_BUSH
-    amount: 16
-    reward-xp: 210
-    reward-item: STICK
-    reward-item-amount: 32
-
-    description: "&7Zbierz 32 wodorosty"
-    difficulty: EASY
-    type: BREAK
-    target: SEAGRASS
-    amount: 32
-    reward-xp: 220
-    reward-item: KELP
-    reward-item-amount: 24
-
-    description: "&7Zbierz 48 wodorostów kelp"
-    difficulty: EASY
-    type: BREAK
-    target: KELP
-    amount: 48
-    reward-xp: 220
-    reward-item: DRIED_KELP
-    reward-item-amount: 16
   break_turtle_egg:
     name: "&cŻółwie gniazdo"
     description: "&7Zniszcz 4 jaja żółwi"
@@ -2008,14 +1833,6 @@ tasks:
     reward-item: GOLDEN_APPLE
     reward-item-amount: 1
 
-    description: "&7Spotkaj i pokonaj 5 nietoperzy"
-    difficulty: EASY
-    type: KILL
-    target: BAT
-    amount: 5
-    reward-xp: 200
-    reward-item: LEATHER
-    reward-item-amount: 4
   kill_fox:
     name: "&eLeśny tropiciel"
     description: "&7Pokonaj 3 lisy"
@@ -2197,16 +2014,6 @@ tasks:
     reward-item: BOWL
     reward-item-amount: 9
 
-    description: "&7Zjedz 24 suszone wodorosty"
-    difficulty: EASY
-    type: EAT
-    target: DRIED_KELP
-    amount: 24
-    reward-xp: 220
-    reward-item: KELP
-    reward-item-amount: 32
-
-  # Dodatkowe zadania Overworld — rozszerzenie puli 1.0.23
   break_oak_leaves:
     name: "&2Jesienny ogrodnik"
     description: "&7Zniszcz 48 bloków liści dębu"
@@ -2279,32 +2086,6 @@ tasks:
     reward-item: HONEYCOMB
     reward-item-amount: 9
 
-    description: "&7Wytwórz 3 kamieniarze"
-    difficulty: EASY
-    type: CRAFT
-    target: STONECUTTER
-    amount: 3
-    reward-xp: 240
-    reward-item: IRON_INGOT
-    reward-item-amount: 6
-
-    description: "&7Wytwórz 4 krosna"
-    difficulty: EASY
-    type: CRAFT
-    target: LOOM
-    amount: 4
-    reward-xp: 240
-    reward-item: WHITE_WOOL
-    reward-item-amount: 16
-
-    description: "&7Wytwórz 4 kompostowniki"
-    difficulty: EASY
-    type: CRAFT
-    target: COMPOSTER
-    amount: 4
-    reward-xp: 230
-    reward-item: BONE_MEAL
-    reward-item-amount: 16
   craft_campfire:
     name: "&6Ognisko wędrowca"
     description: "&7Wytwórz 3 ogniska"
@@ -2326,23 +2107,6 @@ tasks:
     reward-item: ARROW
     reward-item-amount: 28
 
-    description: "&7Wytwórz 16 klap"
-    difficulty: EASY
-    type: CRAFT
-    target: OAK_TRAPDOOR
-    amount: 16
-    reward-xp: 220
-    reward-item: OAK_PLANKS
-    reward-item-amount: 24
-
-    description: "&7Wytwórz 8 obrazów"
-    difficulty: EASY
-    type: CRAFT
-    target: PAINTING
-    amount: 8
-    reward-xp: 230
-    reward-item: ITEM_FRAME
-    reward-item-amount: 4
   craft_armor_stand:
     name: "&7Wystawa zbroi"
     description: "&7Wytwórz 4 stojaki na zbroję"
@@ -2364,14 +2128,6 @@ tasks:
     reward-item: RAIL
     reward-item-amount: 28
 
-    description: "&7Zjedz 16 ciastek"
-    difficulty: EASY
-    type: EAT
-    target: COOKIE
-    amount: 16
-    reward-xp: 230
-    reward-item: WHEAT
-    reward-item-amount: 16
   eat_pumpkin_pie:
     name: "&6Jesienny deser"
     description: "&7Zjedz 8 ciast dyniowych"
@@ -2383,14 +2139,6 @@ tasks:
     reward-item: PUMPKIN
     reward-item-amount: 5
 
-    description: "&7Zjedz 16 kawałków arbuza"
-    difficulty: EASY
-    type: EAT
-    target: MELON_SLICE
-    amount: 16
-    reward-xp: 220
-    reward-item: MELON
-    reward-item-amount: 4
   eat_beetroot_soup:
     name: "&cBarszcz Steve'a"
     description: "&7Zjedz 6 misek zupy buraczanej"
@@ -2442,14 +2190,6 @@ tasks:
     reward-item: HONEY_BOTTLE
     reward-item-amount: 5
 
-    description: "&7Przejdź 750 bloków"
-    difficulty: EASY
-    type: WALK
-    target: ANY
-    amount: 750
-    reward-xp: 220
-    reward-item: BAKED_POTATO
-    reward-item-amount: 8
   walk_4000:
     name: "&dDługa droga do domu"
     description: "&7Przejdź 4000 bloków"
@@ -2537,35 +2277,6 @@ tasks:
     reward-item: BREAD
     reward-item-amount: 6
 
-    description: "&7Wytwórz 12 drabin"
-    difficulty: EASY
-    type: CRAFT
-    dimension: OVERWORLD
-    target: LADDER
-    amount: 12
-    reward-xp: 220
-    reward-item: STICK
-    reward-item-amount: 16
-
-    description: "&7Wytwórz 8 tabliczek"
-    difficulty: EASY
-    type: CRAFT
-    dimension: OVERWORLD
-    target: OAK_SIGN
-    amount: 8
-    reward-xp: 210
-    reward-item: OAK_PLANKS
-    reward-item-amount: 12
-
-    description: "&7Wytwórz 2 dębowe łódki"
-    difficulty: EASY
-    type: CRAFT
-    dimension: OVERWORLD
-    target: OAK_BOAT
-    amount: 2
-    reward-xp: 220
-    reward-item: COOKED_COD
-    reward-item-amount: 3
   medium_craft_books:
     name: "&5Biblioteka Aleksandryjska"
     description: "&7Wytwórz 6 książek"
