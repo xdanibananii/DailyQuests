@@ -4,7 +4,7 @@
 
 ## Bieżący stan gałęzi develop
 
-- **Wersja kodu:** 1.1.12 (zmiany przygotowane; użytkownik poprosił, aby na tym etapie nie kompilować).
+- **Wersja kodu:** 1.1.13 (zmiany przygotowane; użytkownik poprosił, aby na tym etapie nie kompilować).
 - **Baza zadań:** 256 wpisów, w tym 28 zadań Endu i 11 zadań combo.
 - **Usunięte zadania łupkowe:** wpisy z celami `DEEPSLATE` i `DEEPSLATE_*_ORE`; migracja v15 usuwa je również z istniejących serwerowych `tasks.yml`. Migracja usuwa także nieprawidłowe cele `BREAK PIGLIN`; pigliny są liczone jako `KILL`.
 - **Naprawione cele:** opisy zbiorów i niszczenia bloków dopasowane do faktycznego celu; poprawiono m.in. kwiaty refrenusu, ametystowe skupiska, arbuzy, smoczą głowę i zadanie kowalskie w Netherze. Usunięto niewykonalne zadanie craftowania oddechu smoka.
@@ -19,7 +19,7 @@
 
 - **Projekt:** DailyQuests — plugin Minecraft.
 - **Repozytorium:** [xdanibananii/DailyQuests](https://github.com/xdanibananii/DailyQuests)
-- **Wersja kodu:** 1.1.12.
+- **Wersja kodu:** 1.1.13.
 - **Główna technologia:** Java + Paper API.
 - **Wersja API:** Paper 26.3 (`26.3.build.242-stable`).
 - **Wymagana Java:** 25.
