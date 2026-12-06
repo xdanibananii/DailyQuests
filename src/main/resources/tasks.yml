@@ -3,8 +3,8 @@
 # reward-xp: punkty doświadczenia Minecrafta
 # reward-item: opcjonalny przedmiot, np. EMERALD
 # reward-item-amount: liczba przedmiotów
-# Balans Midgame: EASY 180-250 XP, MEDIUM 280-450 XP, HARD 480-760 XP.
-# Nagrody rzeczowe pozostają mieszane z XP; ograniczono tylko najbardziej progresję-przyspieszające dropy.
+# Balans po aktualizacji: XP +10%, ilości nagród rzeczowych +15% (zaokrąglenie do pełnej sztuki).
+# Nagrody rzeczowe pozostają mieszane z XP; End i Nether otrzymują mocniejsze nagrody za trudniejsze wyzwania.
 tasks:
   break_stone:
     name: "&bRocky Balboa"
@@ -1689,7 +1689,7 @@ tasks:
     reward-item-amount: 5
   end_dragon_head:
     name: "&cSmocza pamiątka"
-    description: "&7Zdobądź smoczą głowę"
+    description: "&7Zniszcz smoczą głowę na statku Endu"
     difficulty: HARD
     type: BREAK
     dimension: THE_END
@@ -1899,7 +1899,7 @@ tasks:
     reward-item-amount: 16
   break_turtle_egg:
     name: "&cŻółwie gniazdo"
-    description: "&7Zbierz 4 jaja żółwia"
+    description: "&7Zniszcz 4 jaja żółwi"
     difficulty: HARD
     type: BREAK
     target: TURTLE_EGG
@@ -1919,7 +1919,7 @@ tasks:
     reward-item-amount: 5
   break_campfire:
     name: "&eObozowy ekwipunek"
-    description: "&7Zbierz 8 ognisk"
+    description: "&7Zniszcz 8 ognisk"
     difficulty: MEDIUM
     type: BREAK
     target: CAMPFIRE
@@ -1929,7 +1929,7 @@ tasks:
     reward-item-amount: 18
   break_bookshelf:
     name: "&eBiblioteczne porządki"
-    description: "&7Zbierz 8 biblioteczek"
+    description: "&7Zniszcz 8 biblioteczek"
     difficulty: MEDIUM
     type: BREAK
     target: BOOKSHELF
@@ -1949,7 +1949,7 @@ tasks:
     reward-item-amount: 5
   break_beehive:
     name: "&ePszczeli interes"
-    description: "&7Zbierz 4 ule"
+    description: "&7Zniszcz 4 ule pszczele"
     difficulty: MEDIUM
     type: BREAK
     target: BEEHIVE
@@ -2209,7 +2209,7 @@ tasks:
   # Dodatkowe zadania Overworld — rozszerzenie puli 1.0.23
   break_oak_leaves:
     name: "&2Jesienny ogrodnik"
-    description: "&7Zbierz 48 bloków liści dębu"
+    description: "&7Zniszcz 48 bloków liści dębu"
     difficulty: EASY
     type: BREAK
     target: OAK_LEAVES
@@ -2229,7 +2229,7 @@ tasks:
     reward-item-amount: 14
   break_glow_lichen:
     name: "&aŚwietlisty ślad"
-    description: "&7Zbierz 32 porosty jaskiniowe"
+    description: "&7Zniszcz 32 porosty jaskiniowe"
     difficulty: EASY
     type: BREAK
     target: GLOW_LICHEN
@@ -2250,7 +2250,7 @@ tasks:
     reward-item-amount: 18
   break_honeycomb_block:
     name: "&eMiodowa robota"
-    description: "&7Zbierz 12 bloków plastra miodu"
+    description: "&7Zniszcz 12 bloków plastra miodu"
     difficulty: MEDIUM
     type: BREAK
     target: HONEYCOMB_BLOCK
@@ -2691,7 +2691,7 @@ tasks:
     reward-item-amount: 7
   medium_farm_melon:
     name: "&aSoczysta robota"
-    description: "&7Zbierz 32 plastry arbuza"
+    description: "&7Zniszcz 32 bloki arbuza"
     difficulty: MEDIUM
     type: BREAK
     dimension: OVERWORLD
@@ -2724,7 +2724,7 @@ tasks:
     reward-item-amount: 9
   hard_collect_amethyst:
     name: "&dEcho geody"
-    description: "&7Zbierz 32 odłamki ametystu"
+    description: "&7Zniszcz 32 duże skupiska ametystu"
     difficulty: HARD
     type: BREAK
     dimension: OVERWORLD
@@ -2982,7 +2982,7 @@ tasks:
 # Rozszerzona pula Endu — nowe wyzwania
   end_chorus_plant:
     name: "&dPlony pustki"
-    description: "&7Zbierz 64 fragmenty roślin refrenusu"
+    description: "&7Zniszcz 64 bloki rośliny refrenusu"
     difficulty: HARD
     type: BREAK
     dimension: THE_END
