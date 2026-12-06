@@ -19,6 +19,8 @@ import org.bukkit.event.player.*;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionMeta;
+import org.bukkit.potion.PotionType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -54,7 +56,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private record PendingMapHint(String mapId, long expiresAt) { }
 
     private static final class Task {
-        String id, name, description, type, target, rewardItem, dimension, difficulty;
+        String id, name, description, type, target, rewardItem, rewardPotionType, rewardPotionName, dimension, difficulty;
         List<ComboPart> comboParts=new ArrayList<>();
         int amount, xp, itemAmount, progress;
         boolean claimed, requiresNether;
@@ -72,6 +74,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (!comboFixMarker.exists() && migrateShepherdCombo()) {
             try { comboFixMarker.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji combo v14: " + ex.getMessage()); }
+        }
+        File taskPoolMarkerV15 = new File(getDataFolder(), "quest-pool-v15.done");
+        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15()) {
+            try { taskPoolMarkerV15.createNewFile(); }
+            catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
         if (getConfig().contains("reset-data-on-next-start")) {
             getConfig().set("reset-data-on-next-start", null);
@@ -144,13 +151,22 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         // Cleanup low-value filler tasks from existing server pools (v13).
         int removedPrismarine = 0;
         int removedFiller = 0;
+        int removedDeepslate = 0;
         Set<String> fillerTaskIds = Set.of("walk_500", "walk_750", "break_granite", "break_diorite", "break_andesite", "break_gravel", "break_sand", "break_snow", "break_dead_bush", "break_fern", "break_moss", "break_brown_mushroom", "break_red_mushroom", "break_lily_pad", "break_vine", "break_seagrass", "break_kelp", "easy_craft_ladders", "easy_craft_signs", "easy_craft_boat", "craft_trapdoor", "craft_painting", "craft_composter", "craft_loom", "craft_stonecutter", "eat_cookie", "eat_melon_slice", "eat_dried_kelp", "kill_pig", "kill_cow", "kill_sheep", "kill_chicken", "kill_bat");
         for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
             ConfigurationSection existing = currentTasks.getConfigurationSection(id);
             if (existing == null) continue;
             String target = existing.getString("target", "");
             String reward = existing.getString("reward-item", "");
+            String description = existing.getString("description", "");
             if (fillerTaskIds.contains(id)) { currentTasks.set(id, null); removedFiller++; continue; }
+            if (target.toUpperCase(Locale.ROOT).startsWith("DEEPSLATE")
+                    || id.toLowerCase(Locale.ROOT).contains("deepslate")
+                    || description.toLowerCase(Locale.ROOT).contains("łupk")) {
+                currentTasks.set(id, null);
+                removedDeepslate++;
+                continue;
+            }
             if (id.toLowerCase(Locale.ROOT).contains("prismarine")
                     || target.toUpperCase(Locale.ROOT).contains("PRISMARINE")
                     || reward.toUpperCase(Locale.ROOT).contains("PRISMARINE")) {
@@ -176,7 +192,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         try {
             current.save(poolFile);
-            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych i " + removedFiller + " zadań niskiej jakości; pozostałe własne zadania zachowano.");
+            getLogger().info("Zaktualizowano pulę zadań. Dodano " + added + " nowych pozycji, usunięto " + removedPrismarine + " zadań pryzmarynowych, " + removedDeepslate + " zadań łupkowych i " + removedFiller + " zadań niskiej jakości; pozostałe własne zadania zachowano.");
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
         }
@@ -208,7 +224,49 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return true;
     }
 
-    Connection database() { return db; }
+    private boolean migrateTaskPoolV15() {
+        mergeDefaultTasks();
+        File poolFile = new File(getDataFolder(), "tasks.yml");
+        org.bukkit.configuration.file.YamlConfiguration current =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration defaults;
+        try (InputStreamReader reader = new InputStreamReader(
+                Objects.requireNonNull(getResource("tasks.yml")), StandardCharsets.UTF_8)) {
+            defaults = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(reader);
+        } catch (Exception ex) {
+            getLogger().warning("Migracja puli v15: nie udało się wczytać domyślnej puli: " + ex.getMessage());
+            return false;
+        }
+        ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
+        ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
+        if (currentTasks == null || defaultTasks == null) return false;
+        currentTasks.set("end_dragon_breath_craft", null);
+        for (String id : List.of("nether_walk", "nether_brew", "end_chorus")) {
+            ConfigurationSection source = defaultTasks.getConfigurationSection(id);
+            ConfigurationSection destination = currentTasks.getConfigurationSection(id);
+            if (source == null || destination == null) continue;
+            for (String key : List.of("name", "description", "type", "target", "reward-item",
+                    "reward-item-amount", "reward-potion", "reward-potion-name")) {
+                if (source.contains(key)) destination.set(key, source.get(key));
+            }
+        }
+        for (String id : currentTasks.getKeys(false)) {
+            ConfigurationSection task = currentTasks.getConfigurationSection(id);
+            if (task != null && "THE_END".equalsIgnoreCase(task.getString("dimension", ""))) {
+                task.set("requires-nether", null);
+            }
+        }
+        try {
+            current.save(poolFile);
+            getLogger().info("Migracja puli v15 zakończona: dodano zadania Endu, usunięto cele łupkowe i poprawiono błędne cele/nagrody.");
+            return true;
+        } catch (java.io.IOException ex) {
+            getLogger().warning("Nie udało się zapisać migracji puli v15: " + ex.getMessage());
+            return false;
+        }
+    }
+
+        Connection database() { return db; }
 
     private String today() { return LocalDate.now(zone).toString(); }
     private void reloadTaskPool() {
@@ -222,95 +280,134 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private int requiredTaskCount() {
-        return 5 + (isDimensionEnabled("NETHER") ? 3 : 0);
+        return 5 + (isDimensionEnabled("NETHER") ? 3 : 0)
+                + (isDimensionEnabled("THE_END") ? 3 : 0);
     }
 
     private List<Task> ensureTasks(Player p) {
-        String day=today();
-        UUID uuid=p.getUniqueId();
-        boolean netherEnabled=isDimensionEnabled("NETHER");
-        int requiredBase=5;
-        int requiredNether=netherEnabled?3:0;
-        List<Task> cached=cache.get(uuid);
-        if(cached!=null && cached.size()==requiredBase+requiredNether && day.equals(cacheDay.get(uuid))
+        String day = today();
+        UUID uuid = p.getUniqueId();
+        boolean netherEnabled = isDimensionEnabled("NETHER");
+        boolean endEnabled = isDimensionEnabled("THE_END");
+        int requiredBase = 5;
+        int requiredNether = netherEnabled ? 3 : 0;
+        int requiredEnd = endEnabled ? 3 : 0;
+        int requiredTotal = requiredBase + requiredNether + requiredEnd;
+
+        List<Task> cached = cache.get(uuid);
+        if (cached != null && cached.size() == requiredTotal && day.equals(cacheDay.get(uuid))
                 && cached.stream().allMatch(this::isTaskEnabled)) return cached;
 
-        List<Task> base=new ArrayList<>();
-        List<Task> nether=new ArrayList<>();
-        try(PreparedStatement q=db.prepareStatement("SELECT task_id,progress,claimed FROM player_tasks WHERE uuid=? AND day=? ORDER BY slot")) {
-            q.setString(1,uuid.toString()); q.setString(2,day);
-            try(ResultSet rs=q.executeQuery()) {
-                while(rs.next()) {
-                    Task task=loadTask(rs.getString(1));
-                    if(task==null || !isTaskEnabled(task)) continue;
-                    task.progress=rs.getInt(2);
-                    task.claimed=rs.getInt(3)==1;
-                    loadComboProgress(uuid,task);
-                    List<Task> destination=task.dimension.equals("NETHER")?nether:base;
-                    int limit=task.dimension.equals("NETHER")?requiredNether:requiredBase;
-                    if(destination.size()<limit) destination.add(task);
+        List<Task> base = new ArrayList<>();
+        List<Task> nether = new ArrayList<>();
+        List<Task> end = new ArrayList<>();
+        try (PreparedStatement query = db.prepareStatement(
+                "SELECT task_id,progress,claimed FROM player_tasks WHERE uuid=? AND day=? ORDER BY slot")) {
+            query.setString(1, uuid.toString());
+            query.setString(2, day);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    Task task = loadTask(rows.getString(1));
+                    if (task == null || !isTaskEnabled(task)) continue;
+                    task.progress = rows.getInt(2);
+                    task.claimed = rows.getInt(3) == 1;
+                    loadComboProgress(uuid, task);
+                    List<Task> destination;
+                    int limit;
+                    if (task.dimension.equals("NETHER")) {
+                        destination = nether;
+                        limit = requiredNether;
+                    } else if (task.dimension.equals("THE_END")) {
+                        destination = end;
+                        limit = requiredEnd;
+                    } else {
+                        destination = base;
+                        limit = requiredBase;
+                    }
+                    if (destination.size() < limit) destination.add(task);
                 }
             }
-        } catch(SQLException e) { getLogger().warning(e.getMessage()); }
-
-        Set<String> assignedToday=tasksAssignedToday(uuid);
-        for(Task task:base) {
-            assignedToday.add(task.id);
-            recordTaskHistory(uuid,task.id,day);
-        }
-        for(Task task:nether) {
-            assignedToday.add(task.id);
-            recordTaskHistory(uuid,task.id,day);
+        } catch (SQLException ex) {
+            getLogger().warning(ex.getMessage());
         }
 
-        ConfigurationSection sec=pool();
-        if(sec==null || sec.getKeys(false).isEmpty()) return combineTasks(base,nether);
+        Set<String> assignedToday = tasksAssignedToday(uuid);
+        for (Task task : base) {
+            assignedToday.add(task.id);
+            recordTaskHistory(uuid, task.id, day);
+        }
+        for (Task task : nether) {
+            assignedToday.add(task.id);
+            recordTaskHistory(uuid, task.id, day);
+        }
+        for (Task task : end) {
+            assignedToday.add(task.id);
+            recordTaskHistory(uuid, task.id, day);
+        }
 
-        List<Task> baseCandidates=new ArrayList<>();
-        List<Task> netherCandidates=new ArrayList<>();
-        for(String id:sec.getKeys(false)) {
-            if(assignedToday.contains(id)) continue;
-            Task candidate=loadTask(id);
-            if(candidate==null || !isTaskEnabled(candidate)) continue;
-            if(candidate.dimension.equals("NETHER")) {
-                if(netherEnabled) netherCandidates.add(candidate);
+        ConfigurationSection section = pool();
+        if (section == null || section.getKeys(false).isEmpty()) return combineTasks(base, nether, end);
+
+        List<Task> baseCandidates = new ArrayList<>();
+        List<Task> netherCandidates = new ArrayList<>();
+        List<Task> endCandidates = new ArrayList<>();
+        for (String id : section.getKeys(false)) {
+            if (assignedToday.contains(id)) continue;
+            Task candidate = loadTask(id);
+            if (candidate == null || !isTaskEnabled(candidate)) continue;
+            if (candidate.dimension.equals("NETHER")) {
+                if (netherEnabled) netherCandidates.add(candidate);
+            } else if (candidate.dimension.equals("THE_END")) {
+                if (endEnabled) endCandidates.add(candidate);
             } else {
                 baseCandidates.add(candidate);
             }
         }
         Collections.shuffle(baseCandidates);
         Collections.shuffle(netherCandidates);
-        while(base.size()<requiredBase && !baseCandidates.isEmpty())
+        Collections.shuffle(endCandidates);
+        while (base.size() < requiredBase && !baseCandidates.isEmpty())
             base.add(baseCandidates.remove(0));
-        while(nether.size()<requiredNether && !netherCandidates.isEmpty())
+        while (nether.size() < requiredNether && !netherCandidates.isEmpty())
             nether.add(netherCandidates.remove(0));
+        while (end.size() < requiredEnd && !endCandidates.isEmpty())
+            end.add(endCandidates.remove(0));
 
-        List<Task> result=combineTasks(base,nether);
-        try(PreparedStatement del=db.prepareStatement("DELETE FROM player_tasks WHERE uuid=? AND day=?")) {
-            del.setString(1,uuid.toString()); del.setString(2,day); del.executeUpdate();
-        } catch(SQLException ex) { getLogger().warning("Nie udało się odświeżyć zadań: "+ex.getMessage()); }
-        for(int i=0;i<result.size();i++) {
-            save(uuid,i,result.get(i));
-            recordTaskHistory(uuid,result.get(i).id,day);
+        List<Task> result = combineTasks(base, nether, end);
+        try (PreparedStatement delete = db.prepareStatement(
+                "DELETE FROM player_tasks WHERE uuid=? AND day=?")) {
+            delete.setString(1, uuid.toString());
+            delete.setString(2, day);
+            delete.executeUpdate();
+        } catch (SQLException ex) {
+            getLogger().warning("Nie udało się odświeżyć zadań: " + ex.getMessage());
         }
-        cache.put(uuid,result);
-        cacheDay.put(uuid,day);
+        for (int i = 0; i < result.size(); i++) {
+            save(uuid, i, result.get(i));
+            recordTaskHistory(uuid, result.get(i).id, day);
+        }
+        cache.put(uuid, result);
+        cacheDay.put(uuid, day);
         return result;
     }
 
-    private List<Task> combineTasks(List<Task> base,List<Task> nether) {
-        List<Task> result=new ArrayList<>(base);
+    private List<Task> combineTasks(List<Task> base, List<Task> nether, List<Task> end) {
+        List<Task> result = new ArrayList<>(base);
         result.addAll(nether);
+        result.addAll(end);
         return result;
     }
 
-    private Task loadTask(String id) {
+        private Task loadTask(String id) {
         ConfigurationSection s=pool(); if(s==null || !s.isConfigurationSection(id)) return null;
         ConfigurationSection c=s.getConfigurationSection(id); Task t=new Task();
         t.id=id;t.name=color(c.getString("name",id));t.description=color(c.getString("description",""));
         t.type=c.getString("type","").toUpperCase(Locale.ROOT);t.target=c.getString("target","ANY").toUpperCase(Locale.ROOT);t.dimension=c.getString("dimension","OVERWORLD").toUpperCase(Locale.ROOT);t.difficulty=c.getString("difficulty","MEDIUM").toUpperCase(Locale.ROOT);
         t.amount=Math.max(1,c.getInt("amount",1));t.xp=Math.max(0,c.getInt("reward-xp",0));
-        t.rewardItem=c.getString("reward-item","").toUpperCase(Locale.ROOT);t.itemAmount=Math.max(1,c.getInt("reward-item-amount",1));t.requiresNether=c.getBoolean("requires-nether",false);
+        t.rewardItem=c.getString("reward-item","").toUpperCase(Locale.ROOT);
+        t.rewardPotionType=c.getString("reward-potion","SWIFTNESS").toUpperCase(Locale.ROOT);
+        t.rewardPotionName=color(c.getString("reward-potion-name","&bMikstura szybkości"));
+        t.itemAmount=Math.max(1,c.getInt("reward-item-amount",1));t.requiresNether=c.getBoolean("requires-nether",false);
         if(t.type.equals("COMBO")) {
             ConfigurationSection parts=c.getConfigurationSection("combo");
             if(parts!=null) for(String key:parts.getKeys(false)) {
@@ -771,8 +868,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                         : " wyłączone. Usunięto 3 zadania Netheru; pozostałe 5 zadań i ich postęp zachowano.";
             } else {
                 dimensionMessage=enabled
-                        ? " włączone. Zadania Endu mogą pojawiać się w codziennej puli."
-                        : " wyłączone. Zastąpiono zadania z tego wymiaru; pozostały postęp zachowano.";
+                        ? " włączone. Dodano 3 dodatkowe zadania Endu; dzienny zestaw ma teraz "
+                                + requiredTaskCount() + " zadań."
+                        : " wyłączone. Zadania Endu zostaną zastąpione przy następnym odświeżeniu zestawu; pozostałe postępy zachowano.";
             }
             sender.sendMessage(ChatColor.GREEN+"DailyQuests: zadania "+(dimension.equals("NETHER")?"Netheru":"Endu")+dimensionMessage);
             return true;
@@ -790,7 +888,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private void replaceDisabledDimensionTasks(String dimension) {
         // Nether tasks are an additional daily set. Disabling the Nether removes
         // those three slots; ensureTasks() will rebuild the normal five-task set.
-        if (dimension.equals("NETHER")) return;
+        if (dimension.equals("NETHER") || dimension.equals("THE_END")) return;
         String day=today();
         ConfigurationSection section=pool();
         if(section==null) return;
@@ -1560,12 +1658,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
             ConfigurationSection available=pool();
             List<Task> candidates=new ArrayList<>();
-            boolean replacingNether=t.dimension.equals("NETHER");
+            String replacingDimension = t.dimension;
             if(available!=null) for(String id:available.getKeys(false)) {
                 if(assignedToday.contains(id)) continue;
                 Task candidate=loadTask(id);
                 if(candidate!=null && isTaskEnabled(candidate)
-                        && candidate.dimension.equals("NETHER")==replacingNether) candidates.add(candidate);
+                        && candidate.dimension.equals(replacingDimension)) candidates.add(candidate);
             }
             if(candidates.isEmpty()) {
                 p.sendMessage(ChatColor.RED+"Brak innych dostępnych zadań do wylosowania.");
@@ -1590,18 +1688,34 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if(t.xp>0)p.giveExp(t.xp);
         incrementCompleted(p.getUniqueId());
         Material reward=material(t.rewardItem);
-        if(reward!=null){ItemStack item=new ItemStack(reward,t.itemAmount);Map<Integer,ItemStack> overflow=p.getInventory().addItem(item);overflow.values().forEach(it->p.getWorld().dropItemNaturally(p.getLocation(),it));}
+        if(reward!=null){
+            ItemStack item=new ItemStack(reward,t.itemAmount);
+            if(reward==Material.POTION) {
+                PotionType potionType;
+                try { potionType=PotionType.valueOf(t.rewardPotionType); }
+                catch(IllegalArgumentException ex) { potionType=PotionType.SWIFTNESS; }
+                PotionMeta potionMeta=(PotionMeta)item.getItemMeta();
+                potionMeta.setBasePotionType(potionType);
+                item.setItemMeta(potionMeta);
+            }
+            Map<Integer,ItemStack> overflow=p.getInventory().addItem(item);
+            overflow.values().forEach(it->p.getWorld().dropItemNaturally(p.getLocation(),it));
+        }
         p.sendMessage(ChatColor.GREEN+"Odebrano nagrodę za: "+ChatColor.RESET+t.name);
-        int taskStars=t.dimension.equals("NETHER")?2:1;
+        int taskStars=t.dimension.equals("THE_END")?3:t.dimension.equals("NETHER")?2:1;
         crateSystem.awardStars(p,taskStars);
         p.sendMessage(ChatColor.GOLD+"Za zadanie otrzymujesz "+taskStars+" ★");
-        for(String setDimension : List.of("OVERWORLD","NETHER")) {
+        for(String setDimension : List.of("OVERWORLD","NETHER","THE_END")) {
             List<Task> setTasks=tasks.stream().filter(x->x.dimension.equals(setDimension)).toList();
             if(setTasks.isEmpty() || setTasks.stream().anyMatch(x->!x.claimed)) continue;
             if(claimDailySetBonus(p,setDimension)) {
                 crateSystem.awardStars(p,5);
                 if(setDimension.equals("OVERWORLD")) { p.giveExp(250); updateStreak(p); }
-                String label=setDimension.equals("NETHER")?"kompletu Netheru":"kompletu zadań dziennych";
+                String label=switch(setDimension) {
+                    case "NETHER" -> "kompletu Netheru";
+                    case "THE_END" -> "kompletu Endu";
+                    default -> "kompletu zadań dziennych";
+                };
                 p.sendMessage(ChatColor.GOLD+"Ukończyłeś "+label+"! Bonus: +5 ★"
                         +(setDimension.equals("OVERWORLD")?" i 250 XP.":"."));
             }
