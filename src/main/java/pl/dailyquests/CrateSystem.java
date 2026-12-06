@@ -185,7 +185,6 @@ public final class CrateSystem implements Listener {
             try {
                 yaml.save(file);
                 if (oddsMarker.createNewFile()) {
-                    plugin.getLogger().info("Zastosowano nowe szanse skrzynki: COMMON 60%, UNCOMMON 25%, RARE 10%, EPIC 4%, LEGENDARY 1%.");
                 }
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać nowych szans nagród: " + ex.getMessage());
@@ -194,7 +193,6 @@ public final class CrateSystem implements Listener {
 
         if (!marker.exists()) {
             try {
-                if (marker.createNewFile()) plugin.getLogger().info("Zweryfikowano pulę nagród skrzynki (v3).");
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać znacznika walidacji nagród: " + ex.getMessage());
             }
