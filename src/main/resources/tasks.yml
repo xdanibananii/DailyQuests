@@ -13,9 +13,9 @@ tasks:
     type: BREAK
     target: STONE
     amount: 64
-    reward-xp: 200
+    reward-xp: 220
     reward-item: IRON_INGOT
-    reward-item-amount: 4
+    reward-item-amount: 5
   break_oak:
     name: "&2Drwal z Rivendell"
     description: "&7Zbierz 32 kłody dębu"
@@ -23,9 +23,9 @@ tasks:
     type: BREAK
     target: OAK_LOG
     amount: 32
-    reward-xp: 180
+    reward-xp: 200
     reward-item: BREAD
-    reward-item-amount: 8
+    reward-item-amount: 9
   break_coal:
     name: "&6There and Back Again"
     description: "&7Wydobądź 24 rudy węgla"
@@ -33,9 +33,9 @@ tasks:
     type: BREAK
     target: COAL_ORE
     amount: 24
-    reward-xp: 180
+    reward-xp: 200
     reward-item: TORCH
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_iron:
     name: "&fIron Man"
     description: "&7Wydobądź 12 rud żelaza"
@@ -43,9 +43,9 @@ tasks:
     type: BREAK
     target: IRON_ORE
     amount: 12
-    reward-xp: 220
+    reward-xp: 240
     reward-item: IRON_INGOT
-    reward-item-amount: 4
+    reward-item-amount: 5
   kill_zombie:
     name: "&2The Walking Dead"
     description: "&7Pokonaj 10 zombie"
@@ -53,7 +53,7 @@ tasks:
     type: KILL
     target: ZOMBIE
     amount: 10
-    reward-xp: 220
+    reward-xp: 240
     reward-item: IRON_INGOT
     reward-item-amount: 3
   kill_skeleton:
@@ -63,9 +63,9 @@ tasks:
     type: KILL
     target: SKELETON
     amount: 8
-    reward-xp: 220
+    reward-xp: 240
     reward-item: ARROW
-    reward-item-amount: 16
+    reward-item-amount: 18
   kill_spider:
     name: "&cArachnofobia"
     description: "&7Pokonaj 8 pająków"
@@ -73,7 +73,7 @@ tasks:
     type: KILL
     target: SPIDER
     amount: 8
-    reward-xp: 220
+    reward-xp: 240
     reward-item: GOLD_INGOT
     reward-item-amount: 2
   kill_creeper:
@@ -83,7 +83,7 @@ tasks:
     type: KILL
     target: CREEPER
     amount: 5
-    reward-xp: 290
+    reward-xp: 320
     reward-item: TNT
     reward-item-amount: 2
   craft_torch:
@@ -93,9 +93,9 @@ tasks:
     type: CRAFT
     target: TORCH
     amount: 32
-    reward-xp: 180
+    reward-xp: 200
     reward-item: TORCH
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_bread:
     name: "&6Breaking Bread"
     description: "&7Wytwórz 12 chlebów"
@@ -103,7 +103,7 @@ tasks:
     type: CRAFT
     target: BREAD
     amount: 12
-    reward-xp: 200
+    reward-xp: 220
     reward-item: GOLD_INGOT
     reward-item-amount: 2
   craft_chest:
@@ -113,7 +113,7 @@ tasks:
     type: CRAFT
     target: CHEST
     amount: 8
-    reward-xp: 180
+    reward-xp: 200
     reward-item: IRON_INGOT
     reward-item-amount: 2
   fish_any:
@@ -123,9 +123,9 @@ tasks:
     type: FISH
     target: ANY
     amount: 5
-    reward-xp: 280
+    reward-xp: 310
     reward-item: COOKED_COD
-    reward-item-amount: 4
+    reward-item-amount: 5
   walk_1000:
     name: "&dForrest Gump"
     description: "&7Przejdź 1000 bloków"
@@ -133,9 +133,9 @@ tasks:
     type: WALK
     target: ANY
     amount: 1000
-    reward-xp: 290
+    reward-xp: 320
     reward-item: BAKED_POTATO
-    reward-item-amount: 8
+    reward-item-amount: 9
 
     description: "&7Przejdź 500 bloków"
     difficulty: EASY
@@ -154,7 +154,7 @@ tasks:
     type: BREAK
     target: DIAMOND_ORE
     amount: 5
-    reward-xp: 410
+    reward-xp: 450
     reward-item: DIAMOND
     reward-item-amount: 2
   break_obsidian:
@@ -164,7 +164,7 @@ tasks:
     type: BREAK
     target: OBSIDIAN
     amount: 16
-    reward-xp: 450
+    reward-xp: 500
     reward-item: GOLDEN_APPLE
     reward-item-amount: 1
   kill_enderman_overworld:
@@ -174,9 +174,9 @@ tasks:
     type: KILL
     target: ENDERMAN
     amount: 5
-    reward-xp: 380
+    reward-xp: 420
     reward-item: ENDER_PEARL
-    reward-item-amount: 4
+    reward-item-amount: 5
   kill_phantom:
     name: "&9Nocny patrol"
     description: "&7Pokonaj 4 fantomy"
@@ -184,7 +184,7 @@ tasks:
     type: KILL
     target: PHANTOM
     amount: 4
-    reward-xp: 370
+    reward-xp: 410
     reward-item: PHANTOM_MEMBRANE
     reward-item-amount: 2
   craft_golden_apple:
@@ -194,9 +194,9 @@ tasks:
     type: CRAFT
     target: GOLDEN_APPLE
     amount: 2
-    reward-xp: 410
+    reward-xp: 450
     reward-item: GOLDEN_CARROT
-    reward-item-amount: 8
+    reward-item-amount: 9
   walk_3000:
     name: "&dWładca szlaków"
     description: "&7Przejdź 3000 bloków"
@@ -204,7 +204,7 @@ tasks:
     type: WALK
     target: ANY
     amount: 3000
-    reward-xp: 410
+    reward-xp: 450
     reward-item: SADDLE
     reward-item-amount: 1
   fish_treasure:
@@ -214,34 +214,12 @@ tasks:
     type: FISH
     target: ANY
     amount: 12
-    reward-xp: 390
+    reward-xp: 430
     reward-item: NAME_TAG
     reward-item-amount: 2
 
 
   # Midgame — zadania Overworld bez wymagań Netheru i Endu
-  mid_deepslate_diamond:
-    name: "&bGłębinowa gorączka"
-    description: "&7Wydobądź 4 rudy diamentu w łupku"
-    difficulty: HARD
-    type: BREAK
-    dimension: OVERWORLD
-    target: DEEPSLATE_DIAMOND_ORE
-    amount: 4
-    reward-xp: 540
-    reward-item: DIAMOND
-    reward-item-amount: 2
-  mid_deepslate_gold:
-    name: "&6Złoto spod skał"
-    description: "&7Wydobądź 12 rud złota w łupku"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: OVERWORLD
-    target: DEEPSLATE_GOLD_ORE
-    amount: 12
-    reward-xp: 390
-    reward-item: GOLD_INGOT
-    reward-item-amount: 8
   mid_sculk_sensors:
     name: "&5Cichy sygnał"
     description: "&7Zbierz 6 czujników sculku"
@@ -250,9 +228,9 @@ tasks:
     dimension: OVERWORLD
     target: SCULK_SENSOR
     amount: 6
-    reward-xp: 550
+    reward-xp: 610
     reward-item: AMETHYST_SHARD
-    reward-item-amount: 16
+    reward-item-amount: 18
   mid_elder_guardian:
     name: "&3Oko głębin"
     description: "&7Pokonaj pradawnego strażnika"
@@ -261,9 +239,9 @@ tasks:
     dimension: OVERWORLD
     target: ELDER_GUARDIAN
     amount: 1
-    reward-xp: 620
+    reward-xp: 680
     reward-item: SPONGE
-    reward-item-amount: 4
+    reward-item-amount: 5
   mid_enchanting_table:
     name: "&5Wiedza ma swoją cenę"
     description: "&7Wytwórz stół do zaklinania"
@@ -272,9 +250,9 @@ tasks:
     dimension: OVERWORLD
     target: ENCHANTING_TABLE
     amount: 1
-    reward-xp: 390
+    reward-xp: 430
     reward-item: LAPIS_LAZULI
-    reward-item-amount: 16
+    reward-item-amount: 18
   mid_diamond_pickaxe:
     name: "&bNarzędzie mistrza"
     description: "&7Wytwórz diamentowy kilof"
@@ -283,7 +261,7 @@ tasks:
     dimension: OVERWORLD
     target: DIAMOND_PICKAXE
     amount: 1
-    reward-xp: 450
+    reward-xp: 500
     reward-item: DIAMOND
     reward-item-amount: 1
   mid_diamond_chestplate:
@@ -294,7 +272,7 @@ tasks:
     dimension: OVERWORLD
     target: DIAMOND_CHESTPLATE
     amount: 1
-    reward-xp: 580
+    reward-xp: 640
     reward-item: GOLDEN_APPLE
     reward-item-amount: 1
   mid_conduit:
@@ -305,9 +283,9 @@ tasks:
     dimension: OVERWORLD
     target: CONDUIT
     amount: 1
-    reward-xp: 600
+    reward-xp: 660
     reward-item: NAUTILUS_SHELL
-    reward-item-amount: 4
+    reward-item-amount: 5
   mid_hopper:
     name: "&6Automatyzacja królestwa"
     description: "&7Wytwórz 16 lejów"
@@ -316,9 +294,9 @@ tasks:
     dimension: OVERWORLD
     target: HOPPER
     amount: 16
-    reward-xp: 410
+    reward-xp: 450
     reward-item: REDSTONE
-    reward-item-amount: 16
+    reward-item-amount: 18
   mid_comparator:
     name: "&cSygnał pod kontrolą"
     description: "&7Wytwórz 4 komparatory"
@@ -327,9 +305,9 @@ tasks:
     dimension: OVERWORLD
     target: REDSTONE_COMPARATOR
     amount: 4
-    reward-xp: 420
+    reward-xp: 460
     reward-item: REDSTONE
-    reward-item-amount: 12
+    reward-item-amount: 14
   mid_sticky_piston:
     name: "&aLepka sprawa"
     description: "&7Wytwórz 8 lepkich tłoków"
@@ -338,9 +316,9 @@ tasks:
     dimension: OVERWORLD
     target: STICKY_PISTON
     amount: 8
-    reward-xp: 540
+    reward-xp: 590
     reward-item: SLIME_BALL
-    reward-item-amount: 8
+    reward-item-amount: 9
   mid_turtle_helmet:
     name: "&3Żółwi rycerz"
     description: "&7Wytwórz hełm żółwia"
@@ -349,7 +327,7 @@ tasks:
     dimension: OVERWORLD
     target: TURTLE_HELMET
     amount: 1
-    reward-xp: 540
+    reward-xp: 590
     reward-item: SCUTE
     reward-item-amount: 2
   mid_fish_enchanted_book:
@@ -360,9 +338,9 @@ tasks:
     dimension: OVERWORLD
     target: ENCHANTED_BOOK
     amount: 2
-    reward-xp: 550
+    reward-xp: 610
     reward-item: EMERALD
-    reward-item-amount: 4
+    reward-item-amount: 5
 
   # Nether — dostępne po /dq nether
   nether_quartz:
@@ -373,9 +351,9 @@ tasks:
     dimension: NETHER
     target: NETHER_QUARTZ_ORE
     amount: 48
-    reward-xp: 380
+    reward-xp: 420
     reward-item: QUARTZ
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_gold:
     name: "&6Gorączka złota"
     description: "&7Wydobądź 24 rudy złota Netheru"
@@ -384,9 +362,9 @@ tasks:
     dimension: NETHER
     target: NETHER_GOLD_ORE
     amount: 24
-    reward-xp: 390
+    reward-xp: 430
     reward-item: GOLD_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_magma:
     name: "&cGorący temat"
     description: "&7Zbierz 32 bloki magmy"
@@ -395,9 +373,9 @@ tasks:
     dimension: NETHER
     target: MAGMA_BLOCK
     amount: 32
-    reward-xp: 340
+    reward-xp: 370
     reward-item: MAGMA_CREAM
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_blaze:
     name: "&6Ghostbusters: Nether"
     description: "&7Pokonaj 8 płomyków"
@@ -406,9 +384,9 @@ tasks:
     dimension: NETHER
     target: BLAZE
     amount: 8
-    reward-xp: 550
+    reward-xp: 610
     reward-item: BLAZE_ROD
-    reward-item-amount: 6
+    reward-item-amount: 7
   nether_wither_skeleton:
     name: "&8Czarna straż"
     description: "&7Pokonaj 10 witherowych szkieletów"
@@ -417,9 +395,9 @@ tasks:
     dimension: NETHER
     target: WITHER_SKELETON
     amount: 10
-    reward-xp: 570
+    reward-xp: 630
     reward-item: COAL
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_piglin:
     name: "&6Układ z piglinem"
     description: "&7Pokonaj 12 piglinów"
@@ -428,9 +406,9 @@ tasks:
     dimension: NETHER
     target: PIGLIN
     amount: 12
-    reward-xp: 410
+    reward-xp: 450
     reward-item: GOLD_INGOT
-    reward-item-amount: 10
+    reward-item-amount: 12
   nether_walk:
     name: "&cAutostrada do piekła"
     description: "&7Przejdź 1500 bloków w Netherze"
@@ -439,8 +417,10 @@ tasks:
     dimension: NETHER
     target: ANY
     amount: 1500
-    reward-xp: 450
+    reward-xp: 500
     reward-item: POTION
+    reward-potion: SWIFTNESS
+    reward-potion-name: "&bMikstura szybkości"
     reward-item-amount: 2
   nether_ancient_debris:
     name: "&5Ostatnia ruda"
@@ -450,7 +430,7 @@ tasks:
     dimension: NETHER
     target: ANCIENT_DEBRIS
     amount: 4
-    reward-xp: 640
+    reward-xp: 700
     reward-item: NETHERITE_SCRAP
     reward-item-amount: 1
 
@@ -462,9 +442,9 @@ tasks:
     dimension: NETHER
     target: NETHER_WART
     amount: 48
-    reward-xp: 390
+    reward-xp: 430
     reward-item: NETHER_WART
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_gilded_blackstone:
     name: "&6Złoto w czarnym kamieniu"
     description: "&7Wydobądź 12 bloków pozłacanego czernitu"
@@ -473,9 +453,9 @@ tasks:
     dimension: NETHER
     target: GILDED_BLACKSTONE
     amount: 12
-    reward-xp: 540
+    reward-xp: 590
     reward-item: GOLD_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_soul_soil:
     name: "&8Ziemia niespokojnych"
     description: "&7Zbierz 40 bloków gleby dusz"
@@ -484,9 +464,9 @@ tasks:
     dimension: NETHER
     target: SOUL_SOIL
     amount: 40
-    reward-xp: 370
+    reward-xp: 410
     reward-item: SOUL_SAND
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_nether_bricks:
     name: "&8Forteca z piekła rodem"
     description: "&7Wydobądź 64 bloki netherowych cegieł"
@@ -495,9 +475,9 @@ tasks:
     dimension: NETHER
     target: NETHER_BRICKS
     amount: 64
-    reward-xp: 410
+    reward-xp: 450
     reward-item: NETHER_BRICK
-    reward-item-amount: 32
+    reward-item-amount: 37
   nether_warped_wart:
     name: "&3Spaczony ogród"
     description: "&7Zbierz 32 bloki spaczonych brodawek"
@@ -506,9 +486,9 @@ tasks:
     dimension: NETHER
     target: WARPED_WART_BLOCK
     amount: 32
-    reward-xp: 390
+    reward-xp: 430
     reward-item: WARPED_FUNGUS
-    reward-item-amount: 12
+    reward-item-amount: 14
   nether_crimson_stem:
     name: "&cKarmazynowy las"
     description: "&7Zbierz 32 karmazynowe łodygi"
@@ -517,9 +497,9 @@ tasks:
     dimension: NETHER
     target: CRIMSON_STEM
     amount: 32
-    reward-xp: 410
+    reward-xp: 450
     reward-item: CRIMSON_FUNGUS
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_warped_stem:
     name: "&3Las na opak"
     description: "&7Zbierz 32 spaczonych łodyg"
@@ -528,9 +508,9 @@ tasks:
     dimension: NETHER
     target: WARPED_STEM
     amount: 32
-    reward-xp: 410
+    reward-xp: 450
     reward-item: WARPED_FUNGUS
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_magma_cube:
     name: "&cGalaretowaty koszmar"
     description: "&7Pokonaj 10 kostek magmy"
@@ -539,9 +519,9 @@ tasks:
     dimension: NETHER
     target: MAGMA_CUBE
     amount: 10
-    reward-xp: 550
+    reward-xp: 610
     reward-item: MAGMA_CREAM
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_shroomlight:
     name: "&eŚwiatło w ciemności"
     description: "&7Zbierz 24 bloki grzybni świetlnej"
@@ -550,9 +530,9 @@ tasks:
     dimension: NETHER
     target: SHROOMLIGHT
     amount: 24
-    reward-xp: 380
+    reward-xp: 420
     reward-item: GLOWSTONE_DUST
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_crying_obsidian:
     name: "&5Łzy otchłani"
     description: "&7Wydobądź 16 bloków płaczącego obsydianu"
@@ -561,9 +541,9 @@ tasks:
     dimension: NETHER
     target: CRYING_OBSIDIAN
     amount: 16
-    reward-xp: 550
+    reward-xp: 610
     reward-item: OBSIDIAN
-    reward-item-amount: 24
+    reward-item-amount: 28
 
   # End — dostępne po /dq end
   end_enderman:
@@ -574,20 +554,20 @@ tasks:
     dimension: THE_END
     target: ENDERMAN
     amount: 20
-    reward-xp: 570
+    reward-xp: 630
     reward-item: ENDER_PEARL
-    reward-item-amount: 16
+    reward-item-amount: 18
   end_chorus:
     name: "&dOgród na końcu świata"
-    description: "&7Zbierz 32 owoce refrenusu"
+    description: "&7Zbierz 32 kwiaty refrenusu"
     difficulty: MEDIUM
     type: BREAK
     dimension: THE_END
     target: CHORUS_FLOWER
     amount: 32
-    reward-xp: 450
+    reward-xp: 500
     reward-item: CHORUS_FRUIT
-    reward-item-amount: 16
+    reward-item-amount: 18
   end_obsidian:
     name: "&5Czarna geometria"
     description: "&7Wydobądź 32 bloki obsydianu w Endzie"
@@ -596,9 +576,9 @@ tasks:
     dimension: THE_END
     target: OBSIDIAN
     amount: 32
-    reward-xp: 550
+    reward-xp: 610
     reward-item: ENDER_PEARL
-    reward-item-amount: 12
+    reward-item-amount: 14
   end_shulker:
     name: "&dPudełko niespodzianka"
     description: "&7Pokonaj 8 shulkerów"
@@ -607,7 +587,7 @@ tasks:
     dimension: THE_END
     target: SHULKER
     amount: 8
-    reward-xp: 620
+    reward-xp: 680
     reward-item: SHULKER_SHELL
     reward-item-amount: 2
   end_walk:
@@ -618,9 +598,9 @@ tasks:
     dimension: THE_END
     target: ANY
     amount: 2500
-    reward-xp: 600
+    reward-xp: 660
     reward-item: ENDER_PEARL
-    reward-item-amount: 16
+    reward-item-amount: 18
   end_dragon_breath:
     name: "&dOstatni boss"
     description: "&7Pokonaj smoka Endu"
@@ -629,11 +609,10 @@ tasks:
     dimension: THE_END
     target: ENDER_DRAGON
     amount: 1
-    reward-xp: 760
+    reward-xp: 840
     reward-item: DRAGON_BREATH
     reward-item-amount: 2
   end_crystal:
-    requires-nether: true
     name: "&dSmocza technologia"
     description: "&7Wytwórz 4 kryształy Endu"
     difficulty: HARD
@@ -641,7 +620,7 @@ tasks:
     dimension: THE_END
     target: END_CRYSTAL
     amount: 4
-    reward-xp: 640
+    reward-xp: 700
     reward-item: END_CRYSTAL
     reward-item-amount: 1
 
@@ -653,7 +632,7 @@ tasks:
     dimension: THE_END
     target: PURPUR_BLOCK
     amount: 64
-    reward-xp: 570
+    reward-xp: 630
     reward-item: SHULKER_SHELL
     reward-item-amount: 1
 
@@ -665,9 +644,9 @@ tasks:
     difficulty: MEDIUM
     target: ANY
     amount: 300
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COD
-    reward-item-amount: 8
+    reward-item-amount: 9
   eat_food:
     name: "&6Głodny jak wilk"
     description: "&7Zjedz 16 posiłków"
@@ -675,9 +654,9 @@ tasks:
     difficulty: EASY
     target: ANY
     amount: 16
-    reward-xp: 210
+    reward-xp: 230
     reward-item: COOKED_BEEF
-    reward-item-amount: 6
+    reward-item-amount: 7
   enchant_items:
     name: "&5Niech stanie się magia"
     description: "&7Zaklnij 5 przedmiotów"
@@ -685,9 +664,9 @@ tasks:
     difficulty: HARD
     target: ANY
     amount: 5
-    reward-xp: 530
+    reward-xp: 580
     reward-item: LAPIS_LAZULI
-    reward-item-amount: 24
+    reward-item-amount: 28
   breed_animals:
     name: "&dArka Noego"
     description: "&7Rozmnóż 5 zwierząt"
@@ -695,9 +674,9 @@ tasks:
     difficulty: MEDIUM
     target: ANY
     amount: 5
-    reward-xp: 340
+    reward-xp: 370
     reward-item: WHEAT
-    reward-item-amount: 32
+    reward-item-amount: 37
   villager_trades:
     name: "&aHandlarz z sąsiedztwa"
     description: "&7Dokonaj 10 wymian z osadnikami"
@@ -705,9 +684,9 @@ tasks:
     difficulty: MEDIUM
     target: ANY
     amount: 10
-    reward-xp: 380
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 5
+    reward-item-amount: 6
   anvil_repairs:
     name: "&7Jeszcze będzie jak nowe"
     description: "&7Użyj kowadła 5 razy"
@@ -715,9 +694,9 @@ tasks:
     difficulty: HARD
     target: ANY
     amount: 5
-    reward-xp: 500
+    reward-xp: 550
     reward-item: IRON_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   # Dodatkowa pula sezonowa 1.0.1
 
     description: "&7Wydobądź 48 bloków granitu"
@@ -746,16 +725,6 @@ tasks:
     reward-xp: 210
     reward-item: IRON_INGOT
     reward-item-amount: 6
-  break_deepslate:
-    name: "&eGłęboki górnik"
-    description: "&7Wydobądź 64 łupki"
-    difficulty: MEDIUM
-    type: BREAK
-    target: DEEPSLATE
-    amount: 64
-    reward-xp: 320
-    reward-item: TORCH
-    reward-item-amount: 24
   break_copper:
     name: "&aMiedziana żyła"
     description: "&7Wydobądź 20 rud miedzi"
@@ -763,9 +732,9 @@ tasks:
     type: BREAK
     target: COPPER_ORE
     amount: 20
-    reward-xp: 230
+    reward-xp: 250
     reward-item: COPPER_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   break_gold:
     name: "&eZłota żyła"
     description: "&7Wydobądź 10 rud złota"
@@ -773,9 +742,9 @@ tasks:
     type: BREAK
     target: GOLD_ORE
     amount: 10
-    reward-xp: 340
+    reward-xp: 370
     reward-item: GOLD_INGOT
-    reward-item-amount: 6
+    reward-item-amount: 7
   break_redstone:
     name: "&eEnergia pod ziemią"
     description: "&7Wydobądź 24 rudy redstone"
@@ -783,9 +752,9 @@ tasks:
     type: BREAK
     target: REDSTONE_ORE
     amount: 24
-    reward-xp: 340
+    reward-xp: 370
     reward-item: REDSTONE
-    reward-item-amount: 32
+    reward-item-amount: 37
   break_lapis:
     name: "&eBłękit kopalni"
     description: "&7Wydobądź 12 rud lazurytu"
@@ -793,9 +762,9 @@ tasks:
     type: BREAK
     target: LAPIS_ORE
     amount: 12
-    reward-xp: 330
+    reward-xp: 360
     reward-item: LAPIS_LAZULI
-    reward-item-amount: 24
+    reward-item-amount: 28
 
     description: "&7Zbierz 48 bloków żwiru"
     difficulty: EASY
@@ -821,9 +790,9 @@ tasks:
     type: BREAK
     target: CLAY
     amount: 32
-    reward-xp: 220
+    reward-xp: 240
     reward-item: BRICK
-    reward-item-amount: 16
+    reward-item-amount: 18
 
     description: "&7Zbierz 48 bloków śniegu"
     difficulty: EASY
@@ -840,9 +809,9 @@ tasks:
     type: BREAK
     target: ICE
     amount: 24
-    reward-xp: 300
+    reward-xp: 330
     reward-item: PACKED_ICE
-    reward-item-amount: 4
+    reward-item-amount: 5
   break_cobweb:
     name: "&ePajęcza kryjówka"
     description: "&7Zbierz 8 pajęczyn"
@@ -850,9 +819,9 @@ tasks:
     type: BREAK
     target: COBWEB
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: STRING
-    reward-item-amount: 16
+    reward-item-amount: 18
 
     description: "&7Zbierz 32 bloki mchu"
     difficulty: EASY
@@ -869,9 +838,9 @@ tasks:
     type: BREAK
     target: BAMBOO
     amount: 64
-    reward-xp: 220
+    reward-xp: 240
     reward-item: SCAFFOLDING
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_cactus:
     name: "&aPustynny zbiór"
     description: "&7Zbierz 24 kaktusy"
@@ -879,9 +848,9 @@ tasks:
     type: BREAK
     target: CACTUS
     amount: 24
-    reward-xp: 220
+    reward-xp: 240
     reward-item: GREEN_DYE
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_sugar_cane:
     name: "&aSłodka plantacja"
     description: "&7Zbierz 48 trzcin cukrowych"
@@ -889,9 +858,9 @@ tasks:
     type: BREAK
     target: SUGAR_CANE
     amount: 48
-    reward-xp: 220
+    reward-xp: 240
     reward-item: SUGAR
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_nether_wart:
     dimension: NETHER
     name: "&eAlchemiczne żniwa"
@@ -900,9 +869,9 @@ tasks:
     type: BREAK
     target: NETHER_WART
     amount: 32
-    reward-xp: 330
+    reward-xp: 360
     reward-item: SOUL_SAND
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_pumpkin:
     name: "&aJesienne plony"
     description: "&7Zbierz 16 dyń"
@@ -910,9 +879,9 @@ tasks:
     type: BREAK
     target: PUMPKIN
     amount: 16
-    reward-xp: 220
+    reward-xp: 240
     reward-item: PUMPKIN_PIE
-    reward-item-amount: 4
+    reward-item-amount: 5
   break_melon:
     name: "&aSoczysta dostawa"
     description: "&7Zbierz 48 kawałków arbuza"
@@ -920,9 +889,9 @@ tasks:
     type: BREAK
     target: MELON
     amount: 48
-    reward-xp: 220
+    reward-xp: 240
     reward-item: MELON_SLICE
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_hay:
     name: "&aSiano dla stajni"
     description: "&7Zbierz 12 bloków siana"
@@ -930,9 +899,9 @@ tasks:
     type: BREAK
     target: HAY_BLOCK
     amount: 12
-    reward-xp: 220
+    reward-xp: 240
     reward-item: WHEAT
-    reward-item-amount: 24
+    reward-item-amount: 28
 
 
   break_amethyst:
@@ -942,9 +911,9 @@ tasks:
     type: BREAK
     target: AMETHYST_BLOCK
     amount: 16
-    reward-xp: 380
+    reward-xp: 420
     reward-item: AMETHYST_SHARD
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_sculk:
     name: "&cEcho pod ziemią"
     description: "&7Zbierz 16 bloków sculku"
@@ -952,7 +921,7 @@ tasks:
     type: BREAK
     target: SCULK
     amount: 16
-    reward-xp: 550
+    reward-xp: 610
     reward-item: ECHO_SHARD
     reward-item-amount: 2
   break_mud:
@@ -962,9 +931,9 @@ tasks:
     type: BREAK
     target: MUD
     amount: 32
-    reward-xp: 210
+    reward-xp: 230
     reward-item: CLAY_BALL
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_terracotta:
     name: "&eKolory badlands"
     description: "&7Zbierz 32 terakoty"
@@ -972,9 +941,9 @@ tasks:
     type: BREAK
     target: TERRACOTTA
     amount: 32
-    reward-xp: 320
+    reward-xp: 350
     reward-item: BRICK
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_white_wool:
     name: "&aWełniany zapas"
     description: "&7Zbierz 32 bloki białej wełny"
@@ -982,9 +951,9 @@ tasks:
     type: BREAK
     target: WHITE_WOOL
     amount: 32
-    reward-xp: 220
+    reward-xp: 240
     reward-item: STRING
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_glass:
     name: "&aSzklana dostawa"
     description: "&7Zbierz 32 bloki szkła"
@@ -992,9 +961,9 @@ tasks:
     type: BREAK
     target: GLASS
     amount: 32
-    reward-xp: 220
+    reward-xp: 240
     reward-item: GLASS_PANE
-    reward-item-amount: 32
+    reward-item-amount: 37
   kill_drowned:
     name: "&ePodwodny patrol"
     description: "&7Pokonaj 8 utopców"
@@ -1002,9 +971,9 @@ tasks:
     type: KILL
     target: DROWNED
     amount: 8
-    reward-xp: 340
+    reward-xp: 370
     reward-item: COPPER_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   kill_husk:
     name: "&ePiaski śmierci"
     description: "&7Pokonaj 8 posuchów"
@@ -1012,9 +981,9 @@ tasks:
     type: KILL
     target: HUSK
     amount: 8
-    reward-xp: 340
+    reward-xp: 370
     reward-item: SAND
-    reward-item-amount: 24
+    reward-item-amount: 28
   kill_stray:
     name: "&eMroźny łowca"
     description: "&7Pokonaj 8 lodowych szkieletów"
@@ -1022,9 +991,9 @@ tasks:
     type: KILL
     target: STRAY
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: ARROW
-    reward-item-amount: 24
+    reward-item-amount: 28
   kill_slime:
     name: "&eKłopotliwa maź"
     description: "&7Pokonaj 10 slime'ów"
@@ -1032,9 +1001,9 @@ tasks:
     type: KILL
     target: SLIME
     amount: 10
-    reward-xp: 350
+    reward-xp: 390
     reward-item: SLIME_BALL
-    reward-item-amount: 16
+    reward-item-amount: 18
   kill_witch:
     name: "&cCzarowniczy problem"
     description: "&7Pokonaj 4 wiedźmy"
@@ -1042,9 +1011,9 @@ tasks:
     type: KILL
     target: WITCH
     amount: 4
-    reward-xp: 510
+    reward-xp: 560
     reward-item: REDSTONE
-    reward-item-amount: 24
+    reward-item-amount: 28
   kill_pillager:
     name: "&eNajazd odparty"
     description: "&7Pokonaj 10 rozbójników"
@@ -1052,7 +1021,7 @@ tasks:
     type: KILL
     target: PILLAGER
     amount: 10
-    reward-xp: 370
+    reward-xp: 410
     reward-item: CROSSBOW
     reward-item-amount: 1
   kill_vindicator:
@@ -1062,7 +1031,7 @@ tasks:
     type: KILL
     target: VINDICATOR
     amount: 5
-    reward-xp: 520
+    reward-xp: 570
     reward-item: IRON_AXE
     reward-item-amount: 1
 
@@ -1073,9 +1042,9 @@ tasks:
     type: KILL
     target: POLAR_BEAR
     amount: 3
-    reward-xp: 510
+    reward-xp: 560
     reward-item: COD
-    reward-item-amount: 12
+    reward-item-amount: 14
   kill_phantom_night:
     name: "&cCisza po zmroku"
     description: "&7Pokonaj 8 fantomów"
@@ -1083,9 +1052,9 @@ tasks:
     type: KILL
     target: PHANTOM
     amount: 8
-    reward-xp: 540
+    reward-xp: 590
     reward-item: PHANTOM_MEMBRANE
-    reward-item-amount: 4
+    reward-item-amount: 5
   kill_cave_spider:
     name: "&eSieć pod ziemią"
     description: "&7Pokonaj 8 pająków jaskiniowych"
@@ -1093,9 +1062,9 @@ tasks:
     type: KILL
     target: CAVE_SPIDER
     amount: 8
-    reward-xp: 370
+    reward-xp: 410
     reward-item: SPIDER_EYE
-    reward-item-amount: 8
+    reward-item-amount: 9
   kill_magma_cube:
     dimension: NETHER
     name: "&cGorąca przeszkoda"
@@ -1104,9 +1073,9 @@ tasks:
     type: KILL
     target: MAGMA_CUBE
     amount: 8
-    reward-xp: 520
+    reward-xp: 570
     reward-item: MAGMA_CREAM
-    reward-item-amount: 8
+    reward-item-amount: 9
 
     description: "&7Pokonaj 8 świń"
     difficulty: EASY
@@ -1150,9 +1119,9 @@ tasks:
     type: KILL
     target: RAVAGER
     amount: 1
-    reward-xp: 640
+    reward-xp: 700
     reward-item: EMERALD
-    reward-item-amount: 12
+    reward-item-amount: 14
   kill_evoker:
     name: "&cZaklinacz zła"
     description: "&7Pokonaj 1 przywoływacza"
@@ -1160,9 +1129,9 @@ tasks:
     type: KILL
     target: EVOKER
     amount: 1
-    reward-xp: 640
+    reward-xp: 700
     reward-item: EMERALD
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_furnace:
     name: "&aGorący warsztat"
     description: "&7Wytwórz 4 piece"
@@ -1170,9 +1139,9 @@ tasks:
     type: CRAFT
     target: FURNACE
     amount: 4
-    reward-xp: 210
+    reward-xp: 230
     reward-item: COAL
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_lantern:
     name: "&eŚwiatło latarni"
     description: "&7Wytwórz 12 latarni"
@@ -1180,9 +1149,9 @@ tasks:
     type: CRAFT
     target: LANTERN
     amount: 12
-    reward-xp: 320
+    reward-xp: 350
     reward-item: IRON_NUGGET
-    reward-item-amount: 32
+    reward-item-amount: 37
   craft_bookshelf:
     name: "&eBiblioteczna kolekcja"
     description: "&7Wytwórz 8 biblioteczek"
@@ -1190,9 +1159,9 @@ tasks:
     type: CRAFT
     target: BOOKSHELF
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: BOOK
-    reward-item-amount: 12
+    reward-item-amount: 14
   craft_bow:
     name: "&aŁucznik"
     description: "&7Wytwórz 2 łuki"
@@ -1200,9 +1169,9 @@ tasks:
     type: CRAFT
     target: BOW
     amount: 2
-    reward-xp: 220
+    reward-xp: 240
     reward-item: ARROW
-    reward-item-amount: 32
+    reward-item-amount: 37
   craft_shield:
     name: "&eBezpieczna tarcza"
     description: "&7Wytwórz 2 tarcze"
@@ -1210,9 +1179,9 @@ tasks:
     type: CRAFT
     target: SHIELD
     amount: 2
-    reward-xp: 310
+    reward-xp: 340
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_bucket:
     name: "&eWiadra w ruch"
     description: "&7Wytwórz 4 wiadra"
@@ -1220,9 +1189,9 @@ tasks:
     type: CRAFT
     target: BUCKET
     amount: 4
-    reward-xp: 320
+    reward-xp: 350
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_piston:
     name: "&eMechaniczny warsztat"
     description: "&7Wytwórz 8 tłoków"
@@ -1230,9 +1199,9 @@ tasks:
     type: CRAFT
     target: PISTON
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: REDSTONE
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_observer:
     requires-nether: true
     name: "&cOko mechanizmu"
@@ -1241,9 +1210,9 @@ tasks:
     type: CRAFT
     target: OBSERVER
     amount: 4
-    reward-xp: 500
+    reward-xp: 550
     reward-item: REDSTONE
-    reward-item-amount: 24
+    reward-item-amount: 28
   craft_rail:
     name: "&eKolejowy przewoźnik"
     description: "&7Wytwórz 64 tory"
@@ -1251,9 +1220,9 @@ tasks:
     type: CRAFT
     target: RAIL
     amount: 64
-    reward-xp: 340
+    reward-xp: 370
     reward-item: IRON_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   craft_compass:
     name: "&eWskazówka północy"
     description: "&7Wytwórz 2 kompasy"
@@ -1261,9 +1230,9 @@ tasks:
     type: CRAFT
     target: COMPASS
     amount: 2
-    reward-xp: 320
+    reward-xp: 350
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_clock:
     name: "&eCzas to pieniądz"
     description: "&7Wytwórz 2 zegary"
@@ -1271,9 +1240,9 @@ tasks:
     type: CRAFT
     target: CLOCK
     amount: 2
-    reward-xp: 330
+    reward-xp: 360
     reward-item: GOLD_INGOT
-    reward-item-amount: 6
+    reward-item-amount: 7
   craft_cake:
     name: "&eUrodzinowa uczta"
     description: "&7Wytwórz 2 ciasta"
@@ -1281,9 +1250,9 @@ tasks:
     type: CRAFT
     target: CAKE
     amount: 2
-    reward-xp: 340
+    reward-xp: 370
     reward-item: SUGAR
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_cooked_beef:
     name: "&aStek na drogę"
     description: "&7Wytwórz 32 pieczone steki"
@@ -1291,9 +1260,9 @@ tasks:
     type: CRAFT
     target: COOKED_BEEF
     amount: 32
-    reward-xp: 220
+    reward-xp: 240
     reward-item: BAKED_POTATO
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_arrow:
     name: "&aAmunicja dla łucznika"
     description: "&7Wytwórz 64 strzały"
@@ -1301,9 +1270,9 @@ tasks:
     type: CRAFT
     target: ARROW
     amount: 64
-    reward-xp: 230
+    reward-xp: 250
     reward-item: FEATHER
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_firework:
     name: "&eLot ku chmurom"
     description: "&7Wytwórz 32 fajerwerki"
@@ -1311,9 +1280,9 @@ tasks:
     type: CRAFT
     target: FIREWORK_ROCKET
     amount: 32
-    reward-xp: 350
+    reward-xp: 390
     reward-item: GUNPOWDER
-    reward-item-amount: 16
+    reward-item-amount: 18
   craft_ender_chest:
     requires-nether: true
     name: "&cSkarbiec podróżnika"
@@ -1322,9 +1291,9 @@ tasks:
     type: CRAFT
     target: ENDER_CHEST
     amount: 1
-    reward-xp: 540
+    reward-xp: 590
     reward-item: ENDER_PEARL
-    reward-item-amount: 4
+    reward-item-amount: 5
   craft_anvil:
     name: "&cMistrz kowalstwa"
     description: "&7Wytwórz 1 kowadło"
@@ -1332,9 +1301,9 @@ tasks:
     type: CRAFT
     target: ANVIL
     amount: 1
-    reward-xp: 540
+    reward-xp: 590
     reward-item: IRON_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   craft_brewing_stand:
     requires-nether: true
     name: "&eLaboratorium alchemika"
@@ -1343,9 +1312,9 @@ tasks:
     type: CRAFT
     target: BREWING_STAND
     amount: 2
-    reward-xp: 350
+    reward-xp: 390
     reward-item: BLAZE_POWDER
-    reward-item-amount: 4
+    reward-item-amount: 5
   craft_lectern:
     name: "&eMiejsce dla uczonego"
     description: "&7Wytwórz 2 pulpity"
@@ -1353,9 +1322,9 @@ tasks:
     type: CRAFT
     target: LECTERN
     amount: 2
-    reward-xp: 340
+    reward-xp: 370
     reward-item: BOOK
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_item_frame:
     name: "&aGaleria trofeów"
     description: "&7Wytwórz 12 ramek na przedmioty"
@@ -1363,9 +1332,9 @@ tasks:
     type: CRAFT
     target: ITEM_FRAME
     amount: 12
-    reward-xp: 250
+    reward-xp: 280
     reward-item: LEATHER
-    reward-item-amount: 8
+    reward-item-amount: 9
   fish_cod:
     name: "&eRybacki połów"
     description: "&7Złów 8 dorszy"
@@ -1373,9 +1342,9 @@ tasks:
     type: FISH
     target: COD
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COOKED_COD
-    reward-item-amount: 8
+    reward-item-amount: 9
   fish_salmon:
     name: "&eŁosoś na stół"
     description: "&7Złów 6 łososi"
@@ -1383,9 +1352,9 @@ tasks:
     type: FISH
     target: SALMON
     amount: 6
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COOKED_SALMON
-    reward-item-amount: 6
+    reward-item-amount: 7
   fish_pufferfish:
     name: "&cNiebezpieczny połów"
     description: "&7Złów 3 rozdymki"
@@ -1393,9 +1362,9 @@ tasks:
     type: FISH
     target: PUFFERFISH
     amount: 3
-    reward-xp: 480
+    reward-xp: 530
     reward-item: TROPICAL_FISH
-    reward-item-amount: 4
+    reward-item-amount: 5
 
   walk_2000:
     name: "&eDługi marsz"
@@ -1404,7 +1373,7 @@ tasks:
     type: WALK
     target: ANY
     amount: 2000
-    reward-xp: 350
+    reward-xp: 390
     reward-item: LEATHER_BOOTS
     reward-item-amount: 1
   walk_5000:
@@ -1414,9 +1383,9 @@ tasks:
     type: WALK
     target: ANY
     amount: 5000
-    reward-xp: 560
+    reward-xp: 620
     reward-item: GOLDEN_CARROT
-    reward-item-amount: 12
+    reward-item-amount: 14
   swim_600:
     name: "&eMorski wędrowiec"
     description: "&7Przepłyń 600 bloków"
@@ -1424,7 +1393,7 @@ tasks:
     type: SWIM
     target: ANY
     amount: 600
-    reward-xp: 380
+    reward-xp: 420
     reward-item: TRIDENT
     reward-item-amount: 1
   eat_golden_carrot:
@@ -1434,9 +1403,9 @@ tasks:
     type: EAT
     target: GOLDEN_CARROT
     amount: 12
-    reward-xp: 320
+    reward-xp: 350
     reward-item: GOLD_INGOT
-    reward-item-amount: 4
+    reward-item-amount: 5
   eat_baked_potato:
     name: "&aZiemniaczany zapas"
     description: "&7Zjedz 20 pieczonych ziemniaków"
@@ -1444,9 +1413,9 @@ tasks:
     type: EAT
     target: BAKED_POTATO
     amount: 20
-    reward-xp: 230
+    reward-xp: 250
     reward-item: POTATO
-    reward-item-amount: 32
+    reward-item-amount: 37
   eat_golden_apple:
     name: "&cKrólewska przekąska"
     description: "&7Zjedz 2 złote jabłka"
@@ -1454,9 +1423,9 @@ tasks:
     type: EAT
     target: GOLDEN_APPLE
     amount: 2
-    reward-xp: 520
+    reward-xp: 570
     reward-item: GOLD_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   breed_cows:
     name: "&eHodowla bydła"
     description: "&7Rozmnóż 8 krów"
@@ -1464,9 +1433,9 @@ tasks:
     type: BREED
     target: COW
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: WHEAT
-    reward-item-amount: 24
+    reward-item-amount: 28
   breed_sheep:
     name: "&eOwczy przychówek"
     description: "&7Rozmnóż 8 owiec"
@@ -1474,9 +1443,9 @@ tasks:
     type: BREED
     target: SHEEP
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: WHITE_WOOL
-    reward-item-amount: 16
+    reward-item-amount: 18
   breed_chickens:
     name: "&eKurza ferma"
     description: "&7Rozmnóż 10 kurczaków"
@@ -1484,9 +1453,9 @@ tasks:
     type: BREED
     target: CHICKEN
     amount: 10
-    reward-xp: 340
+    reward-xp: 370
     reward-item: EGG
-    reward-item-amount: 16
+    reward-item-amount: 18
   breed_horses:
     name: "&cStadnina"
     description: "&7Rozmnóż 2 konie"
@@ -1494,9 +1463,9 @@ tasks:
     type: BREED
     target: HORSE
     amount: 2
-    reward-xp: 500
+    reward-xp: 550
     reward-item: GOLDEN_CARROT
-    reward-item-amount: 8
+    reward-item-amount: 9
   trade_emeralds:
     name: "&eKupiecki dzień"
     description: "&7Wykonaj 20 wymian z osadnikami"
@@ -1504,9 +1473,9 @@ tasks:
     type: TRADE
     target: ANY
     amount: 20
-    reward-xp: 390
+    reward-xp: 430
     reward-item: EMERALD
-    reward-item-amount: 8
+    reward-item-amount: 9
   anvil_uses:
     name: "&cStal i doświadczenie"
     description: "&7Użyj kowadła 10 razy"
@@ -1514,7 +1483,7 @@ tasks:
     type: ANVIL
     target: ANY
     amount: 10
-    reward-xp: 540
+    reward-xp: 590
     reward-item: IRON_BLOCK
     reward-item-amount: 2
   enchant_gear:
@@ -1524,9 +1493,9 @@ tasks:
     type: ENCHANT
     target: ANY
     amount: 8
-    reward-xp: 560
+    reward-xp: 620
     reward-item: LAPIS_LAZULI
-    reward-item-amount: 32
+    reward-item-amount: 37
   nether_soul_sand:
     name: "&ePiaski dusz"
     description: "&7Zbierz 48 bloków piasku dusz"
@@ -1535,9 +1504,9 @@ tasks:
     dimension: NETHER
     target: SOUL_SAND
     amount: 48
-    reward-xp: 380
+    reward-xp: 420
     reward-item: SOUL_SOIL
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_glowstone:
     name: "&eBlask Netheru"
     description: "&7Zbierz 32 bloki jasnogłazu"
@@ -1546,9 +1515,9 @@ tasks:
     dimension: NETHER
     target: GLOWSTONE
     amount: 32
-    reward-xp: 390
+    reward-xp: 430
     reward-item: GLOWSTONE_DUST
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_crimson:
     name: "&eKarmazynowy las"
     description: "&7Zbierz 48 karmazynowych łodyg"
@@ -1557,9 +1526,9 @@ tasks:
     dimension: NETHER
     target: CRIMSON_STEM
     amount: 48
-    reward-xp: 380
+    reward-xp: 420
     reward-item: CRIMSON_FUNGUS
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_warped:
     name: "&eTurkusowy las"
     description: "&7Zbierz 48 spaczonych łodyg"
@@ -1568,9 +1537,9 @@ tasks:
     dimension: NETHER
     target: WARPED_STEM
     amount: 48
-    reward-xp: 380
+    reward-xp: 420
     reward-item: WARPED_FUNGUS
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_blackstone:
     name: "&eCzarny kamień"
     description: "&7Wydobądź 64 czarne kamienie"
@@ -1579,9 +1548,9 @@ tasks:
     dimension: NETHER
     target: BLACKSTONE
     amount: 64
-    reward-xp: 380
+    reward-xp: 420
     reward-item: POLISHED_BLACKSTONE
-    reward-item-amount: 32
+    reward-item-amount: 37
   nether_basalt:
     name: "&eBazaltowy szlak"
     description: "&7Wydobądź 48 bloków bazaltu"
@@ -1590,9 +1559,9 @@ tasks:
     dimension: NETHER
     target: BASALT
     amount: 48
-    reward-xp: 370
+    reward-xp: 410
     reward-item: SMOOTH_BASALT
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_soul_torch:
     name: "&ePłomień dusz"
     description: "&7Wytwórz 24 pochodnie dusz"
@@ -1601,9 +1570,9 @@ tasks:
     dimension: NETHER
     target: SOUL_TORCH
     amount: 24
-    reward-xp: 390
+    reward-xp: 430
     reward-item: SOUL_LANTERN
-    reward-item-amount: 4
+    reward-item-amount: 5
   nether_ghast:
     name: "&cŁzy ghasta"
     description: "&7Pokonaj 4 ghasty"
@@ -1612,7 +1581,7 @@ tasks:
     dimension: NETHER
     target: GHAST
     amount: 4
-    reward-xp: 550
+    reward-xp: 610
     reward-item: GHAST_TEAR
     reward-item-amount: 2
 
@@ -1624,9 +1593,9 @@ tasks:
     dimension: NETHER
     target: ZOGLIN
     amount: 4
-    reward-xp: 550
+    reward-xp: 610
     reward-item: ROTTEN_FLESH
-    reward-item-amount: 24
+    reward-item-amount: 28
   nether_strider:
     name: "&ePrzeprawa przez lawę"
     description: "&7Pokonaj 5 magmołazów"
@@ -1635,9 +1604,9 @@ tasks:
     dimension: NETHER
     target: STRIDER
     amount: 5
-    reward-xp: 370
+    reward-xp: 410
     reward-item: STRING
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_wither:
     name: "&cPróba odwagi"
     description: "&7Pokonaj Withera"
@@ -1646,7 +1615,7 @@ tasks:
     dimension: NETHER
     target: WITHER
     amount: 1
-    reward-xp: 760
+    reward-xp: 840
     reward-item: GOLDEN_APPLE
     reward-item-amount: 2
 
@@ -1658,9 +1627,9 @@ tasks:
     dimension: NETHER
     target: ANY
     amount: 2500
-    reward-xp: 570
+    reward-xp: 630
     reward-item: OBSIDIAN
-    reward-item-amount: 12
+    reward-item-amount: 14
   nether_magma_cream:
     name: "&eAlchemia ognia"
     description: "&7Wytwórz 12 kremów magmowych"
@@ -1669,20 +1638,22 @@ tasks:
     dimension: NETHER
     target: MAGMA_CREAM
     amount: 12
-    reward-xp: 390
+    reward-xp: 430
     reward-item: BLAZE_POWDER
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_brew:
-    name: "&cMikstury z piekła rodem"
-    description: "&7Użyj statywu alchemicznego 8 razy"
+    name: "&cKuźnia Netheru"
+    description: "&7Połącz lub napraw 8 przedmiotów w kowadle"
     difficulty: HARD
     type: ANVIL
     dimension: NETHER
     target: ANY
     amount: 8
-    reward-xp: 500
+    reward-xp: 550
     reward-item: POTION
-    reward-item-amount: 4
+    reward-potion: FIRE_RESISTANCE
+    reward-potion-name: "&cMikstura odporności na ogień"
+    reward-item-amount: 5
   end_end_stone:
     name: "&eKamień krańca"
     description: "&7Wydobądź 64 kamienie Endu"
@@ -1691,9 +1662,9 @@ tasks:
     dimension: THE_END
     target: END_STONE
     amount: 64
-    reward-xp: 390
+    reward-xp: 430
     reward-item: END_STONE_BRICKS
-    reward-item-amount: 32
+    reward-item-amount: 37
   end_purpur_pillar:
     name: "&cPurpurowe kolumny"
     description: "&7Wydobądź 32 purpurowe filary"
@@ -1702,11 +1673,10 @@ tasks:
     dimension: THE_END
     target: PURPUR_PILLAR
     amount: 32
-    reward-xp: 520
+    reward-xp: 570
     reward-item: PURPUR_BLOCK
-    reward-item-amount: 16
+    reward-item-amount: 18
   end_end_rod:
-    requires-nether: true
     name: "&eŚwiatło krańca"
     description: "&7Wytwórz 16 prętów Endu"
     difficulty: MEDIUM
@@ -1714,9 +1684,9 @@ tasks:
     dimension: THE_END
     target: END_ROD
     amount: 16
-    reward-xp: 400
+    reward-xp: 440
     reward-item: BLAZE_ROD
-    reward-item-amount: 4
+    reward-item-amount: 5
   end_dragon_head:
     name: "&cSmocza pamiątka"
     description: "&7Zdobądź smoczą głowę"
@@ -1725,7 +1695,7 @@ tasks:
     dimension: THE_END
     target: DRAGON_HEAD
     amount: 1
-    reward-xp: 640
+    reward-xp: 700
     reward-item: DRAGON_BREATH
     reward-item-amount: 2
   end_enderman_hunt:
@@ -1736,9 +1706,9 @@ tasks:
     dimension: THE_END
     target: ENDERMAN
     amount: 30
-    reward-xp: 640
+    reward-xp: 700
     reward-item: ENDER_PEARL
-    reward-item-amount: 24
+    reward-item-amount: 28
   end_shulker_hunt:
     name: "&cMuszle z miasta"
     description: "&7Pokonaj 12 shulkerów"
@@ -1747,7 +1717,7 @@ tasks:
     dimension: THE_END
     target: SHULKER
     amount: 12
-    reward-xp: 670
+    reward-xp: 740
     reward-item: SHULKER_SHELL
     reward-item-amount: 2
 
@@ -1759,9 +1729,9 @@ tasks:
     dimension: THE_END
     target: ANY
     amount: 4000
-    reward-xp: 640
+    reward-xp: 700
     reward-item: ENDER_PEARL
-    reward-item-amount: 20
+    reward-item-amount: 23
   end_chorus_flowers:
     name: "&eKwiaty pustki"
     description: "&7Zbierz 48 kwiatów refrenusu"
@@ -1770,22 +1740,10 @@ tasks:
     dimension: THE_END
     target: CHORUS_FLOWER
     amount: 48
-    reward-xp: 420
+    reward-xp: 460
     reward-item: CHORUS_FRUIT
-    reward-item-amount: 24
-  end_dragon_breath_craft:
-    name: "&cOddech smoka"
-    description: "&7Napełnij 4 butelki oddechem smoka"
-    difficulty: HARD
-    type: CRAFT
-    dimension: THE_END
-    target: DRAGON_BREATH
-    amount: 4
-    reward-xp: 570
-    reward-item: GLASS_BOTTLE
-    reward-item-amount: 16
+    reward-item-amount: 28
   end_crystal_craft:
-    requires-nether: true
     name: "&cKryształowa moc"
     description: "&7Wytwórz 8 kryształów Endu"
     difficulty: HARD
@@ -1793,9 +1751,9 @@ tasks:
     dimension: THE_END
     target: END_CRYSTAL
     amount: 8
-    reward-xp: 690
+    reward-xp: 760
     reward-item: GHAST_TEAR
-    reward-item-amount: 4
+    reward-item-amount: 5
   # Dodatkowe zadania Overworld – rozszerzenie sezonowe 1.0.1
   break_birch:
     name: "&aBrzozowy transport"
@@ -1804,9 +1762,9 @@ tasks:
     type: BREAK
     target: BIRCH_LOG
     amount: 48
-    reward-xp: 220
+    reward-xp: 240
     reward-item: BIRCH_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_spruce:
     name: "&aŚwierkowy transport"
     description: "&7Zbierz 48 kłód świerku"
@@ -1814,9 +1772,9 @@ tasks:
     type: BREAK
     target: SPRUCE_LOG
     amount: 48
-    reward-xp: 220
+    reward-xp: 240
     reward-item: SPRUCE_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_jungle:
     name: "&eEgzotyczne drewno"
     description: "&7Zbierz 32 kłody tropikalnego drzewa"
@@ -1824,9 +1782,9 @@ tasks:
     type: BREAK
     target: JUNGLE_LOG
     amount: 32
-    reward-xp: 300
+    reward-xp: 330
     reward-item: JUNGLE_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_acacia:
     name: "&aAkacjowy zapas"
     description: "&7Zbierz 32 kłody akacji"
@@ -1834,9 +1792,9 @@ tasks:
     type: BREAK
     target: ACACIA_LOG
     amount: 32
-    reward-xp: 220
+    reward-xp: 240
     reward-item: ACACIA_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_dark_oak:
     name: "&eCiemny dąb"
     description: "&7Zbierz 32 kłody ciemnego dębu"
@@ -1844,9 +1802,9 @@ tasks:
     type: BREAK
     target: DARK_OAK_LOG
     amount: 32
-    reward-xp: 300
+    reward-xp: 330
     reward-item: DARK_OAK_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_mangrove:
     name: "&eBagienne drewno"
     description: "&7Zbierz 32 kłody mangrowca"
@@ -1854,9 +1812,9 @@ tasks:
     type: BREAK
     target: MANGROVE_LOG
     amount: 32
-    reward-xp: 310
+    reward-xp: 340
     reward-item: MANGROVE_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_cherry:
     name: "&eRóżowy sad"
     description: "&7Zbierz 32 kłody wiśni"
@@ -1864,9 +1822,9 @@ tasks:
     type: BREAK
     target: CHERRY_LOG
     amount: 32
-    reward-xp: 310
+    reward-xp: 340
     reward-item: CHERRY_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
 
     description: "&7Zbierz 16 brązowych grzybów"
     difficulty: EASY
@@ -1946,7 +1904,7 @@ tasks:
     type: BREAK
     target: TURTLE_EGG
     amount: 4
-    reward-xp: 510
+    reward-xp: 560
     reward-item: SCUTE
     reward-item-amount: 2
   break_sponge:
@@ -1956,9 +1914,9 @@ tasks:
     type: BREAK
     target: SPONGE
     amount: 8
-    reward-xp: 520
+    reward-xp: 570
     reward-item: WET_SPONGE
-    reward-item-amount: 4
+    reward-item-amount: 5
   break_campfire:
     name: "&eObozowy ekwipunek"
     description: "&7Zbierz 8 ognisk"
@@ -1966,9 +1924,9 @@ tasks:
     type: BREAK
     target: CAMPFIRE
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: CHARCOAL
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_bookshelf:
     name: "&eBiblioteczne porządki"
     description: "&7Zbierz 8 biblioteczek"
@@ -1976,9 +1934,9 @@ tasks:
     type: BREAK
     target: BOOKSHELF
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: BOOK
-    reward-item-amount: 8
+    reward-item-amount: 9
   break_bell:
     name: "&cDzwon osady"
     description: "&7Zdobądź 1 dzwon"
@@ -1986,9 +1944,9 @@ tasks:
     type: BREAK
     target: BELL
     amount: 1
-    reward-xp: 500
+    reward-xp: 550
     reward-item: GOLD_INGOT
-    reward-item-amount: 4
+    reward-item-amount: 5
   break_beehive:
     name: "&ePszczeli interes"
     description: "&7Zbierz 4 ule"
@@ -1996,9 +1954,9 @@ tasks:
     type: BREAK
     target: BEEHIVE
     amount: 4
-    reward-xp: 350
+    reward-xp: 390
     reward-item: HONEYCOMB
-    reward-item-amount: 8
+    reward-item-amount: 9
   break_copper_block:
     name: "&eMiedziana konstrukcja"
     description: "&7Zbierz 16 bloków miedzi"
@@ -2006,9 +1964,9 @@ tasks:
     type: BREAK
     target: COPPER_BLOCK
     amount: 16
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COPPER_INGOT
-    reward-item-amount: 24
+    reward-item-amount: 28
   break_iron_block:
     name: "&eŻelazne zapasy"
     description: "&7Zbierz 8 bloków żelaza"
@@ -2016,9 +1974,9 @@ tasks:
     type: BREAK
     target: IRON_BLOCK
     amount: 8
-    reward-xp: 350
+    reward-xp: 390
     reward-item: IRON_INGOT
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_gold_block:
     name: "&cZłote zapasy"
     description: "&7Zbierz 4 bloki złota"
@@ -2026,9 +1984,9 @@ tasks:
     type: BREAK
     target: GOLD_BLOCK
     amount: 4
-    reward-xp: 490
+    reward-xp: 540
     reward-item: GOLD_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   break_diamond_block:
     name: "&cBogactwo kopalni"
     description: "&7Zbierz 2 bloki diamentu"
@@ -2036,7 +1994,7 @@ tasks:
     type: BREAK
     target: DIAMOND_BLOCK
     amount: 2
-    reward-xp: 570
+    reward-xp: 630
     reward-item: DIAMOND
     reward-item-amount: 2
   kill_zombie_villager:
@@ -2046,7 +2004,7 @@ tasks:
     type: KILL
     target: ZOMBIE_VILLAGER
     amount: 5
-    reward-xp: 370
+    reward-xp: 410
     reward-item: GOLDEN_APPLE
     reward-item-amount: 1
 
@@ -2065,9 +2023,9 @@ tasks:
     type: KILL
     target: FOX
     amount: 3
-    reward-xp: 320
+    reward-xp: 350
     reward-item: SWEET_BERRIES
-    reward-item-amount: 16
+    reward-item-amount: 18
   kill_goat:
     name: "&eGórski kozioł"
     description: "&7Pokonaj 4 kozy"
@@ -2075,7 +2033,7 @@ tasks:
     type: KILL
     target: GOAT
     amount: 4
-    reward-xp: 320
+    reward-xp: 350
     reward-item: GOAT_HORN
     reward-item-amount: 1
   kill_dolphin:
@@ -2085,9 +2043,9 @@ tasks:
     type: KILL
     target: DOLPHIN
     amount: 2
-    reward-xp: 480
+    reward-xp: 530
     reward-item: COD
-    reward-item-amount: 8
+    reward-item-amount: 9
   kill_turtle:
     name: "&cŻółwi patrol"
     description: "&7Pokonaj 3 żółwie"
@@ -2095,7 +2053,7 @@ tasks:
     type: KILL
     target: TURTLE
     amount: 3
-    reward-xp: 480
+    reward-xp: 530
     reward-item: SCUTE
     reward-item-amount: 1
   kill_panda:
@@ -2105,9 +2063,9 @@ tasks:
     type: KILL
     target: PANDA
     amount: 2
-    reward-xp: 480
+    reward-xp: 530
     reward-item: BAMBOO
-    reward-item-amount: 16
+    reward-item-amount: 18
   kill_llama:
     name: "&eKarawana lam"
     description: "&7Pokonaj 4 lamy"
@@ -2115,9 +2073,9 @@ tasks:
     type: KILL
     target: LLAMA
     amount: 4
-    reward-xp: 320
+    reward-xp: 350
     reward-item: LEATHER
-    reward-item-amount: 6
+    reward-item-amount: 7
   kill_iron_golem:
     name: "&cStalowy strażnik"
     description: "&7Pokonaj 2 żelazne golemy"
@@ -2125,9 +2083,9 @@ tasks:
     type: KILL
     target: IRON_GOLEM
     amount: 2
-    reward-xp: 510
+    reward-xp: 560
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   kill_silverfish:
     name: "&ePlaga srebrzyków"
     description: "&7Pokonaj 12 rybików cukrowych"
@@ -2135,9 +2093,9 @@ tasks:
     type: KILL
     target: SILVERFISH
     amount: 12
-    reward-xp: 350
+    reward-xp: 390
     reward-item: STONE
-    reward-item-amount: 24
+    reward-item-amount: 28
   kill_endermite:
     name: "&cSzczelina między światami"
     description: "&7Pokonaj 5 endermitów"
@@ -2145,9 +2103,9 @@ tasks:
     type: KILL
     target: ENDERMITE
     amount: 5
-    reward-xp: 500
+    reward-xp: 550
     reward-item: ENDER_PEARL
-    reward-item-amount: 4
+    reward-item-amount: 5
   craft_barrel:
     name: "&aBeczki na zapasy"
     description: "&7Wytwórz 8 beczek"
@@ -2155,9 +2113,9 @@ tasks:
     type: CRAFT
     target: BARREL
     amount: 8
-    reward-xp: 230
+    reward-xp: 250
     reward-item: OAK_PLANKS
-    reward-item-amount: 24
+    reward-item-amount: 28
   craft_smoker:
     name: "&eWędzarnia"
     description: "&7Wytwórz 3 wędzarnie"
@@ -2165,9 +2123,9 @@ tasks:
     type: CRAFT
     target: SMOKER
     amount: 3
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COOKED_BEEF
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_blast_furnace:
     name: "&ePiec hutniczy"
     description: "&7Wytwórz 3 piece hutnicze"
@@ -2175,9 +2133,9 @@ tasks:
     type: CRAFT
     target: BLAST_FURNACE
     amount: 3
-    reward-xp: 340
+    reward-xp: 370
     reward-item: IRON_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   craft_cartography:
     name: "&eMapy świata"
     description: "&7Wytwórz 4 stoły kartograficzne"
@@ -2185,9 +2143,9 @@ tasks:
     type: CRAFT
     target: CARTOGRAPHY_TABLE
     amount: 4
-    reward-xp: 330
+    reward-xp: 360
     reward-item: PAPER
-    reward-item-amount: 24
+    reward-item-amount: 28
   craft_fletching:
     name: "&eWarsztat łuczarza"
     description: "&7Wytwórz 4 stoły łuczarza"
@@ -2195,9 +2153,9 @@ tasks:
     type: CRAFT
     target: FLETCHING_TABLE
     amount: 4
-    reward-xp: 330
+    reward-xp: 360
     reward-item: ARROW
-    reward-item-amount: 24
+    reward-item-amount: 28
   craft_grindstone:
     name: "&eOstrzenie narzędzi"
     description: "&7Wytwórz 4 kamienie szlifierskie"
@@ -2205,9 +2163,9 @@ tasks:
     type: CRAFT
     target: GRINDSTONE
     amount: 4
-    reward-xp: 340
+    reward-xp: 370
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_shears:
     name: "&aPrzygotuj nożyce"
     description: "&7Wytwórz 4 pary nożyc"
@@ -2215,9 +2173,9 @@ tasks:
     type: CRAFT
     target: SHEARS
     amount: 4
-    reward-xp: 220
+    reward-xp: 240
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_lead:
     name: "&eSmycze dla stajni"
     description: "&7Wytwórz 8 smyczy"
@@ -2225,9 +2183,9 @@ tasks:
     type: CRAFT
     target: LEAD
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: SLIME_BALL
-    reward-item-amount: 8
+    reward-item-amount: 9
   eat_suspicious_stew:
     name: "&cTajemniczy posiłek"
     description: "&7Zjedz 3 podejrzane potrawki"
@@ -2235,9 +2193,9 @@ tasks:
     type: EAT
     target: SUSPICIOUS_STEW
     amount: 3
-    reward-xp: 490
+    reward-xp: 540
     reward-item: BOWL
-    reward-item-amount: 8
+    reward-item-amount: 9
 
     description: "&7Zjedz 24 suszone wodorosty"
     difficulty: EASY
@@ -2256,9 +2214,9 @@ tasks:
     type: BREAK
     target: OAK_LEAVES
     amount: 48
-    reward-xp: 220
+    reward-xp: 240
     reward-item: OAK_SAPLING
-    reward-item-amount: 8
+    reward-item-amount: 9
   break_dripstone:
     name: "&6Jaskiniowy stalaktyt"
     description: "&7Zbierz 24 bloki naciekowe"
@@ -2266,9 +2224,9 @@ tasks:
     type: BREAK
     target: DRIPSTONE_BLOCK
     amount: 24
-    reward-xp: 320
+    reward-xp: 350
     reward-item: POINTED_DRIPSTONE
-    reward-item-amount: 12
+    reward-item-amount: 14
   break_glow_lichen:
     name: "&aŚwietlisty ślad"
     description: "&7Zbierz 32 porosty jaskiniowe"
@@ -2276,9 +2234,9 @@ tasks:
     type: BREAK
     target: GLOW_LICHEN
     amount: 32
-    reward-xp: 230
+    reward-xp: 250
     reward-item: GLOW_INK_SAC
-    reward-item-amount: 4
+    reward-item-amount: 5
 
   break_mangrove_roots:
     name: "&6Korzenie bagien"
@@ -2287,9 +2245,9 @@ tasks:
     type: BREAK
     target: MANGROVE_ROOTS
     amount: 32
-    reward-xp: 320
+    reward-xp: 350
     reward-item: MUD
-    reward-item-amount: 16
+    reward-item-amount: 18
   break_honeycomb_block:
     name: "&eMiodowa robota"
     description: "&7Zbierz 12 bloków plastra miodu"
@@ -2297,9 +2255,9 @@ tasks:
     type: BREAK
     target: HONEYCOMB_BLOCK
     amount: 12
-    reward-xp: 320
+    reward-xp: 350
     reward-item: HONEYCOMB
-    reward-item-amount: 16
+    reward-item-amount: 18
   kill_wolf:
     name: "&7Wilczy trop"
     description: "&7Pokonaj 4 wilki"
@@ -2307,9 +2265,9 @@ tasks:
     type: KILL
     target: WOLF
     amount: 4
-    reward-xp: 510
+    reward-xp: 560
     reward-item: BONE
-    reward-item-amount: 24
+    reward-item-amount: 28
   kill_bee:
     name: "&eNie drażnij ula"
     description: "&7Pokonaj 5 pszczół"
@@ -2317,9 +2275,9 @@ tasks:
     type: KILL
     target: BEE
     amount: 5
-    reward-xp: 350
+    reward-xp: 390
     reward-item: HONEYCOMB
-    reward-item-amount: 8
+    reward-item-amount: 9
 
     description: "&7Wytwórz 3 kamieniarze"
     difficulty: EASY
@@ -2354,9 +2312,9 @@ tasks:
     type: CRAFT
     target: CAMPFIRE
     amount: 3
-    reward-xp: 320
+    reward-xp: 350
     reward-item: COOKED_BEEF
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_crossbow:
     name: "&cŁowca z kuszą"
     description: "&7Wytwórz 2 kusze"
@@ -2364,9 +2322,9 @@ tasks:
     type: CRAFT
     target: CROSSBOW
     amount: 2
-    reward-xp: 350
+    reward-xp: 390
     reward-item: ARROW
-    reward-item-amount: 24
+    reward-item-amount: 28
 
     description: "&7Wytwórz 16 klap"
     difficulty: EASY
@@ -2392,9 +2350,9 @@ tasks:
     type: CRAFT
     target: ARMOR_STAND
     amount: 4
-    reward-xp: 320
+    reward-xp: 350
     reward-item: IRON_INGOT
-    reward-item-amount: 8
+    reward-item-amount: 9
   craft_chest_minecart:
     name: "&6Kolejowy magazyn"
     description: "&7Wytwórz 2 wagoniki ze skrzynią"
@@ -2402,9 +2360,9 @@ tasks:
     type: CRAFT
     target: CHEST_MINECART
     amount: 2
-    reward-xp: 350
+    reward-xp: 390
     reward-item: RAIL
-    reward-item-amount: 24
+    reward-item-amount: 28
 
     description: "&7Zjedz 16 ciastek"
     difficulty: EASY
@@ -2421,9 +2379,9 @@ tasks:
     type: EAT
     target: PUMPKIN_PIE
     amount: 8
-    reward-xp: 320
+    reward-xp: 350
     reward-item: PUMPKIN
-    reward-item-amount: 4
+    reward-item-amount: 5
 
     description: "&7Zjedz 16 kawałków arbuza"
     difficulty: EASY
@@ -2440,9 +2398,9 @@ tasks:
     type: EAT
     target: BEETROOT_SOUP
     amount: 6
-    reward-xp: 320
+    reward-xp: 350
     reward-item: BEETROOT
-    reward-item-amount: 16
+    reward-item-amount: 18
   breed_pigs:
     name: "&dChrumkająca hodowla"
     description: "&7Rozmnóż 8 świń"
@@ -2450,9 +2408,9 @@ tasks:
     type: BREED
     target: PIG
     amount: 8
-    reward-xp: 340
+    reward-xp: 370
     reward-item: CARROT
-    reward-item-amount: 24
+    reward-item-amount: 28
   breed_rabbits:
     name: "&dKrólicza rodzinka"
     description: "&7Rozmnóż 5 królików"
@@ -2460,9 +2418,9 @@ tasks:
     type: BREED
     target: RABBIT
     amount: 5
-    reward-xp: 340
+    reward-xp: 370
     reward-item: CARROT
-    reward-item-amount: 16
+    reward-item-amount: 18
   breed_wolves:
     name: "&7Wilcza wataha"
     description: "&7Rozmnóż 3 wilki"
@@ -2470,9 +2428,9 @@ tasks:
     type: BREED
     target: WOLF
     amount: 3
-    reward-xp: 490
+    reward-xp: 540
     reward-item: BONE
-    reward-item-amount: 12
+    reward-item-amount: 14
   breed_bees:
     name: "&ePszczela rodzina"
     description: "&7Rozmnóż 4 pszczoły"
@@ -2480,9 +2438,9 @@ tasks:
     type: BREED
     target: BEE
     amount: 4
-    reward-xp: 490
+    reward-xp: 540
     reward-item: HONEY_BOTTLE
-    reward-item-amount: 4
+    reward-item-amount: 5
 
     description: "&7Przejdź 750 bloków"
     difficulty: EASY
@@ -2499,7 +2457,7 @@ tasks:
     type: WALK
     target: ANY
     amount: 4000
-    reward-xp: 540
+    reward-xp: 590
     reward-item: SADDLE
     reward-item-amount: 1
   swim_1200:
@@ -2509,9 +2467,9 @@ tasks:
     type: SWIM
     target: ANY
     amount: 1200
-    reward-xp: 520
+    reward-xp: 570
     reward-item: TROPICAL_FISH
-    reward-item-amount: 4
+    reward-item-amount: 5
   trade_emeralds_5:
     name: "&aMały handel"
     description: "&7Dokonaj 5 wymian z osadnikami"
@@ -2519,7 +2477,7 @@ tasks:
     type: TRADE
     target: ANY
     amount: 5
-    reward-xp: 250
+    reward-xp: 280
     reward-item: EMERALD
     reward-item-amount: 3
   anvil_repairs_3:
@@ -2529,9 +2487,9 @@ tasks:
     type: ANVIL
     target: ANY
     amount: 3
-    reward-xp: 250
+    reward-xp: 280
     reward-item: IRON_INGOT
-    reward-item-amount: 6
+    reward-item-amount: 7
 
   # Codzienne zadania — rozszerzenie lekkiej puli 1.1.3
   easy_harvest_carrots:
@@ -2542,9 +2500,9 @@ tasks:
     dimension: OVERWORLD
     target: CARROTS
     amount: 24
-    reward-xp: 210
+    reward-xp: 230
     reward-item: BREAD
-    reward-item-amount: 4
+    reward-item-amount: 5
   easy_harvest_potatoes:
     name: "&eZiemniaczana gorączka"
     description: "&7Zbierz 24 dojrzałe uprawy ziemniaków"
@@ -2553,9 +2511,9 @@ tasks:
     dimension: OVERWORLD
     target: POTATOES
     amount: 24
-    reward-xp: 210
+    reward-xp: 230
     reward-item: BAKED_POTATO
-    reward-item-amount: 6
+    reward-item-amount: 7
   easy_harvest_beetroots:
     name: "&cCzerwone zbiory"
     description: "&7Zbierz 16 dojrzałych upraw buraków"
@@ -2564,7 +2522,7 @@ tasks:
     dimension: OVERWORLD
     target: BEETROOTS
     amount: 16
-    reward-xp: 220
+    reward-xp: 240
     reward-item: BEETROOT_SOUP
     reward-item-amount: 2
   easy_harvest_wheat:
@@ -2575,9 +2533,9 @@ tasks:
     dimension: OVERWORLD
     target: WHEAT
     amount: 16
-    reward-xp: 210
+    reward-xp: 230
     reward-item: BREAD
-    reward-item-amount: 5
+    reward-item-amount: 6
 
     description: "&7Wytwórz 12 drabin"
     difficulty: EASY
@@ -2616,9 +2574,9 @@ tasks:
     dimension: OVERWORLD
     target: BOOK
     amount: 6
-    reward-xp: 300
+    reward-xp: 330
     reward-item: PAPER
-    reward-item-amount: 12
+    reward-item-amount: 14
   medium_craft_fence:
     name: "&6Granice królestwa"
     description: "&7Wytwórz 16 dębowych płotków"
@@ -2627,9 +2585,9 @@ tasks:
     dimension: OVERWORLD
     target: OAK_FENCE
     amount: 16
-    reward-xp: 300
+    reward-xp: 330
     reward-item: OAK_PLANKS
-    reward-item-amount: 16
+    reward-item-amount: 18
   easy_eat_chicken:
     name: "&6Kolacja u Steve'a"
     description: "&7Zjedz 8 pieczonych kurczaków"
@@ -2638,9 +2596,9 @@ tasks:
     dimension: OVERWORLD
     target: COOKED_CHICKEN
     amount: 8
-    reward-xp: 220
+    reward-xp: 240
     reward-item: BAKED_POTATO
-    reward-item-amount: 6
+    reward-item-amount: 7
   easy_eat_apple:
     name: "&cJabłko dziennie"
     description: "&7Zjedz 6 jabłek"
@@ -2649,7 +2607,7 @@ tasks:
     dimension: OVERWORLD
     target: APPLE
     amount: 6
-    reward-xp: 210
+    reward-xp: 230
     reward-item: GOLDEN_CARROT
     reward-item-amount: 2
   medium_eat_mutton:
@@ -2660,22 +2618,11 @@ tasks:
     dimension: OVERWORLD
     target: COOKED_MUTTON
     amount: 8
-    reward-xp: 300
+    reward-xp: 330
     reward-item: COOKED_BEEF
-    reward-item-amount: 4
+    reward-item-amount: 5
 
   # Nowe wyzwania — urozmaicenie i nagrody midgame
-  medium_mine_copper_deepslate:
-    name: "&6Miedziana głębia"
-    description: "&7Wydobądź 32 rudy miedzi w łupku"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: OVERWORLD
-    target: DEEPSLATE_COPPER_ORE
-    amount: 32
-    reward-xp: 360
-    reward-item: COPPER_INGOT
-    reward-item-amount: 24
   medium_mine_lapis:
     name: "&9Błękitna żyła"
     description: "&7Wydobądź 18 rud lazurytu"
@@ -2684,9 +2631,9 @@ tasks:
     dimension: OVERWORLD
     target: LAPIS_ORE
     amount: 18
-    reward-xp: 360
+    reward-xp: 400
     reward-item: LAPIS_LAZULI
-    reward-item-amount: 24
+    reward-item-amount: 28
   medium_kill_slimes:
     name: "&aGalaretowaty biznes"
     description: "&7Pokonaj 12 slime'ów"
@@ -2695,9 +2642,9 @@ tasks:
     dimension: OVERWORLD
     target: SLIME
     amount: 12
-    reward-xp: 380
+    reward-xp: 420
     reward-item: SLIME_BALL
-    reward-item-amount: 12
+    reward-item-amount: 14
   medium_kill_drowned:
     name: "&3Podwodny patrol"
     description: "&7Pokonaj 10 utopców"
@@ -2706,9 +2653,9 @@ tasks:
     dimension: OVERWORLD
     target: DROWNED
     amount: 10
-    reward-xp: 380
+    reward-xp: 420
     reward-item: COPPER_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   medium_craft_piston:
     name: "&aMechanik"
     description: "&7Wytwórz 8 tłoków"
@@ -2717,9 +2664,9 @@ tasks:
     dimension: OVERWORLD
     target: PISTON
     amount: 8
-    reward-xp: 360
+    reward-xp: 400
     reward-item: REDSTONE
-    reward-item-amount: 24
+    reward-item-amount: 28
   medium_craft_brewing:
     name: "&5Laboratorium alchemika"
     description: "&7Wytwórz stojak alchemiczny"
@@ -2728,9 +2675,9 @@ tasks:
     dimension: OVERWORLD
     target: BREWING_STAND
     amount: 1
-    reward-xp: 400
+    reward-xp: 440
     reward-item: BLAZE_POWDER
-    reward-item-amount: 4
+    reward-item-amount: 5
   medium_farm_pumpkin:
     name: "&eJesienne żniwa"
     description: "&7Zbierz 24 dynie"
@@ -2739,9 +2686,9 @@ tasks:
     dimension: OVERWORLD
     target: PUMPKIN
     amount: 24
-    reward-xp: 330
+    reward-xp: 360
     reward-item: PUMPKIN_PIE
-    reward-item-amount: 6
+    reward-item-amount: 7
   medium_farm_melon:
     name: "&aSoczysta robota"
     description: "&7Zbierz 32 plastry arbuza"
@@ -2750,9 +2697,9 @@ tasks:
     dimension: OVERWORLD
     target: MELON
     amount: 32
-    reward-xp: 330
+    reward-xp: 360
     reward-item: MELON
-    reward-item-amount: 16
+    reward-item-amount: 18
   hard_craft_golden_apple:
     name: "&6Złoto na wagę legendy"
     description: "&7Wytwórz 2 złote jabłka"
@@ -2761,9 +2708,9 @@ tasks:
     dimension: OVERWORLD
     target: GOLDEN_APPLE
     amount: 2
-    reward-xp: 500
+    reward-xp: 550
     reward-item: GOLD_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
   hard_kill_raid:
     name: "&cObrońca osady"
     description: "&7Pokonaj 6 rozbójników"
@@ -2772,9 +2719,9 @@ tasks:
     dimension: OVERWORLD
     target: PILLAGER
     amount: 6
-    reward-xp: 480
+    reward-xp: 530
     reward-item: EMERALD
-    reward-item-amount: 8
+    reward-item-amount: 9
   hard_collect_amethyst:
     name: "&dEcho geody"
     description: "&7Zbierz 32 odłamki ametystu"
@@ -2783,9 +2730,9 @@ tasks:
     dimension: OVERWORLD
     target: AMETHYST_CLUSTER
     amount: 32
-    reward-xp: 500
+    reward-xp: 550
     reward-item: AMETHYST_SHARD
-    reward-item-amount: 24
+    reward-item-amount: 28
   medium_trade:
     name: "&aKupiec z traktu"
     description: "&7Dokonaj 8 wymian z osadnikami"
@@ -2794,9 +2741,9 @@ tasks:
     dimension: OVERWORLD
     target: ANY
     amount: 8
-    reward-xp: 360
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 6
+    reward-item-amount: 7
   medium_swim:
     name: "&bPodróż pod falami"
     description: "&7Przepłyń 500 bloków"
@@ -2805,9 +2752,9 @@ tasks:
     dimension: OVERWORLD
     target: ANY
     amount: 500
-    reward-xp: 360
+    reward-xp: 400
     reward-item: COOKED_SALMON
-    reward-item-amount: 8
+    reward-item-amount: 9
   nether_collect_soul_sand:
     name: "&8Ziemia dusz"
     description: "&7Zbierz 48 bloków piasku dusz"
@@ -2816,9 +2763,9 @@ tasks:
     dimension: NETHER
     target: SOUL_SAND
     amount: 48
-    reward-xp: 420
+    reward-xp: 460
     reward-item: SOUL_SOIL
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_hoglin:
     name: "&cNieprzyjazna uczta"
     description: "&7Pokonaj 8 hoglinów"
@@ -2827,9 +2774,9 @@ tasks:
     dimension: NETHER
     target: HOGLIN
     amount: 8
-    reward-xp: 560
+    reward-xp: 620
     reward-item: COOKED_PORKCHOP
-    reward-item-amount: 16
+    reward-item-amount: 18
   nether_gold_block:
     name: "&6Złoto na wygnaniu"
     description: "&7Zbierz 16 bloków pozłacanego czernitu"
@@ -2838,9 +2785,9 @@ tasks:
     dimension: NETHER
     target: GILDED_BLACKSTONE
     amount: 16
-    reward-xp: 560
+    reward-xp: 620
     reward-item: GOLD_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
 
   combo_swim_and_fish:
     name: "&bWyprawa rybaka"
@@ -2849,9 +2796,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 450
+    reward-xp: 500
     reward-item: COOKED_COD
-    reward-item-amount: 8
+    reward-item-amount: 9
     combo:
       swim:
         label: "&bPrzepłyń bloki"
@@ -2870,9 +2817,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 520
+    reward-xp: 570
     reward-item: IRON_INGOT
-    reward-item-amount: 16
+    reward-item-amount: 18
     combo:
       mine:
         label: "&7Wydobądź rudy żelaza"
@@ -2891,9 +2838,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 420
+    reward-xp: 460
     reward-item: BREAD
-    reward-item-amount: 16
+    reward-item-amount: 18
     combo:
       breed:
         label: "&aRozmnoż zwierzęta"
@@ -2913,9 +2860,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 430
+    reward-xp: 470
     reward-item: COOKED_CHICKEN
-    reward-item-amount: 8
+    reward-item-amount: 9
     combo:
       hunt:
         label: "&cUpoluj kurczaki"
@@ -2934,9 +2881,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 400
+    reward-xp: 440
     reward-item: CHEST
-    reward-item-amount: 8
+    reward-item-amount: 9
     combo:
       lumber:
         label: "&eZbierz deski"
@@ -2955,9 +2902,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 420
+    reward-xp: 460
     reward-item: WHITE_WOOL
-    reward-item-amount: 16
+    reward-item-amount: 18
     combo:
       shear:
         label: "&fZbierz wełnę"
@@ -2976,9 +2923,9 @@ tasks:
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 460
+    reward-xp: 510
     reward-item: TORCH
-    reward-item-amount: 32
+    reward-item-amount: 37
     combo:
       coal:
         label: "&8Wydobądź węgiel"
@@ -2997,9 +2944,9 @@ tasks:
     type: COMBO
     dimension: NETHER
     amount: 2
-    reward-xp: 600
+    reward-xp: 660
     reward-item: GOLD_INGOT
-    reward-item-amount: 12
+    reward-item-amount: 14
     combo:
       piglins:
         label: "&cPokonaj pigliny"
@@ -3018,9 +2965,9 @@ tasks:
     type: COMBO
     dimension: NETHER
     amount: 2
-    reward-xp: 650
+    reward-xp: 720
     reward-item: GOLD_INGOT
-    reward-item-amount: 10
+    reward-item-amount: 12
     combo:
       gilded:
         label: "&6Zbierz pozłacany czernit"
@@ -3032,3 +2979,145 @@ tasks:
         type: BREAK
         target: PIGLIN
         amount: 4
+# Rozszerzona pula Endu — nowe wyzwania
+  end_chorus_plant:
+    name: "&dPlony pustki"
+    description: "&7Zbierz 64 fragmenty roślin refrenusu"
+    difficulty: HARD
+    type: BREAK
+    dimension: THE_END
+    target: CHORUS_PLANT
+    amount: 64
+    reward-xp: 720
+    reward-item: CHORUS_FRUIT
+    reward-item-amount: 36
+  end_ender_chest_craft:
+    name: "&5Skarbiec między światami"
+    description: "&7Wytwórz 3 skrzynie Endu"
+    difficulty: HARD
+    type: CRAFT
+    dimension: THE_END
+    target: ENDER_CHEST
+    amount: 3
+    reward-xp: 790
+    reward-item: DIAMOND
+    reward-item-amount: 4
+  end_purpur_stairs:
+    name: "&dSchody do pustki"
+    description: "&7Wytwórz 32 purpurowe schody"
+    difficulty: HARD
+    type: CRAFT
+    dimension: THE_END
+    target: PURPUR_STAIRS
+    amount: 32
+    reward-xp: 740
+    reward-item: SHULKER_SHELL
+    reward-item-amount: 3
+  end_end_stone_bricks:
+    name: "&eCytadela krańca"
+    description: "&7Wytwórz 64 cegły Endu"
+    difficulty: MEDIUM
+    type: CRAFT
+    dimension: THE_END
+    target: END_STONE_BRICKS
+    amount: 64
+    reward-xp: 680
+    reward-item: END_CRYSTAL
+    reward-item-amount: 2
+  end_shulker_siege:
+    name: "&dOblężenie miasta Endu"
+    description: "&7Pokonaj 16 shulkerów"
+    difficulty: HARD
+    type: KILL
+    dimension: THE_END
+    target: SHULKER
+    amount: 16
+    reward-xp: 900
+    reward-item: SHULKER_SHELL
+    reward-item-amount: 5
+  end_enderman_hunt_advanced:
+    name: "&5Ostatni patrol"
+    description: "&7Pokonaj 40 endermanów w Endzie"
+    difficulty: HARD
+    type: KILL
+    dimension: THE_END
+    target: ENDERMAN
+    amount: 40
+    reward-xp: 850
+    reward-item: ENDER_PEARL
+    reward-item-amount: 36
+  end_obsidian_haul:
+    name: "&5Serce wyspy"
+    description: "&7Wydobądź 64 bloki obsydianu w Endzie"
+    difficulty: HARD
+    type: BREAK
+    dimension: THE_END
+    target: OBSIDIAN
+    amount: 64
+    reward-xp: 820
+    reward-item: DIAMOND
+    reward-item-amount: 4
+  end_city_trek:
+    name: "&dWędrowiec miasta Endu"
+    description: "&7Przejdź 5000 bloków w Endzie"
+    difficulty: HARD
+    type: WALK
+    dimension: THE_END
+    target: ANY
+    amount: 5000
+    reward-xp: 850
+    reward-item: SHULKER_SHELL
+    reward-item-amount: 3
+  end_purpur_pillars_advanced:
+    name: "&dKolumny wieczności"
+    description: "&7Wydobądź 64 purpurowe filary"
+    difficulty: HARD
+    type: BREAK
+    dimension: THE_END
+    target: PURPUR_PILLAR
+    amount: 64
+    reward-xp: 800
+    reward-item: PURPUR_BLOCK
+    reward-item-amount: 48
+  combo_end_city_raider:
+    name: "&5Łupieżca miasta Endu"
+    description: "&7Pokonaj 6 shulkerów i zbierz 64 bloki purpuru"
+    difficulty: HARD
+    type: COMBO
+    dimension: THE_END
+    amount: 2
+    reward-xp: 1000
+    reward-item: SHULKER_SHELL
+    reward-item-amount: 5
+    combo:
+      shulkers:
+        label: "&dPokonaj 6 shulkerów"
+        type: KILL
+        target: SHULKER
+        amount: 6
+      purpur:
+        label: "&dZbierz 64 bloki purpuru"
+        type: BREAK
+        target: PURPUR_BLOCK
+        amount: 64
+  combo_end_explorer:
+    name: "&dOdkrywca pustki"
+    description: "&7Zbierz 16 kwiatów refrenusu i pokonaj 12 endermanów"
+    difficulty: HARD
+    type: COMBO
+    dimension: THE_END
+    amount: 2
+    reward-xp: 920
+    reward-item: CHORUS_FRUIT
+    reward-item-amount: 40
+    combo:
+      chorus:
+        label: "&dZbierz 16 kwiatów refrenusu"
+        type: BREAK
+        target: CHORUS_FLOWER
+        amount: 16
+      endermen:
+        label: "&5Pokonaj 12 endermanów"
+        type: KILL
+        target: ENDERMAN
+        amount: 12
