@@ -193,6 +193,7 @@ public final class CrateSystem implements Listener {
 
         if (!marker.exists()) {
             try {
+                marker.createNewFile();
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać znacznika walidacji nagród: " + ex.getMessage());
             }
