@@ -2,7 +2,7 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
-## Przygotowanie 1.1.12 — audyt puli zadań
+## Przygotowanie 1.1.13 — audyt puli zadań
 
 - [x] Rozszerzono pulę do 256 zadań; End ma 28 zadań, w tym 2 combo.
 - [x] Usunięto 4 zadania dotyczące łupku i rud w łupku oraz dodano migracyjne czyszczenie błędnych celów `BREAK PIGLIN` (pigliny są celami `KILL`).
