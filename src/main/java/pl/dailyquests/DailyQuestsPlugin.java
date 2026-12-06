@@ -2,6 +2,7 @@ package pl.dailyquests;
 
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.Ageable;
 // Used by kelp column progress counting.
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -1338,7 +1339,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
     private String targetActionLabel(String type) {
         return switch(type) {
-            case "BREAK" -> "Zbierz / wydobądź";
+            case "BREAK" -> "Zniszcz / wydobądź";
             case "KILL" -> "Pokonaj";
             case "CRAFT" -> "Wytwórz";
             case "FISH" -> "Złów";
@@ -1357,23 +1358,38 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         int filled=Math.min(10,(int)Math.floor(10.0*progress/Math.max(1,amount)));
         return ChatColor.GREEN+"▰".repeat(filled)+ChatColor.DARK_GRAY+"▰".repeat(10-filled);
     }
-    private Material taskIcon(Task t){
-        if(t.type.equals("KILL")) return switch(t.target){
+    private Material taskIcon(Task t) {
+        if (t.type.equals("KILL")) return switch (t.target) {
             case "ZOMBIE" -> Material.ROTTEN_FLESH;
             case "SKELETON" -> Material.BONE;
             case "SPIDER" -> Material.SPIDER_EYE;
             case "CREEPER" -> Material.GUNPOWDER;
             default -> Material.IRON_SWORD;
         };
-        if(t.type.equals("WALK")) return Material.LEATHER_BOOTS;
-        if(t.type.equals("FISH")) return Material.FISHING_ROD;
-        // Some crop block materials (e.g. CARROTS) are not valid ItemStack icons.
-        Material icon=switch(t.target){
+        if (t.type.equals("WALK")) return Material.LEATHER_BOOTS;
+        if (t.type.equals("FISH")) return Material.FISHING_ROD;
+        if (t.type.equals("SWIM")) return Material.WATER_BUCKET;
+
+        Material fallback = switch (t.type) {
+            case "BREAK" -> Material.IRON_PICKAXE;
+            case "CRAFT" -> Material.CRAFTING_TABLE;
+            case "EAT" -> Material.COOKED_BEEF;
+            case "ENCHANT" -> Material.ENCHANTING_TABLE;
+            case "BREED" -> Material.WHEAT;
+            case "TRADE" -> Material.EMERALD;
+            case "ANVIL" -> Material.ANVIL;
+            default -> Material.WRITABLE_BOOK;
+        };
+        // Some quest targets are blocks/crops rather than inventory items.
+        Material icon = switch (t.target) {
             case "CARROTS" -> Material.CARROT;
+            case "POTATOES" -> Material.POTATO;
             case "BEETROOTS" -> Material.BEETROOT;
+            case "CHORUS_PLANT" -> Material.CHORUS_FRUIT;
+            case "AMETHYST_CLUSTER" -> Material.AMETHYST_SHARD;
             default -> material(t.target);
         };
-        return icon==null || !icon.isItem()?Material.WRITABLE_BOOK:icon;
+        return icon == null || !icon.isItem() ? fallback : icon;
     }
     private ItemStack make(Material mat,String name,List<String> lore){
         ItemStack item=new ItemStack(mat);ItemMeta meta=item.getItemMeta();meta.setDisplayName(name);meta.setLore(lore);item.setItemMeta(meta);return item;
@@ -1461,10 +1477,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return Math.max(1, count);
     }
 
+    private boolean isMatureHarvestCrop(Block block) {
+        Material type = block.getType();
+        if (type != Material.CARROTS && type != Material.POTATOES
+                && type != Material.BEETROOTS && type != Material.WHEAT
+                && type != Material.NETHER_WART) return true;
+        if (!(block.getBlockData() instanceof Ageable crop)) return false;
+        return crop.getAge() >= crop.getMaximumAge();
+    }
+
     @EventHandler public void onBreak(BlockBreakEvent e){
         if(e.isCancelled())return;
         Material brokenType = e.getBlock().getType();
         if (isWoodLog(brokenType) && consumePlacedWoodMarker(e.getBlock().getLocation(), brokenType)) return;
+        // Harvest quests explicitly ask for mature crops; immature plants do not count.
+        if (!isMatureHarvestCrop(e.getBlock())) return;
         String type=normalizedBlockType(brokenType);
         // Breaking one kelp segment causes the whole column above it to collapse.
         // Bukkit fires one BlockBreakEvent for the player-broken block, so count
