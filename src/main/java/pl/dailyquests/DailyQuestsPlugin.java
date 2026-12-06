@@ -37,8 +37,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private ZoneId zone;
     private final Map<UUID, List<Task>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, String> cacheDay = new ConcurrentHashMap<>();
-    private final Map<UUID, Double> movementRemainder
-    private final Map<UUID, Double> pigRideRemainder = new HashMap<>(); = new ConcurrentHashMap<>();
+    private final Map<UUID, Double> movementRemainder = new ConcurrentHashMap<>();
+    private final Map<UUID, Double> pigRideRemainder = new ConcurrentHashMap<>();
     private org.bukkit.configuration.file.YamlConfiguration tasksConfig;
     private final Map<UUID, Location> lastWalk = new ConcurrentHashMap<>();
     private final Random random = new Random();
@@ -1806,27 +1806,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
     
     @EventHandler
-    public void onPigVehicleMove(org.bukkit.event.vehicle.VehicleMoveEvent event) {
-        if (!(event.getVehicle() instanceof org.bukkit.entity.Pig pig)) return;
-        Location from = event.getFrom();
-        Location to = event.getTo();
-        if (from.getWorld() != to.getWorld()) return;
-        double distance = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
-        if (distance < 0.0001) return;
-        for (org.bukkit.entity.Entity passenger : pig.getPassengers()) {
-            if (!(passenger instanceof Player player)) continue;
-            UUID uuid = player.getUniqueId();
-            double accumulated = pigRideRemainder.getOrDefault(uuid, 0.0) + distance;
-            int blocks = (int) Math.floor(accumulated);
-            pigRideRemainder.put(uuid, accumulated - blocks);
-            if (blocks <= 0) continue;
-            for (Task task : ensureTasks(player)) {
-                if (dimensionMatches(task, to.getWorld())) updateEvent(player, task, "RIDE", "PIG", blocks);
-            }
-        }
-    }
-
-    @EventHandler
     public void onSleep(org.bukkit.event.player.PlayerBedEnterEvent event) {
         if (event.isCancelled()
                 || event.getBedEnterResult() != org.bukkit.event.player.PlayerBedEnterEvent.BedEnterResult.OK) return;
@@ -1860,6 +1839,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             lastWalk.put(uuid,to.clone());
             movementRemainder.remove(uuid);
             return;
+        }
+        if (player.getVehicle() instanceof org.bukkit.entity.Pig) {
+            double distance = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+            double accumulated = pigRideRemainder.getOrDefault(uuid, 0.0) + distance;
+            int blocks = (int) Math.floor(accumulated);
+            pigRideRemainder.put(uuid, accumulated - blocks);
+            if (blocks > 0) {
+                for (Task task : ensureTasks(player)) {
+                    if (dimensionMatches(task, to.getWorld())) updateEvent(player, task, "RIDE", "PIG", blocks);
+                }
+            }
+        } else {
+            pigRideRemainder.remove(uuid);
         }
         if(player.isInsideVehicle()||player.isFlying()) {
             lastWalk.put(uuid,to.clone());
