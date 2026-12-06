@@ -2,7 +2,10 @@
 
 Wszystkie istotne zmiany projektu zapisujemy tutaj. Najnowsze wersje na górze.
 
-## [1.1.13] — 2026-12-06
+## [1.1.14] — 2026-12-06
+
+- Naprawiono rozmieszczenie zadań w GUI `/zadania`: Overworld, Nether i End są mapowane niezależnie od tego, które wymiary są włączone.
+- Naprawiono mapowanie kliknięć, odbioru nagród i przerzucania zadań w dynamicznym układzie.
 
 - Naprawiono 15 wpisów puli zadań, w których pozostałości usuniętych zadań nadpisywały cele i nagrody.
 - Dodano migrację puli v16, która odtwarza prawidłowe definicje zadań bez resetowania postępów graczy.

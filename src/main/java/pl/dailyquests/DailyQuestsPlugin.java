@@ -1416,10 +1416,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             inv.setItem(15,make(Material.END_STONE,ChatColor.LIGHT_PURPLE+"✦ END ✦",
                     List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"Nagroda: 3 ★ za zadanie, 5 ★ za komplet.")));
         }
-        // Sekcje mają osobne, wyśrodkowane rzędy: Overworld (5), Nether (3), End (3).
-        int[] slots={19,20,21,22,23,28,29,30,37,38,39};
-        for(int i=0;i<tasks.size()&&i<slots.length;i++){
+        // Każdy wymiar ma własny rząd. Pozycje są wyliczane według wymiaru,
+        // a nie indeksu na wspólnej liście - działa też przy wyłączonym Netherze lub Endzie.
+        for(int i=0;i<tasks.size();i++){
             Task t=tasks.get(i);
+            int slot=taskSlot(tasks,i);
+            if(slot<0) continue;
             Material icon=taskIcon(t);
             String status=t.claimed?ChatColor.GREEN+"✔ ODEBRANO":t.progress>=t.amount?ChatColor.GOLD+"★ GOTOWE — ODBIERZ!":ChatColor.YELLOW+"◷ W TRAKCIE";
             List<String> lore=new ArrayList<>();
@@ -1475,10 +1477,32 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 taskMeta.lore(translatedLore);
                 taskItem.setItemMeta(taskMeta);
             }
-            inv.setItem(slots[i],taskItem);
+            inv.setItem(slot,taskItem);
         }
         p.openInventory(inv);
     }
+    private int taskSlot(List<Task> tasks,int taskIndex) {
+        if(taskIndex<0 || taskIndex>=tasks.size()) return -1;
+        Task task=tasks.get(taskIndex);
+        int ordinal=0;
+        for(int i=0;i<taskIndex;i++) {
+            if(tasks.get(i).dimension.equals(task.dimension)) ordinal++;
+        }
+        int[] slots=switch(task.dimension) {
+            case "NETHER" -> new int[]{28,29,30};
+            case "THE_END","END" -> new int[]{37,38,39};
+            default -> new int[]{19,20,21,22,23};
+        };
+        return ordinal<slots.length?slots[ordinal]:-1;
+    }
+
+    private int taskIndexForSlot(List<Task> tasks,int slot) {
+        for(int i=0;i<tasks.size();i++) {
+            if(taskSlot(tasks,i)==slot) return i;
+        }
+        return -1;
+    }
+
     private String targetActionLabel(String type) {
         return switch(type) {
             case "BREAK" -> "Zniszcz / wydobądź";
@@ -1825,12 +1849,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             return;
         }
         List<Task> tasks=ensureTasks(p);
-        int index=switch(slot) {
-            case 19,20,21,22,23 -> slot-19;
-            case 28,29,30 -> 5+slot-28;
-            case 37,38,39 -> 8+slot-37;
-            default -> -1;
-        };
+        int index=taskIndexForSlot(tasks,slot);
         if(index<0 || index>=tasks.size()) return;
         Task t=tasks.get(index);
         if(rerollMode.remove(p.getUniqueId())) {
