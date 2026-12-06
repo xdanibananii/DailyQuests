@@ -912,13 +912,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             String dimensionMessage;
             if(dimension.equals("NETHER")) {
                 dimensionMessage=enabled
-                        ? " włączone. Dodano 3 dodatkowe zadania; dzienny zestaw ma teraz 8 zadań."
-                        : " wyłączone. Usunięto 3 zadania Netheru; pozostałe 5 zadań i ich postęp zachowano.";
+                        ? " włączone. Dodano 3 dodatkowe zadania; dzienny zestaw ma teraz "
+                                + requiredTaskCount() + " zadań."
+                        : " wyłączone. Zadania Netheru usunięto z aktywnego zestawu; pozostałe postępy zachowano.";
             } else {
                 dimensionMessage=enabled
                         ? " włączone. Dodano 3 dodatkowe zadania Endu; dzienny zestaw ma teraz "
                                 + requiredTaskCount() + " zadań."
-                        : " wyłączone. Zadania Endu zostaną zastąpione przy następnym odświeżeniu zestawu; pozostałe postępy zachowano.";
+                        : " wyłączone. Zadania Endu usunięto z aktywnego zestawu; pozostałe postępy zachowano.";
             }
             sender.sendMessage(ChatColor.GREEN+"DailyQuests: zadania "+(dimension.equals("NETHER")?"Netheru":"Endu")+dimensionMessage);
             return true;
@@ -934,8 +935,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return true;
     }
     private void replaceDisabledDimensionTasks(String dimension) {
-        // Nether tasks are an additional daily set. Disabling the Nether removes
-        // those three slots; ensureTasks() will rebuild the normal five-task set.
+        // Nether and End are separate additional sets. ensureTasks() rebuilds
+        // the active slot list while preserving progress in the other dimensions.
         if (dimension.equals("NETHER") || dimension.equals("THE_END")) return;
         String day=today();
         ConfigurationSection section=pool();
