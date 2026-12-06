@@ -1361,7 +1361,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ItemStack accent=make(Material.CYAN_STAINED_GLASS_PANE," ",List.of());
         for(int i=0;i<54;i++) inv.setItem(i,dark);
         // Ramka boczna - rzędy zadań i separatory pozostają czytelne.
-        for(int row=1;row<6;row++){inv.setItem(row*9,accent);inv.setItem(row*9+8,accent);}
+        for(int row : new int[]{2,4}){inv.setItem(row*9,accent);inv.setItem(row*9+8,accent);}
         // Górny pasek: sześć elementów w dwóch równych grupach, z wolnym środkiem.
         inv.setItem(1,make(Material.CLOCK,ChatColor.LIGHT_PURPLE+"✦ WYZWANIE TYGODNIA ✦",
                 List.of(ChatColor.GRAY+"Kliknij, aby zobaczyć postęp i nagrodę.")));
@@ -1383,14 +1383,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 isDimensionEnabled("THE_END")
                         ?List.of(ChatColor.GRAY+"3 dodatkowe wyzwania.",ChatColor.GOLD+"3 ★ za zadanie")
                         :List.of(ChatColor.GRAY+"Wymiar wyłączony.")));
-        // Pełne rzędy odstępu z czytelnymi separatorami pomiędzy wymiarami.
+        // Pełny separator oddziela górne menu od zadań Overworldu.
+        // Drugi separator oddziela Overworld od wspólnego rzędu Nether + End.
         ItemStack separator=make(Material.GRAY_STAINED_GLASS_PANE,ChatColor.DARK_GRAY+" ",List.of());
-        for(int slot=18;slot<27;slot++) inv.setItem(slot,separator);
-        for(int slot=36;slot<45;slot++) inv.setItem(slot,separator);
-        inv.setItem(22,make(Material.NETHERRACK,ChatColor.RED+"✦ WYZWANIA NETHER ✦",
-                List.of(ChatColor.GRAY+"Kolejny zestaw codziennych wyzwań.")));
-        inv.setItem(40,make(Material.END_STONE,ChatColor.LIGHT_PURPLE+"✦ WYZWANIA END ✦",
-                List.of(ChatColor.GRAY+"Ostatni zestaw codziennych wyzwań.")));
+        for(int slot=9;slot<18;slot++) inv.setItem(slot,separator);
+        for(int slot=27;slot<36;slot++) inv.setItem(slot,separator);
+        // Centralny slot rozdziela trzy zadania Netheru od trzech zadań Endu.
+        inv.setItem(40,make(Material.GRAY_STAINED_GLASS_PANE,ChatColor.DARK_GRAY+"│ PODZIAŁ │",List.of()));
         WeeklyChallenge weekly = weeklyChallenge();
         int weeklyProgress = 0;
         boolean weeklyClaimed = false;
@@ -1410,7 +1409,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                                 :weeklyCurrent>=weekly.amount()?ChatColor.GOLD+"★ Ukończone":ChatColor.YELLOW+"◷ W trakcie",
                         "",ChatColor.GREEN+"Nagroda: "+weekly.xp()+" XP, "+weekly.emeralds()+" szmaragdów, 10 ★",
                         ChatColor.YELLOW+"Kliknij, aby zobaczyć szczegóły.")));
-        inv.setItem(1,make(Material.CLOCK,ChatColor.AQUA+"POSTĘP DNIA",
+        inv.setItem(2,make(Material.CLOCK,ChatColor.AQUA+"POSTĘP DNIA",
                 List.of(ChatColor.GRAY+"Ukończone: "+ChatColor.GREEN+tasks.stream().filter(t->t.progress>=t.amount).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                         ChatColor.GRAY+"Odebrane: "+ChatColor.YELLOW+tasks.stream().filter(t->t.claimed).count()+ChatColor.GRAY+"/"+requiredTaskCount(),
                         ChatColor.DARK_GRAY+"Bonus Overworld: "+ChatColor.GOLD+"250 XP + 5 ★",
@@ -1489,10 +1488,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(tasks.get(i).dimension.equals(task.dimension)) ordinal++;
         }
         int[] slots=switch(task.dimension) {
-            // Każdy wymiar ma własny rząd, z pełnym rzędem odstępu pomiędzy nimi.
-            case "NETHER" -> new int[]{30,31,32};
-            case "THE_END","END" -> new int[]{48,49,50};
-            default -> new int[]{11,12,13,14,15};
+            // Overworld ma własny rząd, a Nether i End dzielą dolny rząd.
+            case "NETHER" -> new int[]{37,38,39};
+            case "THE_END","END" -> new int[]{41,42,43};
+            default -> new int[]{20,21,22,23,24};
         };
         return ordinal<slots.length?slots[ordinal]:-1;
     }
