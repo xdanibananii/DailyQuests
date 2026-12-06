@@ -293,7 +293,7 @@ tasks:
     difficulty: MEDIUM
     type: CRAFT
     dimension: OVERWORLD
-    target: REDSTONE_COMPARATOR
+    target: COMPARATOR
     amount: 4
     reward-xp: 460
     reward-item: REDSTONE
