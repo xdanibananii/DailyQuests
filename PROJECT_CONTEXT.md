@@ -4,19 +4,22 @@
 
 ## Bieżący stan gałęzi develop
 
-- **Wersja kodu:** 1.1.11 (zmiany po audycie; build GitHub Actions do potwierdzenia).
-- **Ostatnia poprawka bezpieczeństwa:** usunięto testowy reset `player_tasks` z `onEnable()`. Plugin nie powinien kasować postępu przy starcie ani aktualizacji.
-- **Konfiguracja:** usunięto przestarzały `reset-data-on-next-start` z domyślnego configu; przy starcie stary klucz jest usuwany z istniejącego configu.
-- **Migracja puli v14:** poprawia domyślne combo pasterza, aby postęp za wełnę był liczony z faktycznego strzyżenia owiec.
-- **Kontrola wymiarów:** zwykłe zadania i combo są filtrowane przez wspólną kontrolę wymiaru.
-- **Statyczny audyt `tasks.yml`:** 250 zadań, w tym 9 combo; wymagane pola i nazwy wymiarów sprawdzone.
-- **Nadal wymagane:** build GitHub Actions oraz test na żywym serwerze Paper 26.3, szczególnie aktualizacja istniejącej instalacji, migracja combo pasterza i zachowanie danych SQLite.
+- **Wersja kodu:** 1.1.12 (zmiany przygotowane; użytkownik poprosił, aby na tym etapie nie kompilować).
+- **Baza zadań:** 256 wpisów, w tym 28 zadań Endu i 11 zadań combo.
+- **Usunięte zadania łupkowe:** wpisy z celami `DEEPSLATE` i `DEEPSLATE_*_ORE`; migracja v15 usuwa je również z istniejących serwerowych `tasks.yml`.
+- **Naprawione cele:** opisy zbiorów i niszczenia bloków dopasowane do faktycznego celu; poprawiono m.in. kwiaty refrenusu, ametystowe skupiska, arbuzy, smoczą głowę i zadanie kowalskie w Netherze. Usunięto niewykonalne zadanie craftowania oddechu smoka.
+- **Uprawy:** zadania zbiorów marchwi, ziemniaków, buraków, pszenicy i brodawek Netheru zaliczają wyłącznie dojrzałe rośliny.
+- **Mikstury:** nagrody `POTION`, `SPLASH_POTION` i `LINGERING_POTION` otrzymują jawny efekt z `reward-potion`; domyślne mikstury Netheru to szybkość i odporność na ogień.
+- **Zestawy dzienne:** 5 Overworld, 3 Nether i 3 End (jeśli włączone). Gwiazdki: 1 / 2 / 3 za zadanie, bonus +5 ★ za komplet każdej sekcji; Overworld zachowuje +250 XP i streak.
+- **GUI:** osobne sekcje Overworld / Nether / End, osobne rzędy zadań, etykiety celu wskazują czynność (np. „Pokonaj: Piglin”) oraz lepsze ikony dla upraw i bloków bez przedmiotu w ekwipunku.
+- **Migracja puli v15:** dopisuje nowe zadania do istniejących konfiguracji, usuwa cele łupkowe, poprawia znane błędne definicje i odblokowuje zadania Endu niezależnie od przełącznika Netheru.
+- **Nadal wymagane:** build i test funkcjonalny na serwerze Paper 26.3. Nie uruchamiać kompilacji, dopóki użytkownik nie poprosi.
 
 ## Stan projektu
 
 - **Projekt:** DailyQuests — plugin Minecraft.
 - **Repozytorium:** [xdanibananii/DailyQuests](https://github.com/xdanibananii/DailyQuests)
-- **Wersja kodu:** 1.1.11.
+- **Wersja kodu:** 1.1.12.
 - **Główna technologia:** Java + Paper API.
 - **Wersja API:** Paper 26.3 (`26.3.build.242-stable`).
 - **Wymagana Java:** 25.
@@ -55,7 +58,7 @@ Aktualnie główna logika jest mocno skupiona w `DailyQuestsPlugin.java`. Nie wy
 Pliki domyślne znajdują się w `src/main/resources/`; po instalacji użytkownik edytuje ich kopie w `plugins/DailyQuests/`.
 
 - `config.yml` — strefa czasowa, liczba zadań, wygląd GUI, przełączniki Nether/End.
-- `tasks.yml` — pula 250 zadań dziennych (stan po cleanup v13).
+- `tasks.yml` — pula 256 zadań dziennych, w tym 28 End i 11 combo.
 - `npc_quests.yml` — pula 79 kontraktów Michaiła.
 - `rewards.yml` — nagrody skrzynki i ich wagi.
 - `plugin.yml` — wersja, główna klasa, komenda i uprawnienia.
@@ -65,11 +68,11 @@ Domyślnie Nether i End są wyłączone w `config.yml`. Nie zmieniaj tego bez wy
 ## Najważniejsze zasady funkcjonalne
 
 - Zadania dzienne są indywidualne dla gracza i zapisywane w SQLite.
-- Podstawowy zestaw ma 5 zadań; po włączeniu Netheru dochodzą 3 dodatkowe zadania.
+- Podstawowy zestaw ma 5 zadań; po włączeniu Netheru dochodzą 3 zadania, a po włączeniu Endu kolejne 3.
 - Zadania wymiarowe muszą respektować ustawienia Nether/End; nie mogą trafiać do puli, gdy dany wymiar jest wyłączony.
 - Nagrody zadań odbiera się ręcznie w GUI.
 - Przerzut pojedynczego zadania kosztuje 5 poziomów doświadczenia.
-- Ukończenie całego zestawu daje 250 XP i 5 gwiazdek.
+- Za zadanie: Overworld 1 ★, Nether 2 ★, End 3 ★. Komplet każdej sekcji daje +5 ★; komplet Overworldu dodatkowo +250 XP i streak.
 - Kontrakty NPC są indywidualne dla gracza.
 - Saldo gwiazdek i postępy są przechowywane trwale w bazie.
 - Przy zmianach puli zadań zachowuj kompatybilność istniejących plików YAML graczy i nie nadpisuj ich własnych wpisów.
