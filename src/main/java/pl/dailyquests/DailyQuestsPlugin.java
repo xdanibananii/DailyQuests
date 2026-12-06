@@ -274,7 +274,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 "break_beehive", "break_oak_leaves", "break_glow_lichen",
                 "break_honeycomb_block", "medium_farm_melon", "hard_collect_amethyst", "end_dragon_head",
                 "break_clay", "break_ice", "break_cobweb", "break_melon", "break_sculk",
-                "break_glass", "nether_glowstone", "nether_gold_block")) {
+                "break_glass", "nether_glowstone", "nether_gold_block", "mid_sculk_sensors")) {
             ConfigurationSection source = defaultTasks.getConfigurationSection(id);
             ConfigurationSection destination = currentTasks.getConfigurationSection(id);
             if (source != null && destination != null && source.contains("description")) {
