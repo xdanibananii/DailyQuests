@@ -1,3 +1,8 @@
+## 1.1.18
+- Przebudowano układ GUI `/zadania`: pełny separator oddziela górne menu od zadań Overworldu.
+- Zadania Netheru i Endu znajdują się obok siebie w jednym rzędzie, po trzy sloty na wymiar, z centralnym separatorem.
+- Poprawiono pozycję podsumowania dnia, aby nie nadpisywało wyzwania tygodnia.
+
 ## 1.1.17
 - Wyśrodkowano górny pasek GUI `/zadania`: sześć elementów jest rozmieszczonych symetrycznie w dwóch równych grupach, z wolnym slotem pośrodku.
 - Zaktualizowano obsługę kliknięć wyzwania tygodnia i przerzutu do nowych pozycji.
