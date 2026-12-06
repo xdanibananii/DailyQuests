@@ -96,6 +96,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             try { taskPoolMarkerV16.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v16: " + ex.getMessage()); }
         }
+        File taskPoolMarkerV17 = new File(getDataFolder(), "quest-pool-v17.done");
+        if (taskPoolMarkerV16.exists() && !taskPoolMarkerV17.exists()
+                && migrateComparatorTaskV17()) {
+            try { taskPoolMarkerV17.createNewFile(); }
+            catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v17: " + ex.getMessage()); }
+        }
         if (getConfig().contains("reset-data-on-next-start")) {
             getConfig().set("reset-data-on-next-start", null);
             saveConfig();
@@ -401,7 +407,29 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
 
-        Connection database() { return db; }
+        /**
+     * Naprawia błędny identyfikator materiału w domyślnym zadaniu komparatorów.
+     * Zmienia wyłącznie znaną, błędną wartość; nie nadpisuje własnych konfiguracji.
+     */
+    private boolean migrateComparatorTaskV17() {
+        File poolFile = new File(getDataFolder(), "tasks.yml");
+        org.bukkit.configuration.file.YamlConfiguration current =
+                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        ConfigurationSection task = current.getConfigurationSection("tasks.mid_comparator");
+        if (task == null || !"REDSTONE_COMPARATOR".equalsIgnoreCase(task.getString("target", ""))) {
+            return true;
+        }
+        task.set("target", "COMPARATOR");
+        try {
+            current.save(poolFile);
+            return true;
+        } catch (java.io.IOException ex) {
+            getLogger().warning("Nie udało się naprawić celu zadania komparatorów: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    Connection database() { return db; }
 
     private String today() { return LocalDate.now(zone).toString(); }
     private void reloadTaskPool() {
