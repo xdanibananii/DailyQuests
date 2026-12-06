@@ -1,3 +1,8 @@
+## 1.1.16
+- Przebudowano układ GUI `/zadania`: Overworld, Nether i End mają osobne rzędy z pełnym rzędem odstępu pomiędzy sekcjami.
+- Przeniesiono skróty do wyzwania tygodnia, postępu dnia i przerzutu do górnego paska, aby zwolnić miejsce na czytelny układ zadań.
+- Zaktualizowano pozycje zadań i obsługę kliknięć zgodnie z nowym układem.
+
 ## 1.1.15
 - Przebudowano sekcję wymiarów w GUI `/zadania`: zakładki Overworld, Nether i End są zawsze widoczne; wyłączone wymiary są czytelnie oznaczone.
 - Wyśrodkowano rzędy zadań w każdym wymiarze, aby GUI było symetryczne i nie sprawiało wrażenia przesuniętego w lewo.
