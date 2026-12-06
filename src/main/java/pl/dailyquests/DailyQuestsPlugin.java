@@ -37,7 +37,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private ZoneId zone;
     private final Map<UUID, List<Task>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, String> cacheDay = new ConcurrentHashMap<>();
-    private final Map<UUID, Double> movementRemainder = new ConcurrentHashMap<>();
+    private final Map<UUID, Double> movementRemainder
+    private final Map<UUID, Double> pigRideRemainder = new HashMap<>(); = new ConcurrentHashMap<>();
     private org.bukkit.configuration.file.YamlConfiguration tasksConfig;
     private final Map<UUID, Location> lastWalk = new ConcurrentHashMap<>();
     private final Random random = new Random();
@@ -1591,7 +1592,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private Material material(String name){try{return Material.valueOf(name);}catch(Exception e){return null;}}
 
     @EventHandler public void onJoin(PlayerJoinEvent e){ensureTasks(e.getPlayer());lastWalk.put(e.getPlayer().getUniqueId(),e.getPlayer().getLocation());}
-    @EventHandler public void onQuit(PlayerQuitEvent e){UUID uuid=e.getPlayer().getUniqueId();lastWalk.remove(uuid);movementRemainder.remove(uuid);cache.remove(uuid);cacheDay.remove(uuid);rerollMode.remove(uuid);}
+    @EventHandler public void onQuit(PlayerQuitEvent e){UUID uuid=e.getPlayer().getUniqueId();lastWalk.remove(uuid);movementRemainder.remove(uuid);pigRideRemainder.remove(uuid);cache.remove(uuid);cacheDay.remove(uuid);rerollMode.remove(uuid);}
     private String normalizedBlockType(Material material) {
         String type = material.name();
 
@@ -1804,6 +1805,37 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(dimensionMatches(t,e.getPlayer().getWorld())) updateEvent(e.getPlayer(),t,"FISH",caughtType,1);
     }
     
+    @EventHandler
+    public void onPigVehicleMove(org.bukkit.event.vehicle.VehicleMoveEvent event) {
+        if (!(event.getVehicle() instanceof org.bukkit.entity.Pig pig)) return;
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        if (from.getWorld() != to.getWorld()) return;
+        double distance = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+        if (distance < 0.0001) return;
+        for (org.bukkit.entity.Entity passenger : pig.getPassengers()) {
+            if (!(passenger instanceof Player player)) continue;
+            UUID uuid = player.getUniqueId();
+            double accumulated = pigRideRemainder.getOrDefault(uuid, 0.0) + distance;
+            int blocks = (int) Math.floor(accumulated);
+            pigRideRemainder.put(uuid, accumulated - blocks);
+            if (blocks <= 0) continue;
+            for (Task task : ensureTasks(player)) {
+                if (dimensionMatches(task, to.getWorld())) updateEvent(player, task, "RIDE", "PIG", blocks);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onSleep(org.bukkit.event.player.PlayerBedEnterEvent event) {
+        if (event.isCancelled()
+                || event.getBedEnterResult() != org.bukkit.event.player.PlayerBedEnterEvent.BedEnterResult.OK) return;
+        Player player = event.getPlayer();
+        for (Task task : ensureTasks(player)) {
+            if (dimensionMatches(task, player.getWorld())) updateEvent(player, task, "SLEEP", "ANY", 1);
+        }
+    }
+
     @EventHandler public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))updateEvent(e.getPlayer(),t,"EAT",e.getItem().getType().name(),1);}
     @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
     @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
