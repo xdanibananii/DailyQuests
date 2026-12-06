@@ -85,7 +85,6 @@ public final class QuestNpcSystem implements Listener {
                 st.executeUpdate("CREATE TABLE npc_contracts (uuid TEXT NOT NULL, day TEXT NOT NULL, slot INTEGER NOT NULL, quest_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,slot))");
                 st.executeUpdate("INSERT INTO npc_contracts(uuid,day,slot,quest_id,claimed) SELECT uuid,day,0,quest_id,claimed FROM npc_contracts_legacy");
                 st.executeUpdate("DROP TABLE npc_contracts_legacy");
-                plugin.getLogger().info("Zmigrowano kontrakty Michaiła do systemu trzech dziennych zleceń.");
             }
             st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS npc_contracts_unique_quest ON npc_contracts(uuid,day,quest_id)");
         } catch (SQLException ex) {
