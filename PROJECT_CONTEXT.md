@@ -6,7 +6,7 @@
 
 - **Wersja kodu:** 1.1.12 (zmiany przygotowane; użytkownik poprosił, aby na tym etapie nie kompilować).
 - **Baza zadań:** 256 wpisów, w tym 28 zadań Endu i 11 zadań combo.
-- **Usunięte zadania łupkowe:** wpisy z celami `DEEPSLATE` i `DEEPSLATE_*_ORE`; migracja v15 usuwa je również z istniejących serwerowych `tasks.yml`.
+- **Usunięte zadania łupkowe:** wpisy z celami `DEEPSLATE` i `DEEPSLATE_*_ORE`; migracja v15 usuwa je również z istniejących serwerowych `tasks.yml`. Migracja usuwa także nieprawidłowe cele `BREAK PIGLIN`; pigliny są liczone jako `KILL`.
 - **Naprawione cele:** opisy zbiorów i niszczenia bloków dopasowane do faktycznego celu; poprawiono m.in. kwiaty refrenusu, ametystowe skupiska, arbuzy, smoczą głowę i zadanie kowalskie w Netherze. Usunięto niewykonalne zadanie craftowania oddechu smoka.
 - **Uprawy:** zadania zbiorów marchwi, ziemniaków, buraków, pszenicy i brodawek Netheru zaliczają wyłącznie dojrzałe rośliny.
 - **Mikstury:** nagrody `POTION`, `SPLASH_POTION` i `LINGERING_POTION` otrzymują jawny efekt z `reward-potion`; domyślne mikstury Netheru to szybkość i odporność na ogień.
