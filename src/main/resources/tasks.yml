@@ -222,7 +222,7 @@ tasks:
   # Midgame — zadania Overworld bez wymagań Netheru i Endu
   mid_sculk_sensors:
     name: "&5Cichy sygnał"
-    description: "&7Zbierz 6 czujników sculku"
+    description: "&7Zniszcz 6 czujników sculku"
     difficulty: HARD
     type: BREAK
     dimension: OVERWORLD
