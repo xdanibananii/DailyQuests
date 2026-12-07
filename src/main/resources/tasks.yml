@@ -187,16 +187,6 @@ tasks:
     reward-xp: 450
     reward-item: GOLDEN_CARROT
     reward-item-amount: 9
-  walk_3000:
-    name: "&dWładca szlaków"
-    description: "&7Przejdź 3000 bloków"
-    difficulty: MEDIUM
-    type: WALK
-    target: ANY
-    amount: 3000
-    reward-xp: 450
-    reward-item: SADDLE
-    reward-item-amount: 1
   fish_treasure:
     name: "&bPiraci z Minecrafta"
     description: "&7Złów 12 ryb lub skarbów"
@@ -527,7 +517,7 @@ tasks:
     reward-item: WARPED_FUNGUS
     reward-item-amount: 14
   nether_crimson_stem:
-    name: "&cKarmazynowy las"
+    name: "&cKarmazynowe żniwa"
     description: "&7Zbierz 32 karmazynowe łodygi"
     difficulty: MEDIUM
     type: BREAK
@@ -724,18 +714,6 @@ tasks:
     reward-xp: 420
     reward-item: EMERALD
     reward-item-amount: 6
-  anvil_repairs:
-    name: "&7Jeszcze będzie jak nowe"
-    description: "&7Użyj kowadła 5 razy"
-    type: ANVIL
-    difficulty: HARD
-    target: ANY
-    amount: 5
-    reward-xp: 550
-    reward-item: IRON_INGOT
-    reward-item-amount: 14
-  # Dodatkowa pula sezonowa 1.0.1
-
   break_copper:
     name: "&aMiedziana żyła"
     description: "&7Wydobądź 20 rud miedzi"
@@ -766,17 +744,6 @@ tasks:
     reward-xp: 370
     reward-item: REDSTONE
     reward-item-amount: 37
-  break_lapis:
-    name: "&eBłękit kopalni"
-    description: "&7Wydobądź 12 rud lazurytu"
-    difficulty: MEDIUM
-    type: BREAK
-    target: LAPIS_ORE
-    amount: 12
-    reward-xp: 360
-    reward-item: LAPIS_LAZULI
-    reward-item-amount: 28
-
   break_clay:
     name: "&aGlina na warsztat"
     description: "&7Zniszcz 32 bloki gliny"
@@ -839,17 +806,6 @@ tasks:
     reward-xp: 240
     reward-item: SUGAR
     reward-item-amount: 28
-  break_nether_wart:
-    dimension: NETHER
-    name: "&eAlchemiczne żniwa"
-    description: "&7Zbierz 32 brodawki Netheru"
-    difficulty: MEDIUM
-    type: BREAK
-    target: NETHER_WART
-    amount: 32
-    reward-xp: 360
-    reward-item: SOUL_SAND
-    reward-item-amount: 18
   break_pumpkin:
     name: "&aJesienne plony"
     description: "&7Zbierz 16 dyń"
@@ -942,16 +898,6 @@ tasks:
     reward-xp: 240
     reward-item: GLASS_PANE
     reward-item-amount: 37
-  kill_drowned:
-    name: "&ePodwodny patrol"
-    description: "&7Pokonaj 8 utopców"
-    difficulty: MEDIUM
-    type: KILL
-    target: DROWNED
-    amount: 8
-    reward-xp: 370
-    reward-item: COPPER_INGOT
-    reward-item-amount: 9
   kill_husk:
     name: "&ePiaski śmierci"
     description: "&7Pokonaj 8 posuchów"
@@ -1043,18 +989,6 @@ tasks:
     reward-xp: 410
     reward-item: SPIDER_EYE
     reward-item-amount: 9
-  kill_magma_cube:
-    dimension: NETHER
-    name: "&cGorąca przeszkoda"
-    description: "&7Pokonaj 8 kostek magmy"
-    difficulty: HARD
-    type: KILL
-    target: MAGMA_CUBE
-    amount: 8
-    reward-xp: 570
-    reward-item: MAGMA_CREAM
-    reward-item-amount: 9
-
   kill_ravager:
     name: "&cBestia z najazdu"
     description: "&7Pokonaj 1 rozjuszyciela"
@@ -1329,16 +1263,6 @@ tasks:
     reward-xp: 620
     reward-item: GOLDEN_CARROT
     reward-item-amount: 14
-  swim_600:
-    name: "&eMorski wędrowiec"
-    description: "&7Przepłyń 600 bloków"
-    difficulty: MEDIUM
-    type: SWIM
-    target: ANY
-    amount: 600
-    reward-xp: 420
-    reward-item: TRIDENT
-    reward-item-amount: 1
   eat_golden_carrot:
     name: "&eUczta odkrywcy"
     description: "&7Zjedz 12 złotych marchewek"
@@ -1409,16 +1333,6 @@ tasks:
     reward-xp: 550
     reward-item: GOLDEN_CARROT
     reward-item-amount: 9
-  trade_emeralds:
-    name: "&eKupiecki dzień"
-    description: "&7Wykonaj 20 wymian z osadnikami"
-    difficulty: MEDIUM
-    type: TRADE
-    target: ANY
-    amount: 20
-    reward-xp: 430
-    reward-item: EMERALD
-    reward-item-amount: 9
   anvil_uses:
     name: "&cStal i doświadczenie"
     description: "&7Użyj kowadła 10 razy"
@@ -1429,16 +1343,6 @@ tasks:
     reward-xp: 590
     reward-item: IRON_BLOCK
     reward-item-amount: 2
-  enchant_gear:
-    name: "&cRzemiosło zaklinacza"
-    description: "&7Zaklnij 8 przedmiotów"
-    difficulty: HARD
-    type: ENCHANT
-    target: ANY
-    amount: 8
-    reward-xp: 620
-    reward-item: LAPIS_LAZULI
-    reward-item-amount: 37
   nether_soul_sand:
     name: "&ePiaski dusz"
     description: "&7Zbierz 48 bloków piasku dusz"
@@ -1461,28 +1365,6 @@ tasks:
     reward-xp: 430
     reward-item: GLOWSTONE_DUST
     reward-item-amount: 28
-  nether_crimson:
-    name: "&eKarmazynowy las"
-    description: "&7Zbierz 48 karmazynowych łodyg"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: NETHER
-    target: CRIMSON_STEM
-    amount: 48
-    reward-xp: 420
-    reward-item: CRIMSON_FUNGUS
-    reward-item-amount: 9
-  nether_warped:
-    name: "&eTurkusowy las"
-    description: "&7Zbierz 48 spaczonych łodyg"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: NETHER
-    target: WARPED_STEM
-    amount: 48
-    reward-xp: 420
-    reward-item: WARPED_FUNGUS
-    reward-item-amount: 9
   nether_blackstone:
     name: "&eCzarny kamień"
     description: "&7Wydobądź 64 czarne kamienie"
@@ -1641,63 +1523,6 @@ tasks:
     reward-xp: 700
     reward-item: DRAGON_BREATH
     reward-item-amount: 2
-  end_enderman_hunt:
-    name: "&cKolejna fala"
-    description: "&7Pokonaj 30 endermanów w Endzie"
-    difficulty: HARD
-    type: KILL
-    dimension: THE_END
-    target: ENDERMAN
-    amount: 30
-    reward-xp: 700
-    reward-item: ENDER_PEARL
-    reward-item-amount: 28
-  end_shulker_hunt:
-    name: "&cMuszle z miasta"
-    description: "&7Pokonaj 12 shulkerów"
-    difficulty: HARD
-    type: KILL
-    dimension: THE_END
-    target: SHULKER
-    amount: 12
-    reward-xp: 740
-    reward-item: SHULKER_SHELL
-    reward-item-amount: 2
-
-  end_walk_4000:
-    name: "&cWędrowiec krańca"
-    description: "&7Przejdź 4000 bloków w Endzie"
-    difficulty: HARD
-    type: WALK
-    dimension: THE_END
-    target: ANY
-    amount: 4000
-    reward-xp: 700
-    reward-item: ENDER_PEARL
-    reward-item-amount: 23
-  end_chorus_flowers:
-    name: "&eKwiaty pustki"
-    description: "&7Zbierz 48 kwiatów refrenusu"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: THE_END
-    target: CHORUS_FLOWER
-    amount: 48
-    reward-xp: 460
-    reward-item: CHORUS_FRUIT
-    reward-item-amount: 28
-  end_crystal_craft:
-    name: "&cKryształowa moc"
-    description: "&7Wytwórz 8 kryształów Endu"
-    difficulty: HARD
-    type: CRAFT
-    dimension: THE_END
-    target: END_CRYSTAL
-    amount: 8
-    reward-xp: 760
-    reward-item: GHAST_TEAR
-    reward-item-amount: 5
-  # Dodatkowe zadania Overworld – rozszerzenie sezonowe 1.0.1
   break_birch:
     name: "&aBrzozowy transport"
     description: "&7Zbierz 48 kłód brzozy"
@@ -2237,16 +2062,6 @@ tasks:
     reward-item: HONEY_BOTTLE
     reward-item-amount: 5
 
-  walk_4000:
-    name: "&dDługa droga do domu"
-    description: "&7Przejdź 4000 bloków"
-    difficulty: HARD
-    type: WALK
-    target: ANY
-    amount: 4000
-    reward-xp: 590
-    reward-item: SADDLE
-    reward-item-amount: 1
   swim_1200:
     name: "&bMorski maratończyk"
     description: "&7Przepłyń 1200 bloków"
@@ -2404,7 +2219,7 @@ tasks:
     reward-item: SLIME_BALL
     reward-item-amount: 14
   medium_kill_drowned:
-    name: "&3Podwodny patrol"
+    name: "&3Topielczy łowca"
     description: "&7Pokonaj 10 utopców"
     difficulty: MEDIUM
     type: KILL
@@ -2414,20 +2229,9 @@ tasks:
     reward-xp: 420
     reward-item: COPPER_INGOT
     reward-item-amount: 14
-  medium_craft_piston:
-    name: "&aMechanik"
-    description: "&7Wytwórz 8 tłoków"
-    difficulty: MEDIUM
-    type: CRAFT
-    dimension: OVERWORLD
-    target: PISTON
-    amount: 8
-    reward-xp: 400
-    reward-item: REDSTONE
-    reward-item-amount: 28
   medium_craft_brewing:
-    name: "&5Laboratorium alchemika"
-    description: "&7Wytwórz stojak alchemiczny"
+    name: "&5Pierwsza warzelnia"
+    description: "&7Wytwórz 1 statyw alchemiczny"
     difficulty: MEDIUM
     type: CRAFT
     dimension: OVERWORLD
@@ -2449,34 +2253,23 @@ tasks:
     reward-item-amount: 7
   medium_farm_melon:
     name: "&aSoczysta robota"
-    description: "&7Zniszcz 32 bloki arbuza"
+    description: "&7Zniszcz 64 bloki arbuza"
     difficulty: MEDIUM
     type: BREAK
     dimension: OVERWORLD
     target: MELON
-    amount: 32
+    amount: 64
     reward-xp: 360
     reward-item: MELON
     reward-item-amount: 18
-  hard_craft_golden_apple:
-    name: "&6Złoto na wagę legendy"
-    description: "&7Wytwórz 2 złote jabłka"
-    difficulty: HARD
-    type: CRAFT
-    dimension: OVERWORLD
-    target: GOLDEN_APPLE
-    amount: 2
-    reward-xp: 550
-    reward-item: GOLD_INGOT
-    reward-item-amount: 14
   hard_kill_raid:
     name: "&cObrońca osady"
-    description: "&7Pokonaj 6 rozbójników"
+    description: "&7Pokonaj 16 rozbójników"
     difficulty: HARD
     type: KILL
     dimension: OVERWORLD
     target: PILLAGER
-    amount: 6
+    amount: 16
     reward-xp: 530
     reward-item: EMERALD
     reward-item-amount: 9
@@ -2491,39 +2284,6 @@ tasks:
     reward-xp: 550
     reward-item: AMETHYST_SHARD
     reward-item-amount: 28
-  medium_trade:
-    name: "&aKupiec z traktu"
-    description: "&7Dokonaj 8 wymian z osadnikami"
-    difficulty: MEDIUM
-    type: TRADE
-    dimension: OVERWORLD
-    target: ANY
-    amount: 8
-    reward-xp: 400
-    reward-item: EMERALD
-    reward-item-amount: 7
-  medium_swim:
-    name: "&bPodróż pod falami"
-    description: "&7Przepłyń 500 bloków"
-    difficulty: MEDIUM
-    type: SWIM
-    dimension: OVERWORLD
-    target: ANY
-    amount: 500
-    reward-xp: 400
-    reward-item: COOKED_SALMON
-    reward-item-amount: 9
-  nether_collect_soul_sand:
-    name: "&8Ziemia dusz"
-    description: "&7Zbierz 48 bloków piasku dusz"
-    difficulty: MEDIUM
-    type: BREAK
-    dimension: NETHER
-    target: SOUL_SAND
-    amount: 48
-    reward-xp: 460
-    reward-item: SOUL_SOIL
-    reward-item-amount: 18
   nether_hoglin:
     name: "&cNieprzyjazna uczta"
     description: "&7Pokonaj 8 hoglinów"
@@ -2535,18 +2295,6 @@ tasks:
     reward-xp: 620
     reward-item: COOKED_PORKCHOP
     reward-item-amount: 18
-  nether_gold_block:
-    name: "&6Złoto na wygnaniu"
-    description: "&7Zniszcz 16 bloków pozłacanego czernitu"
-    difficulty: HARD
-    type: BREAK
-    dimension: NETHER
-    target: GILDED_BLACKSTONE
-    amount: 16
-    reward-xp: 620
-    reward-item: GOLD_INGOT
-    reward-item-amount: 14
-
   combo_swim_and_fish:
     name: "&bWyprawa rybaka"
     description: "&7Przepłyń 100 bloków i wyłów 8 dorszy"
@@ -2733,8 +2481,8 @@ tasks:
         target: GILDED_BLACKSTONE
         amount: 12
       gold:
-        label: "&eZdobądź sztabki złota"
-        type: BREAK
+        label: "&cPokonaj pigliny"
+        type: KILL
         target: PIGLIN
         amount: 4
 # Rozszerzona pula Endu — nowe wyzwania
@@ -2782,61 +2530,6 @@ tasks:
     reward-xp: 680
     reward-item: END_CRYSTAL
     reward-item-amount: 2
-  end_shulker_siege:
-    name: "&dOblężenie miasta Endu"
-    description: "&7Pokonaj 16 shulkerów"
-    difficulty: HARD
-    type: KILL
-    dimension: THE_END
-    target: SHULKER
-    amount: 16
-    reward-xp: 900
-    reward-item: SHULKER_SHELL
-    reward-item-amount: 5
-  end_enderman_hunt_advanced:
-    name: "&5Ostatni patrol"
-    description: "&7Pokonaj 40 endermanów w Endzie"
-    difficulty: HARD
-    type: KILL
-    dimension: THE_END
-    target: ENDERMAN
-    amount: 40
-    reward-xp: 850
-    reward-item: ENDER_PEARL
-    reward-item-amount: 36
-  end_obsidian_haul:
-    name: "&5Serce wyspy"
-    description: "&7Wydobądź 64 bloki obsydianu w Endzie"
-    difficulty: HARD
-    type: BREAK
-    dimension: THE_END
-    target: OBSIDIAN
-    amount: 64
-    reward-xp: 820
-    reward-item: DIAMOND
-    reward-item-amount: 4
-  end_city_trek:
-    name: "&dWędrowiec miasta Endu"
-    description: "&7Przejdź 5000 bloków w Endzie"
-    difficulty: HARD
-    type: WALK
-    dimension: THE_END
-    target: ANY
-    amount: 5000
-    reward-xp: 850
-    reward-item: SHULKER_SHELL
-    reward-item-amount: 3
-  end_purpur_pillars_advanced:
-    name: "&dKolumny wieczności"
-    description: "&7Wydobądź 64 purpurowe filary"
-    difficulty: HARD
-    type: BREAK
-    dimension: THE_END
-    target: PURPUR_PILLAR
-    amount: 64
-    reward-xp: 800
-    reward-item: PURPUR_BLOCK
-    reward-item-amount: 48
   combo_end_city_raider:
     name: "&5Łupieżca miasta Endu"
     description: "&7Pokonaj 6 shulkerów i zbierz 64 bloki purpuru"
