@@ -530,8 +530,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Collections.shuffle(baseCandidates);
         Collections.shuffle(netherCandidates);
         Collections.shuffle(endCandidates);
-        while (base.size() < requiredBase && !baseCandidates.isEmpty())
-            base.add(baseCandidates.remove(0));
+        base.addAll(selectDailyBaseTasks(baseCandidates));
         while (nether.size() < requiredNether && !netherCandidates.isEmpty())
             nether.add(netherCandidates.remove(0));
         while (end.size() < requiredEnd && !endCandidates.isEmpty())
@@ -553,6 +552,35 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         cache.put(uuid, result);
         cacheDay.put(uuid, day);
         return result;
+    }
+
+    private List<Task> selectDailyBaseTasks(List<Task> candidates) {
+        Map<String, List<Task>> byDifficulty = new HashMap<>();
+        for (String difficulty : List.of("EASY", "MEDIUM", "HARD")) {
+            byDifficulty.put(difficulty, new ArrayList<>());
+        }
+        for (Task task : candidates) {
+            byDifficulty.computeIfAbsent(task.difficulty, ignored -> new ArrayList<>()).add(task);
+        }
+        for (List<Task> group : byDifficulty.values()) Collections.shuffle(group);
+
+        List<Task> selected = new ArrayList<>(5);
+        for (String difficulty : List.of("EASY", "EASY", "MEDIUM", "MEDIUM", "HARD")) {
+            List<Task> group = byDifficulty.get(difficulty);
+            if (group != null && !group.isEmpty()) selected.add(group.remove(0));
+        }
+
+        // If a customized pool lacks one tier, fill the remaining slots from any available tier.
+        List<Task> fallback = new ArrayList<>();
+        for (List<Task> group : byDifficulty.values()) fallback.addAll(group);
+        Collections.shuffle(fallback);
+        while (selected.size() < 5 && !fallback.isEmpty()) selected.add(fallback.remove(0));
+
+        if (selected.size() < 5) {
+            getLogger().warning("Pula zadań Overworld zawiera mniej niż 5 dostępnych zadań; przydzielono "
+                    + selected.size() + ".");
+        }
+        return selected;
     }
 
     private List<Task> combineTasks(List<Task> base, List<Task> nether, List<Task> end) {
@@ -1478,7 +1506,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             lore.add("");
             lore.add(status);
             ChatColor nameColor=t.claimed?ChatColor.GREEN:t.progress>=t.amount?ChatColor.GOLD:ChatColor.WHITE;
-            ItemStack taskItem=make(icon,nameColor+t.name,lore);
+            Material displayIcon=t.claimed?Material.PLAYER_HEAD:icon;
+            if(t.claimed) lore.add(ChatColor.GREEN+"✔ Zadanie zaliczone i nagroda odebrana");
+            ItemStack taskItem=make(displayIcon,nameColor+t.name,lore);
             if((rewardMaterial!=null && !t.rewardItem.isBlank()) || !t.target.equals("ANY")) {
                 List<Component> translatedLore=new ArrayList<>();
                 String rewardPrefix=ChatColor.AQUA+"✦ "+t.itemAmount+"x "+rewardLabel;
