@@ -51,6 +51,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private CartographerNpcSystem cartographerNpcSystem;
     private FilipNpcSystem filipNpcSystem;
     private SnafNpcSystem snafNpcSystem;
+    private GerwantNpcSystem gerwantNpcSystem;
 
     private record TaskSlot(int slot, String taskId) { }
     private static final class ComboPart { String type,target,label; int amount,progress; }
@@ -140,11 +141,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         cartographerNpcSystem = new CartographerNpcSystem(this, crateSystem);
         filipNpcSystem = new FilipNpcSystem(this);
         snafNpcSystem = new SnafNpcSystem(this);
+        gerwantNpcSystem = new GerwantNpcSystem(this, crateSystem);
         getServer().getPluginManager().registerEvents(npcSystem, this);
         getServer().getPluginManager().registerEvents(crateNpcSystem, this);
         getServer().getPluginManager().registerEvents(cartographerNpcSystem, this);
         getServer().getPluginManager().registerEvents(filipNpcSystem, this);
         getServer().getPluginManager().registerEvents(snafNpcSystem, this);
+        getServer().getPluginManager().registerEvents(gerwantNpcSystem, this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(crateSystem, this);
         for (Player p : Bukkit.getOnlinePlayers()) ensureTasks(p);
@@ -767,6 +770,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             sender.sendMessage(ChatColor.YELLOW + "/dq kartograf wyczysc" + ChatColor.GRAY + " — czyści wpisy aktywnych map (wymaga potwierdzenia)");
             sender.sendMessage(ChatColor.YELLOW + "/dq npc filip [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Filipem Sznupaczem");
             sender.sendMessage(ChatColor.YELLOW + "/dq npc snaf [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Snafem");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc gerwant [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Gerwantem z Rudy");
             sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki <dodaj|usun|ustaw> <gracz> <ilość>" + ChatColor.GRAY + " — zarządzanie saldem");
             sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki sprawdz <gracz>" + ChatColor.GRAY + " — sprawdza saldo gracza");
             sender.sendMessage(ChatColor.YELLOW + "/dq roll" + ChatColor.GRAY + " — losuje ponownie zadania wszystkim graczom");
@@ -790,9 +794,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 && args[1].equalsIgnoreCase("wyczysc")) {
             suggestions.add("potwierdz");
         } else if (args.length == 2 && args[0].equalsIgnoreCase("npc") && admin) {
-            suggestions.addAll(List.of("quest", "skarbiec", "kartograf", "filip", "snaf"));
+            suggestions.addAll(List.of("quest", "skarbiec", "kartograf", "filip", "snaf", "gerwant"));
         } else if (args.length == 3 && args[0].equalsIgnoreCase("npc") && admin
-                && Set.of("quest", "skarbiec", "kartograf", "filip", "snaf").contains(args[1].toLowerCase(Locale.ROOT))) {
+                && Set.of("quest", "skarbiec", "kartograf", "filip", "snaf", "gerwant").contains(args[1].toLowerCase(Locale.ROOT))) {
             suggestions.addAll(List.of("postaw", "usun", "tp", "rename"));
         } else if (args.length == 2 && args[0].equalsIgnoreCase("gwiazdki") && admin) {
             suggestions.addAll(List.of("dodaj", "usun", "ustaw", "sprawdz"));
@@ -949,8 +953,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         if(args.length>0 && args[0].equalsIgnoreCase("npc")) {
             if(!sender.hasPermission("dailyquests.admin")) { sender.sendMessage(ChatColor.RED+"Brak uprawnień."); return true; }
-            if(args.length<2 || !Set.of("quest","skarbiec","kartograf","filip","snaf").contains(args[1].toLowerCase(Locale.ROOT))) {
-                sender.sendMessage(ChatColor.YELLOW+"Użycie: /dq npc <quest|skarbiec|kartograf|filip|snaf> [postaw|usun|tp|rename <nazwa>]"); return true;
+            if(args.length<2 || !Set.of("quest","skarbiec","kartograf","filip","snaf","gerwant").contains(args[1].toLowerCase(Locale.ROOT))) {
+                sender.sendMessage(ChatColor.YELLOW+"Użycie: /dq npc <quest|skarbiec|kartograf|filip|snaf|gerwant> [postaw|usun|tp|rename <nazwa>]"); return true;
             }
             String npcType=args[1].toLowerCase(Locale.ROOT);
             String action=args.length>=3?args[2].toLowerCase(Locale.ROOT):"postaw";
@@ -962,27 +966,31 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 else if(npcType.equals("skarbiec")) crateNpcSystem.renameNpc(npcName,sender::sendMessage);
                 else if(npcType.equals("kartograf")) cartographerNpcSystem.renameNpc(npcName,sender::sendMessage);
                 else if(npcType.equals("filip")) filipNpcSystem.renameNpc(npcName,sender::sendMessage);
-                else snafNpcSystem.renameNpc(npcName,sender::sendMessage);
+                else if(npcType.equals("snaf")) snafNpcSystem.renameNpc(npcName,sender::sendMessage);
+                else gerwantNpcSystem.renameNpc(npcName,sender::sendMessage);
             } else if(action.equals("postaw")) {
                 if(!(sender instanceof Player p)) { sender.sendMessage("Tej komendy użyj w grze."); return true; }
                 if(npcType.equals("quest")) npcSystem.spawnAt(p.getLocation(), sender::sendMessage);
                 else if(npcType.equals("skarbiec")) { crateNpcSystem.spawnAt(p.getLocation()); sender.sendMessage(ChatColor.GREEN+"Postawiono Strażnika Skarbca."); }
                 else if(npcType.equals("kartograf")) cartographerNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
                 else if(npcType.equals("filip")) filipNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
-                else snafNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
+                else if(npcType.equals("snaf")) snafNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
+                else gerwantNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
             } else if(action.equals("usun")) {
                 if(npcType.equals("quest")) { npcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Michaiła Łomonosowa."); }
                 else if(npcType.equals("skarbiec")) { crateNpcSystem.remove(); sender.sendMessage(ChatColor.GREEN+"Usunięto Strażnika Skarbca."); }
                 else if(npcType.equals("kartograf")) { cartographerNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Krzusława Wędrownego."); }
                 else if(npcType.equals("filip")) { filipNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Filipa Sznupacza."); }
-                else { snafNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Snafa."); }
+                else if(npcType.equals("snaf")) { snafNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Snafa."); }
+                else { gerwantNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Gerwanta z Rudy."); }
             } else if(action.equals("tp")) {
                 if(!(sender instanceof Player p)) { sender.sendMessage("Tej komendy użyj w grze."); return true; }
                 if(npcType.equals("quest")) npcSystem.teleportToNpc(p);
                 else if(npcType.equals("skarbiec")) crateNpcSystem.teleport(p);
                 else if(npcType.equals("kartograf")) cartographerNpcSystem.teleport(p);
                 else if(npcType.equals("filip")) filipNpcSystem.teleport(p);
-                else snafNpcSystem.teleport(p);
+                else if(npcType.equals("snaf")) snafNpcSystem.teleport(p);
+                else gerwantNpcSystem.teleport(p);
             } else sender.sendMessage(ChatColor.YELLOW+"Użycie: /dq npc "+npcType+" [postaw|usun|tp|rename <nazwa>]");
             return true;
         }

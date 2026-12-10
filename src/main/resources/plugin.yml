@@ -7,7 +7,7 @@ description: Zadania, kontrakty, skrzynki i wyprawy po skarby.
 commands:
   zadania:
     description: Otwiera zadania, ranking i wyzwanie tygodnia.
-    usage: /dailyquest | /dq | /zadania | /dq weekly | /dq top | /dq gwiazdki | /dq npc <quest|skarbiec|kartograf|filip|snaf> [postaw|usun|tp|rename]
+    usage: /dailyquest | /dq | /zadania | /dq weekly | /dq top | /dq gwiazdki | /dq npc <quest|skarbiec|kartograf|filip|snaf|gerwant> [postaw|usun|tp|rename]
     aliases: [dailyquests, dailyquest, dq]
 permissions:
   dailyquests.admin:
