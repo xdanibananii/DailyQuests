@@ -1863,6 +1863,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
     @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"ANVIL","ANY",1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"TRADE","ANY",1);}}
+    private boolean movementDimensionMatches(Task task, World world, String movementType) {
+        if (!"NETHER".equals(task.dimension)) return true;
+        if (!"WALK".equals(movementType) && !"SWIM".equals(movementType)
+                && !"RIDE".equals(movementType)) return true;
+        return world.getEnvironment() == World.Environment.NETHER;
+    }
+
     @EventHandler public void onMove(PlayerMoveEvent e){
         if(e.getTo()==null)return;
         Player player=e.getPlayer();
@@ -1871,6 +1878,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if(from.getWorld()!=to.getWorld()) {
             lastWalk.put(uuid,to.clone());
             movementRemainder.remove(uuid);
+            pigRideRemainder.remove(uuid);
             return;
         }
         if (player.getVehicle() instanceof org.bukkit.entity.Pig) {
@@ -1880,7 +1888,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             pigRideRemainder.put(uuid, accumulated - blocks);
             if (blocks > 0) {
                 for (Task task : ensureTasks(player)) {
-                    if (dimensionMatches(task, to.getWorld())) updateEvent(player, task, "RIDE", "PIG", blocks);
+                    if (dimensionMatches(task, to.getWorld())
+                            && movementDimensionMatches(task, to.getWorld(), "RIDE")) {
+                        updateEvent(player, task, "RIDE", "PIG", blocks);
+                    }
                 }
             }
         } else {
@@ -1903,7 +1914,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         String movementType=swimming?"SWIM":"WALK";
         updateWeekly(player,movementType,"ANY",blocks);
         for(Task task:ensureTasks(player)) {
-            if(dimensionMatches(task,to.getWorld())) updateEvent(player,task,movementType,"ANY",blocks);
+            if(dimensionMatches(task,to.getWorld())
+                    && movementDimensionMatches(task,to.getWorld(),movementType)) {
+                updateEvent(player,task,movementType,"ANY",blocks);
+            }
         }
     }
     @EventHandler public void onInventoryClick(InventoryClickEvent e){
