@@ -343,6 +343,8 @@ public final class GerwantNpcSystem implements Listener {
         lastWarning.remove(uuid);
     }
 
+    private record MobProgress(int slot, Template template, int progress) { }
+
     @EventHandler
     public void onMobKilled(EntityDeathEvent event) {
         Player player = event.getEntity().getKiller();
@@ -350,38 +352,52 @@ public final class GerwantNpcSystem implements Listener {
         String mob = event.getEntityType().name();
         String day = today();
         UUID uuid = player.getUniqueId();
+        List<MobProgress> matching = new ArrayList<>();
+
+        // Najpierw zamykamy odczyt, dopiero potem aktualizujemy SQLite.
+        // Dzięki temu nie wykonujemy zapisu do tej samej tabeli podczas iterowania kursora.
         try (PreparedStatement query = db.prepareStatement(
                 "SELECT slot,contract_id,progress FROM gerwant_contracts WHERE uuid=? AND day=? AND claimed=0")) {
             query.setString(1, uuid.toString());
             query.setString(2, day);
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
-                    int slot = rows.getInt("slot");
-                    String id = rows.getString("contract_id");
-                    Template template = template(id);
-                    if (template == null || !template.mob().name().equals(mob)) continue;
-                    int before = rows.getInt("progress");
-                    if (before >= template.amount()) continue;
-                    try (PreparedStatement update = db.prepareStatement(
-                            "UPDATE gerwant_contracts SET progress=MIN(progress+1, ?) WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
-                        update.setInt(1, template.amount());
-                        update.setString(2, uuid.toString());
-                        update.setString(3, day);
-                        update.setInt(4, slot);
-                        update.executeUpdate();
-                    }
-                    int after = Math.min(template.amount(), before + 1);
-                    if (after >= template.amount()) {
-                        say(player, "No! " + template.name() + " załatwione. Wpadnij po zapłata, ino niy zgub drogi.");
-                        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.1f);
-                    } else if (after == 1 || after % 5 == 0) {
-                        player.sendMessage(ChatColor.DARK_RED + "Gerwant » " + ChatColor.GRAY
-                                + template.name() + ": " + after + "/" + template.amount() + ". Niy obijaj sie.");
+                    Template template = template(rows.getString("contract_id"));
+                    int progress = rows.getInt("progress");
+                    if (template != null && template.mob().name().equals(mob)
+                            && progress < template.amount()) {
+                        matching.add(new MobProgress(rows.getInt("slot"), template, progress));
                     }
                 }
             }
         } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się zaktualizować kontraktu Gerwanta: " + ex.getMessage());
+            plugin.getLogger().warning("Nie udało się odczytać kontraktu Gerwanta: " + ex.getMessage());
+            return;
+        }
+
+        for (MobProgress target : matching) {
+            int updated;
+            try (PreparedStatement update = db.prepareStatement(
+                    "UPDATE gerwant_contracts SET progress=MIN(progress+1, ?) WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
+                update.setInt(1, target.template().amount());
+                update.setString(2, uuid.toString());
+                update.setString(3, day);
+                update.setInt(4, target.slot());
+                updated = update.executeUpdate();
+            } catch (SQLException ex) {
+                plugin.getLogger().warning("Nie udało się zapisać postępu kontraktu Gerwanta: " + ex.getMessage());
+                continue;
+            }
+            if (updated != 1) continue;
+
+            int after = Math.min(target.template().amount(), target.progress() + 1);
+            if (after >= target.template().amount()) {
+                say(player, "No! " + target.template().name() + " załatwione. Wpadnij po zapłata, ino niy zgub drogi.");
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.1f);
+            } else if (after == 1 || after % 5 == 0) {
+                player.sendMessage(ChatColor.DARK_RED + "Gerwant » " + ChatColor.GRAY
+                        + target.template().name() + ": " + after + "/" + target.template().amount() + ". Niy obijaj sie.");
+            }
         }
     }
 
