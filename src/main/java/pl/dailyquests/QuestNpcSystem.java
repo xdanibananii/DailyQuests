@@ -137,6 +137,16 @@ public final class QuestNpcSystem implements Listener {
         if (existing == null) existing = current.createSection("contracts");
         int added = 0;
         int metadataUpdated = 0;
+        int removedShieldContracts = 0;
+        // Usuń także stare wpisy z istniejącego npc_quests.yml, aby kontrakty
+        // z tarczami i łuskami żółwia nie wracały po aktualizacji pluginu.
+        for (String id : new ArrayList<>(existing.getKeys(false))) {
+            String item = existing.getString(id + ".item", "").toUpperCase(Locale.ROOT);
+            if ("SHIELD".equals(item) || "TURTLE_SCUTE".equals(item) || "SCUTE".equals(item)) {
+                existing.set(id, null);
+                removedShieldContracts++;
+            }
+        }
         for (String id : defaultContracts.getKeys(false)) {
             ConfigurationSection contract = defaultContracts.getConfigurationSection(id);
             if (contract == null) continue;
@@ -163,10 +173,10 @@ public final class QuestNpcSystem implements Listener {
                 metadataUpdated++;
             }
         }
-        if (added > 0 || metadataUpdated > 0) {
+        if (added > 0 || metadataUpdated > 0 || removedShieldContracts > 0) {
             try {
                 current.save(questsFile);
-                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + added + ", uzupełniono metadane " + metadataUpdated + "; własne wpisy zachowano.");
+                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + added + ", usunięto kontrakty tarczowe " + removedShieldContracts + ", uzupełniono metadane " + metadataUpdated + "; pozostałe własne wpisy zachowano.");
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać nowych kontraktów: " + ex.getMessage());
             }
