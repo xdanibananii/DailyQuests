@@ -60,21 +60,21 @@ public final class GerwantNpcSystem implements Listener {
             new BookReward("looting", 3, 1), new BookReward("protection", 3, 1));
 
     private static final List<Template> CONTRACT_POOL = List.of(
-            new Template("zombie_horde", EntityType.ZOMBIE, 20, 1, 450, "Trupy z familoka", "Wybij 20 zombie, co sie po okolicy szwendajōm."),
-            new Template("skeleton_patrol", EntityType.SKELETON, 16, 1, 450, "Kościany patrol", "Poślij 16 kościotrupōw nazod do grobōw."),
-            new Template("creeper_problem", EntityType.CREEPER, 12, 2, 650, "Zielōne pierōństwo", "Rozpraw sie z 12 creeperami. I niy wysadzaj mi placu."),
-            new Template("spider_nest", EntityType.SPIDER, 16, 1, 450, "Pajōnki pod dachem", "Ubij 16 pajōnkōw. Niy godej, żeś sie boł."),
-            new Template("drowned_cleanup", EntityType.DROWNED, 14, 1, 500, "Topielce z kanału", "Ubij 14 topielcōw, zanim wylyzōm na brzeg."),
-            new Template("slime_business", EntityType.SLIME, 12, 1, 450, "Gluty do porzōndku", "Rozklep 12 slime'ōw. Niy zostawiaj glutōw na chodniku."),
-            new Template("enderman_hunt", EntityType.ENDERMAN, 8, 2, 700, "Czarne gizdy", "Ubij 8 Endermanōw. I niy gap sie im za dugo w ôczy."),
-            new Template("witch_hunt", EntityType.WITCH, 6, 2, 750, "Baba z kotła", "Ucisz 6 wiedźm. Ôstrożnie z jejich miksturami."),
-            new Template("blaze_contract", EntityType.BLAZE, 10, 2, 800, "Płonōnce pierōny", "Ubij 10 Blaze'ōw w Netherze."),
-            new Template("piglin_patrol", EntityType.PIGLIN, 12, 2, 700, "Złote chacharōki", "Ubij 12 piglinōw. Złoto im już niy bydzie potrzebne."),
-            new Template("hoglin_hunt", EntityType.HOGLIN, 8, 2, 850, "Kły z Netheru", "Ubij 8 hoglinōw. Trzymaj sie z daleka ôd ich szarży."),
-            new Template("phantom_night", EntityType.PHANTOM, 8, 2, 750, "Nocne zmory", "Ubij 8 phantomōw. Może w kōńcu bydzie szło sie wyspać."),
-            new Template("guardian_duty", EntityType.GUARDIAN, 10, 2, 900, "Ryby z kolcami", "Ubij 10 guardianōw. Woda niy je twoim kamratym."),
-            new Template("vindicator_job", EntityType.VINDICATOR, 8, 3, 1100, "Toporowe gizdy", "Ubij 8 vindicatorōw. Bez godanio, ino robota."),
-            new Template("ravager_contract", EntityType.RAVAGER, 3, 3, 1500, "Rogaty taran", "Ubij 3 ravagery. To niy sōm cieloki z ôbory.")
+            new Template("zombie_horde", EntityType.ZOMBIE, 20, 1, 450, "Trupy z familoka", "Wybij te zombie, bo sie po familokach szwendajōm jak pijane utopce po karczmie. Gerwant godŏ: na pohybel truposzom!"),
+            new Template("skeleton_patrol", EntityType.SKELETON, 16, 1, 450, "Kościany patrol", "Poślij szkielety nazod do grobōw, bo ino szczękają kościami i straszōm dziecioki. Wiedźmińska robota, pierōńsko sucha."),
+            new Template("creeper_problem", EntityType.CREEPER, 12, 2, 650, "Zielōne pierōństwo", "Rozpraw sie z creeperami, te zielōne gizdy podchodzōm cicho jak komornik, a potem robiōm wielki BUCH. Patrz pod nogi, synek!"),
+            new Template("spider_nest", EntityType.SPIDER, 16, 1, 450, "Pajōnki pod dachem", "Ubij pajōnki, bo mi pajęczynami ôplotły pół Rudy. Jak ci po plecach przelezie, to nawet medalion nie pōmoże."),
+            new Template("drowned_cleanup", EntityType.DROWNED, 14, 1, 500, "Topielce z kanału", "Ubij utopce, zanim wylyzōm z wody i zacznōm marudzić jak starzy rybacy. Srebro na miecz, a ôdwagi w kabzie niy kupisz."),
+            new Template("slime_business", EntityType.SLIME, 12, 1, 450, "Gluty do porzōndku", "Rozklep te gluty, bo sie mnożōm jak plotki na grubie. I pozbiyrej maź, bo jo w tym chodzić niy byda!"),
+            new Template("enderman_hunt", EntityType.ENDERMAN, 8, 2, 700, "Czarne gizdy", "Ubij Endermany, czorne chachary kradnōm klamoty i znikajōm jak wypłata po sobocie. W ôczy im niy zaglōndej, chyba że chcesz kłopoty."),
+            new Template("witch_hunt", EntityType.WITCH, 6, 2, 750, "Baba z kotła", "Ucisz wiedźmy, bo warzą te swoje podejrzane zupy i trujōm pół okolicy. Jak cię poczęstujōm, to nawet Jaskier nie zdōnży zaśpiywać żałobnej pieśni."),
+            new Template("blaze_contract", EntityType.BLAZE, 10, 2, 800, "Płonōnce pierōny", "Ubij Blaze'y w Netherze. Te latajōnce piece grzejōm tak, że nawet smok by poszoł po zimne piwo. Nie daj sie spiyc na skwarki."),
+            new Template("piglin_patrol", EntityType.PIGLIN, 12, 2, 700, "Złote chacharōki", "Ubij pigliny, te złote chacharōki majōm wiyncyj chciwości niż kupiec w Novigradzie. Jak widzōm błyskotka, to im rozum ôdlatuje."),
+            new Template("hoglin_hunt", EntityType.HOGLIN, 8, 2, 850, "Kły z Netheru", "Ubij hogliny, te rogate świnie szarżujōm jak rozjuszony byk na dożynkach. Nie stōj im na drodze, bo zrobióm z ciebie kotlet."),
+            new Template("phantom_night", EntityType.PHANTOM, 8, 2, 750, "Nocne zmory", "Ubij phantomy, nocne zmory żerujōm na tych, co za dugo nie śpiōm. Gerwant tyż niy śpi, ale przynajmniej nie lata nad dachem."),
+            new Template("guardian_duty", EntityType.GUARDIAN, 10, 2, 900, "Ryby z kolcami", "Ubij guardiany, te kolczaste rybska pilnujōm ruin, jakby tam mioł być skarb z królewskiego kufra. Woda cię niy uratuje, synek."),
+            new Template("vindicator_job", EntityType.VINDICATOR, 8, 3, 1100, "Toporowe gizdy", "Ubij vindicatorōw, toporowe gizdy z manierami gorszymi niż pijany nilfgaardczyk. Jak podniosōm topór, to niy pytaj o drugą szansa."),
+            new Template("ravager_contract", EntityType.RAVAGER, 3, 3, 1500, "Rogaty taran", "Ubij ravagery, te chodzōnce tarany majōm wiyncyj pary niż lokomotywa na hucie. To robota dlo prawdziwego wiedźmina, a niy dlo pierwszego lepszego pachołka.")
     );
 
     private static final String[] AMBIENT_LINES = {
@@ -406,13 +406,13 @@ public final class GerwantNpcSystem implements Listener {
             }
             if (updated != 1) continue;
 
-            int after = Math.min(target.template().amount(), target.progress() + 1);
-            if (after >= target.template().amount()) {
+            int after = Math.min(target.amount(), target.progress() + 1);
+            if (after >= target.amount()) {
                 say(player, "No! " + target.template().name() + " załatwione. Wpadnij po zapłata, ino niy zgub drogi.");
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.65f, 1.1f);
             } else if (after == 1 || after % 5 == 0) {
                 player.sendMessage(ChatColor.DARK_RED + "Gerwant » " + ChatColor.GRAY
-                        + target.template().name() + ": " + after + "/" + target.template().amount() + ". Niy obijaj sie.");
+                        + target.template().name() + ": " + after + "/" + target.amount() + ". Niy obijaj sie.");
             }
         }
     }
