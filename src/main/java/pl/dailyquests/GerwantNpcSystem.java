@@ -17,6 +17,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
@@ -44,22 +45,35 @@ public final class GerwantNpcSystem implements Listener {
     private record Template(String id, EntityType mob, int amount, int stars, int xp,
                             String name, String description) { }
 
+    private record BookReward(String enchantment, int level, int amount) { }
+
+    private static final Map<String, BookReward> BOOK_REWARDS = Map.ofEntries(
+            Map.entry("creeper_problem", new BookReward("protection", 2, 1)),
+            Map.entry("enderman_hunt", new BookReward("looting", 2, 1)),
+            Map.entry("witch_hunt", new BookReward("unbreaking", 3, 1)),
+            Map.entry("blaze_contract", new BookReward("fire_protection", 3, 1)),
+            Map.entry("hoglin_hunt", new BookReward("sharpness", 3, 1)),
+            Map.entry("guardian_duty", new BookReward("depth_strider", 2, 1)),
+            Map.entry("vindicator_job", new BookReward("efficiency", 4, 1)),
+            Map.entry("ravager_contract", new BookReward("mending", 1, 1))
+    );
+
     private static final List<Template> CONTRACT_POOL = List.of(
-            new Template("zombie_horde", EntityType.ZOMBIE, 20, 1, 45, "Trupy z familoka", "Wybij 20 zombie, co sie po okolicy szwendajōm."),
-            new Template("skeleton_patrol", EntityType.SKELETON, 16, 1, 45, "Kościany patrol", "Poślij 16 kościotrupōw nazod do grobōw."),
-            new Template("creeper_problem", EntityType.CREEPER, 12, 2, 70, "Zielōne pierōństwo", "Rozpraw sie z 12 creeperami. I niy wysadzaj mi placu."),
-            new Template("spider_nest", EntityType.SPIDER, 16, 1, 45, "Pajōnki pod dachem", "Ubij 16 pajōnkōw. Niy godej, żeś sie boł."),
-            new Template("drowned_cleanup", EntityType.DROWNED, 14, 1, 50, "Topielce z kanału", "Ubij 14 topielcōw, zanim wylyzōm na brzeg."),
-            new Template("slime_business", EntityType.SLIME, 12, 1, 45, "Gluty do porzōndku", "Rozklep 12 slime'ōw. Niy zostawiaj glutōw na chodniku."),
-            new Template("enderman_hunt", EntityType.ENDERMAN, 8, 2, 75, "Czarne gizdy", "Ubij 8 Endermanōw. I niy gap sie im za dugo w ôczy."),
-            new Template("witch_hunt", EntityType.WITCH, 6, 2, 80, "Baba z kotła", "Ucisz 6 wiedźm. Ôstrożnie z jejich miksturami."),
-            new Template("blaze_contract", EntityType.BLAZE, 10, 2, 85, "Płonōnce pierōny", "Ubij 10 Blaze'ōw w Netherze."),
-            new Template("piglin_patrol", EntityType.PIGLIN, 12, 2, 75, "Złote chacharōki", "Ubij 12 piglinōw. Złoto im już niy bydzie potrzebne."),
-            new Template("hoglin_hunt", EntityType.HOGLIN, 8, 2, 85, "Kły z Netheru", "Ubij 8 hoglinōw. Trzymaj sie z daleka ôd ich szarży."),
-            new Template("phantom_night", EntityType.PHANTOM, 8, 2, 80, "Nocne zmory", "Ubij 8 phantomōw. Może w kōńcu bydzie szło sie wyspać."),
-            new Template("guardian_duty", EntityType.GUARDIAN, 10, 2, 90, "Ryby z kolcami", "Ubij 10 guardianōw. Woda niy je twoim kamratym."),
-            new Template("vindicator_job", EntityType.VINDICATOR, 8, 3, 110, "Toporowe gizdy", "Ubij 8 vindicatorōw. Bez godanio, ino robota."),
-            new Template("ravager_contract", EntityType.RAVAGER, 3, 3, 125, "Rogaty taran", "Ubij 3 ravagery. To niy sōm cieloki z ôbory.")
+            new Template("zombie_horde", EntityType.ZOMBIE, 20, 1, 450, "Trupy z familoka", "Wybij 20 zombie, co sie po okolicy szwendajōm."),
+            new Template("skeleton_patrol", EntityType.SKELETON, 16, 1, 450, "Kościany patrol", "Poślij 16 kościotrupōw nazod do grobōw."),
+            new Template("creeper_problem", EntityType.CREEPER, 12, 2, 650, "Zielōne pierōństwo", "Rozpraw sie z 12 creeperami. I niy wysadzaj mi placu."),
+            new Template("spider_nest", EntityType.SPIDER, 16, 1, 450, "Pajōnki pod dachem", "Ubij 16 pajōnkōw. Niy godej, żeś sie boł."),
+            new Template("drowned_cleanup", EntityType.DROWNED, 14, 1, 500, "Topielce z kanału", "Ubij 14 topielcōw, zanim wylyzōm na brzeg."),
+            new Template("slime_business", EntityType.SLIME, 12, 1, 450, "Gluty do porzōndku", "Rozklep 12 slime'ōw. Niy zostawiaj glutōw na chodniku."),
+            new Template("enderman_hunt", EntityType.ENDERMAN, 8, 2, 700, "Czarne gizdy", "Ubij 8 Endermanōw. I niy gap sie im za dugo w ôczy."),
+            new Template("witch_hunt", EntityType.WITCH, 6, 2, 750, "Baba z kotła", "Ucisz 6 wiedźm. Ôstrożnie z jejich miksturami."),
+            new Template("blaze_contract", EntityType.BLAZE, 10, 2, 800, "Płonōnce pierōny", "Ubij 10 Blaze'ōw w Netherze."),
+            new Template("piglin_patrol", EntityType.PIGLIN, 12, 2, 700, "Złote chacharōki", "Ubij 12 piglinōw. Złoto im już niy bydzie potrzebne."),
+            new Template("hoglin_hunt", EntityType.HOGLIN, 8, 2, 850, "Kły z Netheru", "Ubij 8 hoglinōw. Trzymaj sie z daleka ôd ich szarży."),
+            new Template("phantom_night", EntityType.PHANTOM, 8, 2, 750, "Nocne zmory", "Ubij 8 phantomōw. Może w kōńcu bydzie szło sie wyspać."),
+            new Template("guardian_duty", EntityType.GUARDIAN, 10, 2, 900, "Ryby z kolcami", "Ubij 10 guardianōw. Woda niy je twoim kamratym."),
+            new Template("vindicator_job", EntityType.VINDICATOR, 8, 3, 1100, "Toporowe gizdy", "Ubij 8 vindicatorōw. Bez godanio, ino robota."),
+            new Template("ravager_contract", EntityType.RAVAGER, 3, 3, 1500, "Rogaty taran", "Ubij 3 ravagery. To niy sōm cieloki z ôbory.")
     );
 
     private static final String[] AMBIENT_LINES = {
@@ -515,6 +529,11 @@ public final class GerwantNpcSystem implements Listener {
             lore.add("");
             lore.add(ChatColor.GOLD + "Nagroda: " + template.stars() + " ★");
             lore.add(ChatColor.GREEN + "+" + template.xp() + " XP");
+            BookReward bookReward = BOOK_REWARDS.get(template.id());
+            if (bookReward != null) {
+                lore.add(ChatColor.LIGHT_PURPLE + "Księga: " + enchantmentName(bookReward.enchantment())
+                        + " " + roman(bookReward.level()));
+            }
             inventory.setItem(infoSlots[index], item(icon, ChatColor.GOLD + template.name(), lore));
 
             if (contract.claimed) {
@@ -523,7 +542,11 @@ public final class GerwantNpcSystem implements Listener {
             } else if (contract.progress >= template.amount()) {
                 inventory.setItem(claimSlots[index], item(Material.LIME_DYE, ChatColor.GREEN + "ODBIERZ NAGRODĘ",
                         List.of(ChatColor.GRAY + "Kliknij, coby odebrać zapłatę.",
-                                ChatColor.GOLD.toString() + template.stars() + " ★", ChatColor.GREEN.toString() + template.xp() + " XP")));
+                                ChatColor.GOLD.toString() + template.stars() + " ★", ChatColor.GREEN.toString() + template.xp() + " XP",
+                                BOOK_REWARDS.containsKey(template.id())
+                                        ? ChatColor.LIGHT_PURPLE + "Księga zaklęć: " + enchantmentName(BOOK_REWARDS.get(template.id()).enchantment())
+                                                + " " + roman(BOOK_REWARDS.get(template.id()).level())
+                                        : ChatColor.GRAY + "Dodatkowa nagroda: brak")));
             } else {
                 inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.RED + "JESZCZE NIE GOTOWE",
                         List.of(ChatColor.GRAY + "Wróć, jak bydzie " + template.amount() + " ubitych.")));
@@ -580,6 +603,14 @@ public final class GerwantNpcSystem implements Listener {
             return;
         }
         player.giveExp(contract.template.xp());
+        BookReward bookReward = BOOK_REWARDS.get(contract.template.id());
+        if (bookReward != null) {
+            ItemStack book = enchantedBook(bookReward);
+            if (book != null) {
+                Map<Integer, ItemStack> overflow = player.getInventory().addItem(book);
+                overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+            }
+        }
         crates.awardStars(player, contract.template.stars());
         say(player, "Robota zrobiono. Potwōr martwy, zapłata twoja. Tak sie robi interesy.");
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.8f, 0.9f);
@@ -603,6 +634,47 @@ public final class GerwantNpcSystem implements Listener {
         meta.setLore(lore);
         stack.setItemMeta(meta);
         return stack;
+    }
+
+    private ItemStack enchantedBook(BookReward reward) {
+        org.bukkit.enchantments.Enchantment enchantment = org.bukkit.enchantments.Enchantment.getByKey(
+                NamespacedKey.minecraft(reward.enchantment()));
+        if (enchantment == null) {
+            plugin.getLogger().warning("Nie znaleziono zaklęcia dla nagrody Gerwanta: " + reward.enchantment());
+            return null;
+        }
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK, reward.amount());
+        EnchantmentStorageMeta meta = (EnchantmentStorageMeta) book.getItemMeta();
+        meta.addStoredEnchant(enchantment, reward.level(), true);
+        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Księga: " + enchantmentName(reward.enchantment())
+                + " " + roman(reward.level()));
+        book.setItemMeta(meta);
+        return book;
+    }
+
+    private String enchantmentName(String key) {
+        return switch (key) {
+            case "protection" -> "Ochrona";
+            case "looting" -> "Grabież";
+            case "unbreaking" -> "Niezniszczalność";
+            case "fire_protection" -> "Ochrona przed ogniem";
+            case "sharpness" -> "Ostrość";
+            case "depth_strider" -> "Wędrowiec głębin";
+            case "efficiency" -> "Wydajność";
+            case "mending" -> "Naprawa";
+            default -> key;
+        };
+    }
+
+    private String roman(int level) {
+        return switch (level) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            default -> Integer.toString(level);
+        };
     }
 
     private String pretty(EntityType type) {
