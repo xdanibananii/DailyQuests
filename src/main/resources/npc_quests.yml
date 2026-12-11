@@ -549,13 +549,6 @@ contracts:
     amount: 4
     reward-stars: 8
     reward-xp: 320
-  turtle_scutes:
-    name: "&6Żółwie tarcze"
-    description: "&7Płatnerz chce zbadać wytrzymałość żółwich skorup. Potrzebuje łusek."
-    item: TURTLE_SCUTE
-    amount: 8
-    reward-stars: 8
-    reward-xp: 300
   nautilus_shells:
     name: "&6Muszle z głębin"
     description: "&7Kolekcjoner z portu szuka rzadkich muszli na swoją wystawę."
@@ -570,3 +563,328 @@ contracts:
     amount: 32
     reward-stars: 6
     reward-xp: 230
+
+  prismarine_crystals_for_lighthouse:
+    name: "&bKryształy do latarni"
+    description: "&7Latarnik chce rozświetlić wejście do portu. Potrzebuje kryształów pryzmarynu."
+    item: PRISMARINE_CRYSTALS
+    amount: 24
+    reward-stars: 7
+    reward-xp: 260
+  dark_prismarine_for_harbor:
+    name: "&3Ciemny pryzmaryn do portu"
+    description: "&7Mistrz budowlany przebudowuje nabrzeże. Przyda mu się ciemny pryzmaryn."
+    item: DARK_PRISMARINE
+    amount: 24
+    reward-stars: 8
+    reward-xp: 300
+  dried_kelp_for_sailors:
+    name: "&2Suchy prowiant marynarzy"
+    description: "&7Załoga statku szykuje się do długiego rejsu. Dostarcz suszone wodorosty."
+    item: DRIED_KELP
+    amount: 48
+    reward-stars: 5
+    reward-xp: 190
+  kelp_for_brewer:
+    name: "&aWodorosty dla warzelnika"
+    description: "&7Warzelnik testuje nowy sposób oczyszczania wody. Potrzebuje świeżych wodorostów."
+    item: KELP
+    amount: 64
+    reward-stars: 4
+    reward-xp: 160
+  sea_pickle_for_tavern:
+    name: "&eMorskie ogórki do gospody"
+    description: "&7Karczmarz chce udekorować stoły nietypowym morskim przysmakiem."
+    item: SEA_PICKLE
+    amount: 16
+    reward-stars: 6
+    reward-xp: 220
+  coral_for_archivist:
+    name: "&dKoralowe próbki"
+    description: "&7Uczony kataloguje barwy podwodnych raf. Przynieś mu próbki koralowców."
+    item: TUBE_CORAL
+    amount: 12
+    reward-stars: 7
+    reward-xp: 260
+  terracotta_for_potter:
+    name: "&6Terakota dla garncarza"
+    description: "&7Garncarz otrzymał zamówienie na ozdobne kafle. Potrzebuje terakoty."
+    item: TERRACOTTA
+    amount: 48
+    reward-stars: 6
+    reward-xp: 220
+  red_sand_for_glassmaker:
+    name: "&6Czerwony piasek do huty"
+    description: "&7Hutnik przygotowuje barwione szkło. Dostarcz mu czerwony piasek."
+    item: RED_SAND
+    amount: 48
+    reward-stars: 5
+    reward-xp: 190
+  sand_for_glassworks:
+    name: "&ePiasek dla hutnika"
+    description: "&7Huta dostała duże zamówienie na szyby. Potrzeba kolejnej dostawy piasku."
+    item: SAND
+    amount: 64
+    reward-stars: 4
+    reward-xp: 150
+  gravel_for_road:
+    name: "&7Żwir na trakt"
+    description: "&7Robotnicy naprawiają drogę prowadzącą do osady. Przywieź im żwir."
+    item: GRAVEL
+    amount: 64
+    reward-stars: 4
+    reward-xp: 150
+  flint_for_fletcher:
+    name: "&8Krzemień dla łuczarza"
+    description: "&7Łuczarz potrzebuje krzemienia do przygotowania nowych grotów."
+    item: FLINT
+    amount: 24
+    reward-stars: 5
+    reward-xp: 190
+  paper_for_librarian:
+    name: "&fPapier do archiwum"
+    description: "&7Bibliotekarz porządkuje stare zapiski i potrzebuje papieru na nowe katalogi."
+    item: PAPER
+    amount: 64
+    reward-stars: 5
+    reward-xp: 190
+  bookshelves_for_academy:
+    name: "&6Regały do akademii"
+    description: "&7Akademia rozbudowuje salę naukową. Dostarcz gotowe regały."
+    item: BOOKSHELF
+    amount: 12
+    reward-stars: 8
+    reward-xp: 300
+  lecterns_for_scribes:
+    name: "&6Pulpity dla skrybów"
+    description: "&7Skrybowie potrzebują pulpitów, aby wygodniej przepisywać manuskrypty."
+    item: LECTERN
+    amount: 4
+    reward-stars: 7
+    reward-xp: 270
+  candles_for_chapel:
+    name: "&eŚwiece do kaplicy"
+    description: "&7Opiekun kaplicy przygotowuje uroczystość. Przydadzą mu się świece."
+    item: CANDLE
+    amount: 32
+    reward-stars: 5
+    reward-xp: 190
+  lanterns_for_square:
+    name: "&eLampiony na rynek"
+    description: "&7Rynek ma być dobrze oświetlony po zmroku. Dostarcz żelazne latarnie."
+    item: LANTERN
+    amount: 16
+    reward-stars: 7
+    reward-xp: 260
+  chains_for_blacksmith:
+    name: "&7Łańcuchy do kuźni"
+    description: "&7Kowal naprawia mechanizm bramy i potrzebuje metalowych łańcuchów."
+    item: CHAIN
+    amount: 24
+    reward-stars: 7
+    reward-xp: 260
+  iron_bars_for_prison:
+    name: "&7Kraty do lochu"
+    description: "&7Strażnicy wzmacniają cele w podziemiach. Przynieś żelazne kraty."
+    item: IRON_BARS
+    amount: 32
+    reward-stars: 6
+    reward-xp: 230
+  cauldrons_for_dyers:
+    name: "&7Kociołki dla farbiarzy"
+    description: "&7Farbiarze otwierają nowy warsztat i potrzebują kociołków."
+    item: CAULDRON
+    amount: 4
+    reward-stars: 7
+    reward-xp: 270
+  flower_pots_for_gardener:
+    name: "&6Doniczki do oranżerii"
+    description: "&7Ogrodnik urządza oranżerię. Dostarcz mu gliniane doniczki."
+    item: FLOWER_POT
+    amount: 16
+    reward-stars: 5
+    reward-xp: 190
+  azalea_for_garden:
+    name: "&aSadzonki do ogrodu"
+    description: "&7Ogrodnik chce zazielenić dziedziniec. Poszukuje sadzonek azalii."
+    item: AZALEA
+    amount: 16
+    reward-stars: 5
+    reward-xp: 190
+  flowering_azalea_for_garden:
+    name: "&dKwitnące krzewy"
+    description: "&7W oranżerii powstaje kolorowy zakątek. Przynieś kwitnące azalie."
+    item: FLOWERING_AZALEA
+    amount: 12
+    reward-stars: 6
+    reward-xp: 220
+  glow_berries_for_cook:
+    name: "&6Świetliste owoce"
+    description: "&7Kucharz chce udekorować deser rzadkimi owocami z jaskiń."
+    item: GLOW_BERRIES
+    amount: 24
+    reward-stars: 7
+    reward-xp: 260
+  pointed_dripstone_for_mason:
+    name: "&6Nacieki dla rzeźbiarza"
+    description: "&7Rzeźbiarz tworzy kamienną instalację. Potrzebuje ostro zakończonych nacieków."
+    item: POINTED_DRIPSTONE
+    amount: 32
+    reward-stars: 6
+    reward-xp: 230
+  dripstone_block_for_builder:
+    name: "&6Bloki nacieku"
+    description: "&7Budowniczowie dekorują piwnice. Dostarcz im bloki nacieku."
+    item: DRIPSTONE_BLOCK
+    amount: 32
+    reward-stars: 6
+    reward-xp: 220
+  sculk_sensor_for_inventor:
+    name: "&5Czujniki sculkowe"
+    description: "&7Wynalazca bada dźwiękowe mechanizmy. Potrzebuje czujników sculkowych."
+    item: SCULK_SENSOR
+    amount: 4
+    reward-stars: 9
+    reward-xp: 360
+  echo_shards_for_scholar:
+    name: "&5Echa z głębin"
+    description: "&7Uczony poszukuje odłamków echa do tajemniczego eksperymentu."
+    item: ECHO_SHARD
+    amount: 4
+    reward-stars: 10
+    reward-xp: 420
+  nautilus_shells_for_captain:
+    name: "&bMuszle dla kapitana"
+    description: "&7Kapitan kolekcjonuje rzadkie skarby morza. Przynieś mu muszle łodzika."
+    item: NAUTILUS_SHELL
+    amount: 5
+    reward-stars: 9
+    reward-xp: 350
+  turtle_eggs_for_naturalist:
+    name: "&eJaja żółwi dla badacza"
+    description: "&7Przyrodnik prowadzi obserwacje żółwi. Potrzebuje jaj do bezpiecznego transportu."
+    item: TURTLE_EGG
+    amount: 2
+    reward-stars: 9
+    reward-xp: 360
+  honey_blocks_for_engineer:
+    name: "&6Lepkie bloki"
+    description: "&7Inżynier buduje mechanizm transportowy. Przydadzą mu się bloki miodu."
+    item: HONEY_BLOCK
+    amount: 12
+    reward-stars: 7
+    reward-xp: 270
+  slime_blocks_for_engineer:
+    name: "&aBloki śluzu"
+    description: "&7Konstruktor testuje sprężysty podnośnik. Dostarcz mu bloki śluzu."
+    item: SLIME_BLOCK
+    amount: 12
+    reward-stars: 7
+    reward-xp: 270
+  observer_for_mechanic:
+    name: "&7Obserwatory dla mechanika"
+    description: "&7Mechanik automatyzuje warsztat i potrzebuje obserwatorów."
+    item: OBSERVER
+    amount: 8
+    reward-stars: 8
+    reward-xp: 300
+  piston_for_mechanic:
+    name: "&7Tłoki do warsztatu"
+    description: "&7W warsztacie powstaje nowa linia produkcyjna. Dostarcz tłoki."
+    item: PISTON
+    amount: 12
+    reward-stars: 7
+    reward-xp: 270
+  sticky_piston_for_mechanic:
+    name: "&aLepkie tłoki"
+    description: "&7Mechanik potrzebuje lepkich tłoków do precyzyjnego mechanizmu."
+    item: STICKY_PISTON
+    amount: 8
+    reward-stars: 8
+    reward-xp: 300
+  target_blocks_for_archer:
+    name: "&cCele treningowe"
+    description: "&7Dowódca straży urządza zawody strzeleckie. Przygotuj bloki celownicze."
+    item: TARGET
+    amount: 8
+    reward-stars: 8
+    reward-xp: 300
+  lectern_books_for_scholar:
+    name: "&fKsięgi uczonego"
+    description: "&7Uczony potrzebuje kolejnych ksiąg do swoich badań. Dostarcz mu książki."
+    item: WRITTEN_BOOK
+    amount: 4
+    reward-stars: 8
+    reward-xp: 300
+  end_stone_for_builder:
+    dimension: END
+    name: "&eKamień kresu"
+    description: "&7Budowniczowie planują nową placówkę na krańcach świata. Potrzebują kamienia kresu."
+    item: END_STONE
+    amount: 64
+    reward-stars: 7
+    reward-xp: 270
+  purpur_blocks_for_architect:
+    dimension: END
+    name: "&dPurpurowa architektura"
+    description: "&7Architekt projektuje salę z materiałów z Kresu. Dostarcz bloki purpuru."
+    item: PURPUR_BLOCK
+    amount: 32
+    reward-stars: 8
+    reward-xp: 300
+  end_rod_for_lighthouse:
+    dimension: END
+    name: "&fPręty kresu"
+    description: "&7Latarnik chce wykorzystać jasne pręty do oświetlenia nowej wieży."
+    item: END_ROD
+    amount: 16
+    reward-stars: 8
+    reward-xp: 320
+  popped_chorus_for_alchemist:
+    dimension: END
+    name: "&dPrażone owoce refrenusu"
+    description: "&7Alchemik bada właściwości owoców z Kresu. Potrzebuje prażonych próbek."
+    item: POPPED_CHORUS_FRUIT
+    amount: 24
+    reward-stars: 8
+    reward-xp: 300
+  magma_cream_for_brewer:
+    dimension: NETHER
+    name: "&cKrem magmowy"
+    description: "&7Warzelnik przygotowuje mikstury odporności na ogień. Dostarcz krem magmowy."
+    item: MAGMA_CREAM
+    amount: 12
+    reward-stars: 8
+    reward-xp: 300
+  soul_sand_for_farmer:
+    dimension: NETHER
+    name: "&6Piasek dusz"
+    description: "&7Hodowca eksperymentuje z uprawami w trudnych warunkach. Potrzebuje piasku dusz."
+    item: SOUL_SAND
+    amount: 48
+    reward-stars: 7
+    reward-xp: 270
+  soul_soil_for_builder:
+    dimension: NETHER
+    name: "&6Gleba dusz"
+    description: "&7Budowniczowie tworzą ścieżkę przez dolinę dusz. Przynieś glebę dusz."
+    item: SOUL_SOIL
+    amount: 32
+    reward-stars: 7
+    reward-xp: 260
+  warped_stems_for_carpenter:
+    dimension: NETHER
+    name: "&3Łodygi spaczni"
+    description: "&7Cieśla szuka odpornego drewna do budowy mostu. Dostarcz łodygi spaczni."
+    item: WARPED_STEM
+    amount: 24
+    reward-stars: 8
+    reward-xp: 300
+  crimson_stems_for_carpenter:
+    dimension: NETHER
+    name: "&cŁodygi szkarłatu"
+    description: "&7Cieśla potrzebuje drewna z Netheru do egzotycznego projektu."
+    item: CRIMSON_STEM
+    amount: 24
+    reward-stars: 8
+    reward-xp: 300
