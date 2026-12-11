@@ -612,7 +612,7 @@ public final class GerwantNpcSystem implements Listener {
             return;
         }
         if (contract.progress < contract.amount) {
-            say(player, "Jeszcze robota niy skończōno. " + contract.progress + " z " + contract.template.amount() + ". Do mie wrōć, jak bydzie gotowe.");
+            say(player, "Jeszcze robota niy skończōno. " + contract.progress + " z " + contract.amount + ". Do mie wrōć, jak bydzie gotowe.");
             open(player);
             return;
         }
@@ -621,7 +621,7 @@ public final class GerwantNpcSystem implements Listener {
             claim.setString(1, player.getUniqueId().toString());
             claim.setString(2, day);
             claim.setInt(3, contractSlot);
-            claim.setInt(4, contract.template.amount());
+            claim.setInt(4, contract.amount);
             if (claim.executeUpdate() != 1) {
                 say(player, "Coś tu niy pasuje. Sprawdź zlecenie jeszcze roz.");
                 open(player);
