@@ -33,6 +33,7 @@ public final class CrateSystem implements Listener {
     private final Connection db;
     private final Random random = new Random();
     private final Map<UUID, BukkitTask> opening = new HashMap<>();
+    private final Map<UUID, Integer> openingCosts = new HashMap<>();
     private final NamespacedKey crateKey;
     private List<Reward> rewardCache;
 
@@ -246,8 +247,14 @@ public final class CrateSystem implements Listener {
     }
 
     public void close() {
-        for (BukkitTask task : opening.values()) task.cancel();
+        // Jeśli serwer wyłącza plugin w trakcie animacji, gracz nie może stracić opłaty.
+        for (Map.Entry<UUID, BukkitTask> entry : opening.entrySet()) {
+            entry.getValue().cancel();
+            Integer cost = openingCosts.get(entry.getKey());
+            if (cost != null) refund(entry.getKey(), cost);
+        }
         opening.clear();
+        openingCosts.clear();
     }
 
     public int getStars(UUID uuid) {
@@ -498,6 +505,7 @@ public final class CrateSystem implements Listener {
                 if (!player.isOnline()) {
                     cancel();
                     opening.remove(player.getUniqueId());
+                    openingCosts.remove(player.getUniqueId());
                     refund(player.getUniqueId(), cost);
                     return;
                 }
@@ -518,6 +526,7 @@ public final class CrateSystem implements Listener {
                 if (offset >= finalOffset + 1) {
                     cancel();
                     opening.remove(player.getUniqueId());
+                    openingCosts.remove(player.getUniqueId());
                     inv.setItem(22, rewardItem(won, false));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1f, 1.6f);
                     deliver(player, won);
@@ -530,6 +539,7 @@ public final class CrateSystem implements Listener {
             }
         }.runTaskTimer(plugin, 1L, 1L);
         opening.put(player.getUniqueId(), task);
+        openingCosts.put(player.getUniqueId(), cost);
     }
 
     private List<Reward> loadRewards() {
