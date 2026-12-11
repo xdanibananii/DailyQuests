@@ -1642,7 +1642,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         try {
             textures.setSkin(java.net.URI.create("https://textures.minecraft.net/texture/4312ca4632def5ffaf2eb0d9d7cc7b55a50ce3920d90372aab140781f5dfbc4").toURL());
         } catch (java.net.MalformedURLException ex) {
-            plugin.getLogger().warning("Nie udało się ustawić tekstury główki odebranego zadania: " + ex.getMessage());
+            getLogger().warning("Nie udało się ustawić tekstury główki odebranego zadania: " + ex.getMessage());
         }
         meta.setPlayerProfile(profile);
         item.setItemMeta(meta);
