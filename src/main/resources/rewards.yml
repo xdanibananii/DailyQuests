@@ -2,37 +2,50 @@
 # Łączne szanse są sumą wag wszystkich nagród danego poziomu.
 rewards:
   # COMMON — 60%
-  - { tier: COMMON, weight: 750, material: IRON_INGOT, amount: 12, name: "&7Pakiet żelaza", lore: ["&8Zwykła nagroda"] }
-  - { tier: COMMON, weight: 750, material: GOLD_INGOT, amount: 8, name: "&7Pakiet złota", lore: ["&8Zwykła nagroda"] }
-  - { tier: COMMON, weight: 750, material: EMERALD, amount: 4, name: "&7Garść szmaragdów", lore: ["&8Zwykła nagroda"] }
-  - { tier: COMMON, weight: 750, material: FIREWORK_ROCKET, amount: 16, name: "&7Zestaw rakiet", lore: ["&8W sam raz do elytry"] }
-  - { tier: COMMON, weight: 750, material: EXPERIENCE_BOTTLE, amount: 8, name: "&7Butelki doświadczenia", lore: ["&8Trochę darmowego XP"] }
-  - { tier: COMMON, weight: 750, material: GOLDEN_APPLE, amount: 1, name: "&7Złote jabłko", lore: ["&8Na trudniejsze wyprawy"] }
-  - { tier: COMMON, weight: 750, material: ENDER_PEARL, amount: 4, name: "&7Ender perły", lore: ["&8Szybka podróż"] }
-  - { tier: COMMON, weight: 750, material: OBSIDIAN, amount: 8, name: "&7Obsydian", lore: ["&8Przyda się do portalu"] }
+  - { tier: COMMON, weight: 750, material: IRON_INGOT, amount: 24, name: "Pakiet żelaza", lore: [] }
+  - { tier: COMMON, weight: 750, material: GOLD_INGOT, amount: 16, name: "Pakiet złota", lore: [] }
+  - { tier: COMMON, weight: 750, material: EMERALD, amount: 12, name: "Garść szmaragdów", lore: [] }
+  - { tier: COMMON, weight: 750, material: FIREWORK_ROCKET, amount: 32, name: "Zestaw rakiet", lore: [] }
+  - { tier: COMMON, weight: 750, material: EXPERIENCE_BOTTLE, amount: 24, name: "Butelki doświadczenia", lore: [] }
+  - { tier: COMMON, weight: 750, material: GOLDEN_APPLE, amount: 2, name: "Złote jabłka", lore: [] }
+  - { tier: COMMON, weight: 750, material: ENDER_PEARL, amount: 8, name: "Ender perły", lore: [] }
+  - { tier: COMMON, weight: 750, material: OBSIDIAN, amount: 16, name: "Obsydian", lore: [] }
 
   # UNCOMMON — 25%
-  - { tier: UNCOMMON, weight: 417, material: DIAMOND, amount: 2, name: "&aMały diamentowy skarb", lore: ["&7Dwa błyszczące diamenty"] }
-  - { tier: UNCOMMON, weight: 417, material: SHULKER_SHELL, amount: 1, name: "&aMuszla shulkera", lore: ["&7Początek drogi do shulkera"] }
-  - { tier: UNCOMMON, weight: 417, material: IRON_BLOCK, amount: 2, name: "&aBloki żelaza", lore: ["&7Przydatny budulec"] }
-  - { tier: UNCOMMON, weight: 417, material: EXPERIENCE_BOTTLE, amount: 12, name: "&aSkrzynka doświadczenia", lore: ["&7Porcja XP"] }
-  - { tier: UNCOMMON, weight: 416, material: GOLDEN_CARROT, amount: 8, name: "&aKilka złotych marchewek", lore: ["&7Jedzenie dla wymagających"] }
-  - { tier: UNCOMMON, weight: 416, material: DIAMOND, amount: 2, name: "&aDiamentowy pakiet", lore: ["&7Dwa diamenty"] }
+  - { tier: UNCOMMON, weight: 417, material: DIAMOND, amount: 6, name: "Diamentowy pakiet", lore: [] }
+  - { tier: UNCOMMON, weight: 417, material: SHULKER_SHELL, amount: 2, name: "Skorupy shulkera", lore: [] }
+  - { tier: UNCOMMON, weight: 417, material: IRON_BLOCK, amount: 6, name: "Bloki żelaza", lore: [] }
+  - { tier: UNCOMMON, weight: 417, material: EXPERIENCE_BOTTLE, amount: 32, name: "Skrzynka doświadczenia", lore: [] }
+  - { tier: UNCOMMON, weight: 416, material: GOLDEN_CARROT, amount: 24, name: "Złote marchewki", lore: [] }
+  - { tier: UNCOMMON, weight: 416, material: DIAMOND_BLOCK, amount: 2, name: "Bloki diamentów", lore: [] }
 
   # RARE — 10%
-  - { tier: RARE, weight: 167, material: DIAMOND, amount: 6, name: "&9Sakiewka diamentów", lore: ["&7Naprawdę dobry traf!"] }
-  - { tier: RARE, weight: 167, material: ENCHANTED_GOLDEN_APPLE, amount: 1, name: "&9Zaklęte złote jabłko", lore: ["&7Rzadki i potężny przedmiot"] }
-  - { tier: RARE, weight: 167, material: DIAMOND_PICKAXE, amount: 1, name: "&9Kilof górnika", lore: ["&7Wydajność IV", "&7Niezawodny kompan kopalni"], enchants: { efficiency: 4, unbreaking: 3, fortune: 2 } }
-  - { tier: RARE, weight: 167, material: DIAMOND_CHESTPLATE, amount: 1, name: "&9Napierśnik obrońcy", lore: ["&7Solidna ochrona"], enchants: { protection: 4, unbreaking: 3 } }
-  - { tier: RARE, weight: 166, material: TRIDENT, amount: 1, name: "&9Trójząb odkrywcy", lore: ["&7Broń godna podróżnika"], enchants: { impaling: 4, unbreaking: 3 } }
-  - { tier: RARE, weight: 166, material: DIAMOND_BLOCK, amount: 2, name: "&9Bloki diamentów", lore: ["&7Dwa bloki czystego bogactwa"] }
+  - { tier: RARE, weight: 167, material: DIAMOND, amount: 16, name: "Sakiewka diamentów", lore: [] }
+  - { tier: RARE, weight: 167, material: ENCHANTED_GOLDEN_APPLE, amount: 2, name: "Zaklęte złote jabłka", lore: [] }
+  - { tier: RARE, weight: 167, material: DIAMOND_PICKAXE, amount: 1, name: "Kilof górnika", lore: ["&7Wydajność V", "&7Fortuna III", "&7Niezniszczalność III", "&7Naprawa"], enchants: { efficiency: 5, fortune: 3, unbreaking: 3, mending: 1 } }
+  - { tier: RARE, weight: 167, material: DIAMOND_CHESTPLATE, amount: 1, name: "Napierśnik obrońcy", lore: ["&7Ochrona IV", "&7Niezniszczalność III", "&7Naprawa"], enchants: { protection: 4, unbreaking: 3, mending: 1 } }
+  - { tier: RARE, weight: 166, material: TRIDENT, amount: 1, name: "Trójząb odkrywcy", lore: ["&7Przebicie V", "&7Lojalność III", "&7Niezniszczalność III", "&7Naprawa"], enchants: { impaling: 5, loyalty: 3, unbreaking: 3, mending: 1 } }
+  - { tier: RARE, weight: 166, material: DIAMOND_BLOCK, amount: 5, name: "Bloki diamentów", lore: [] }
 
   # EPIC — 4%
-  - { tier: LEGENDARY, weight: 25, material: ELYTRA, amount: 1, name: "&cSkrzydła wolności", lore: ["&7Leć ponad światem!"] }
-  - { tier: EPIC, weight: 200, material: NETHERITE_INGOT, amount: 1, name: "&cSztabka netheritu", lore: ["&7Cenny materiał"] }
-  - { tier: EPIC, weight: 200, material: BEACON, amount: 1, name: "&cBeacon", lore: ["&7Niech rozświetli twoją bazę"] }
+  - { tier: EPIC, weight: 134, material: NETHERITE_INGOT, amount: 3, name: "Sztabki netherytu", lore: [] }
+  - { tier: EPIC, weight: 133, material: BEACON, amount: 1, name: "Beacon", lore: ["&7Niech rozświetli twoją bazę"] }
+  - tier: EPIC
+    weight: 133
+    material: SHULKER_BOX
+    amount: 1
+    name: "Skarbiec zasobów"
+    lore: ["&7Shulker wypełniony cennymi materiałami"]
+    contents:
+      DIAMOND: 16
+      IRON_INGOT: 16
+      GOLD_INGOT: 16
+      EMERALD: 8
+      SHULKER_SHELL: 2
+      EXPERIENCE_BOTTLE: 16
 
   # LEGENDARY — 1%
-  - { tier: LEGENDARY, weight: 25, material: SPAWNER, amount: 1, name: "&6Tajemniczy spawner", lore: ["&eLEGENDARY", "&7Przechowaj ten wyjątkowy drop"] }
-  - { tier: LEGENDARY, weight: 25, material: NETHERITE_SWORD, amount: 1, name: "&6Ostrze legendy", lore: ["&eLEGENDARY", "&7Broń godna mistrza"], enchants: { sharpness: 5, fire_aspect: 2, looting: 3, unbreaking: 3, mending: 1 } }
-  - { tier: LEGENDARY, weight: 25, material: NETHERITE_CHESTPLATE, amount: 1, name: "&6Pancerz legendy", lore: ["&eLEGENDARY", "&7Najwyższa klasa ochrony"], enchants: { protection: 4, unbreaking: 3, mending: 1 } }
+  - { tier: LEGENDARY, weight: 25, material: ELYTRA, amount: 1, name: "Skrzydła wolności", lore: ["&7Niezniszczalność III", "&7Naprawa"], enchants: { unbreaking: 3, mending: 1 } }
+  - { tier: LEGENDARY, weight: 25, material: NETHER_STAR, amount: 2, name: "Gwiazdy Netheru", lore: [] }
+  - { tier: LEGENDARY, weight: 25, material: NETHERITE_SWORD, amount: 1, name: "Ostrze legendy", lore: ["&7Ostrość V", "&7Grabież III", "&7Zaklęty ogień II", "&7Niezniszczalność III", "&7Naprawa"], enchants: { sharpness: 5, looting: 3, fire_aspect: 2, unbreaking: 3, mending: 1 } }
+  - { tier: LEGENDARY, weight: 25, material: NETHERITE_CHESTPLATE, amount: 1, name: "Pancerz legendy", lore: ["&7Ochrona IV", "&7Niezniszczalność III", "&7Naprawa"], enchants: { protection: 4, unbreaking: 3, mending: 1 } }
