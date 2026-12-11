@@ -9,6 +9,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.block.ShulkerBox;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.NamespacedKey;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -38,6 +40,7 @@ public final class CrateSystem implements Listener {
         String tier, name;
         List<String> lore;
         Map<String,Integer> enchants;
+        Map<String,Integer> contents = new LinkedHashMap<>();
     }
 
     public CrateSystem(DailyQuestsPlugin plugin) {
@@ -48,7 +51,6 @@ public final class CrateSystem implements Listener {
                 && hasValidRewardPool(YamlConfiguration.loadConfiguration(rewardsFile));
         plugin.saveResource("rewards.yml", false);
         balanceExistingRewards();
-        if (hadValidRewards) reduceExistingLowTierRewards();
         fixExistingRewardLanguage();
         this.db = plugin.database();
         try (Statement st = db.createStatement()) {
@@ -98,33 +100,6 @@ public final class CrateSystem implements Listener {
             if (changed > 0) plugin.getLogger().info("Poprawiono nazwy i opisy nagród w rewards.yml (" + changed + " zmian).");
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Nie udało się poprawić języka nagród w rewards.yml: " + ex.getMessage());
-        }
-    }
-
-    private void reduceExistingLowTierRewards() {
-        File marker = new File(plugin.getDataFolder(), "crate-low-tier-quantities-v1.done");
-        if (marker.exists()) return;
-        File file = new File(plugin.getDataFolder(), "rewards.yml");
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        List<Map<?, ?>> rows = yaml.getMapList("rewards");
-        int changed = 0;
-        for (int i = 0; i < rows.size(); i++) {
-            String base = "rewards." + i + ".";
-            String tier = yaml.getString(base + "tier", "COMMON").toUpperCase(Locale.ROOT);
-            if (!tier.equals("COMMON") && !tier.equals("UNCOMMON")) continue;
-            int amount = yaml.getInt(base + "amount", 1);
-            if (amount > 1) {
-                yaml.set(base + "amount", Math.max(1, (amount + 1) / 2));
-                changed++;
-            }
-        }
-        try {
-            if (changed > 0) yaml.save(file);
-            if (marker.createNewFile()) {
-                plugin.getLogger().info("Zmniejszono ilości nagród COMMON/UNCOMMON w istniejącym rewards.yml (" + changed + " pozycji).");
-            }
-        } catch (java.io.IOException ex) {
-            plugin.getLogger().warning("Nie udało się zaktualizować ilości nagród niskich poziomów: " + ex.getMessage());
         }
     }
 
@@ -545,6 +520,17 @@ public final class CrateSystem implements Listener {
                 Object enchValue = row.get("enchants");
                 if (enchValue instanceof Map<?,?> enchants) for (Map.Entry<?,?> entry : enchants.entrySet())
                     reward.enchants.put(String.valueOf(entry.getKey()), Integer.parseInt(String.valueOf(entry.getValue())));
+                Object contentsValue = row.get("contents");
+                if (contentsValue instanceof Map<?,?> contents) {
+                    for (Map.Entry<?,?> entry : contents.entrySet()) {
+                        Material contentMaterial = Material.matchMaterial(String.valueOf(entry.getKey()).trim());
+                        int contentAmount = Integer.parseInt(String.valueOf(entry.getValue()));
+                        if (contentMaterial == null || !contentMaterial.isItem() || contentAmount <= 0) {
+                            throw new IllegalArgumentException("nieprawidłowa zawartość shulker boxa: " + entry.getKey());
+                        }
+                        reward.contents.put(contentMaterial.name(), contentAmount);
+                    }
+                }
                 result.add(reward);
             } catch (Exception ex) {
                 plugin.getLogger().warning("Pominięto rewards.yml, wpis #" + rowNumber + ": " + ex.getMessage());
@@ -626,18 +612,44 @@ public final class CrateSystem implements Listener {
     private ItemStack rewardItem(Reward reward, boolean rolling) {
         ItemStack stack = new ItemStack(reward.material, reward.amount);
         ItemMeta meta = stack.getItemMeta();
-        meta.setDisplayName(tierColor(reward.tier) + reward.name);
-        List<String> lore = new ArrayList<>();
-        lore.add(tierColor(reward.tier) + "✦ " + reward.tier);
-        for (String line : reward.lore) lore.add(line);
+        if (meta == null) return stack;
+
+        if (!reward.contents.isEmpty() && meta instanceof BlockStateMeta blockMeta
+                && blockMeta.getBlockState() instanceof ShulkerBox shulker) {
+            for (Map.Entry<String, Integer> entry : reward.contents.entrySet()) {
+                Material material = Material.matchMaterial(entry.getKey());
+                if (material == null) continue;
+                Map<Integer, ItemStack> overflow = shulker.getInventory().addItem(
+                        new ItemStack(material, entry.getValue()));
+                if (!overflow.isEmpty()) {
+                    plugin.getLogger().warning("Nie zmieściła się cała zawartość nagrody SHULKER_BOX: " + entry.getKey());
+                }
+            }
+            blockMeta.setBlockState(shulker);
+            meta = blockMeta;
+        }
+
+        boolean specialReward = !reward.enchants.isEmpty()
+                || reward.material == Material.ELYTRA
+                || reward.material == Material.SHULKER_BOX
+                || reward.material == Material.SPAWNER;
+        // Zwykłe materiały kończą losowanie jako czyste przedmioty vanilla,
+        // dzięki czemu stackują się z identycznymi przedmiotami gracza.
+        if (specialReward || rolling) {
+            meta.setDisplayName(tierColor(reward.tier) + reward.name);
+            List<String> lore = new ArrayList<>();
+            lore.add(tierColor(reward.tier) + "✦ " + reward.tier);
+            for (String line : reward.lore) lore.add(line);
+            if (rolling) lore.add(ChatColor.DARK_GRAY + "Losowanie...");
+            meta.setLore(lore);
+        }
+
         if (!reward.enchants.isEmpty()) {
             for (Map.Entry<String,Integer> enchant : reward.enchants.entrySet()) {
                 Enchantment type = Enchantment.getByKey(NamespacedKey.minecraft(enchant.getKey().toLowerCase(Locale.ROOT)));
                 if (type != null) meta.addEnchant(type, enchant.getValue(), true);
             }
         }
-        if (rolling) lore.add(ChatColor.DARK_GRAY + "Losowanie...");
-        meta.setLore(lore);
         stack.setItemMeta(meta);
         return stack;
     }
