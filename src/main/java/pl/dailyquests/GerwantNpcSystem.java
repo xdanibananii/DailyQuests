@@ -523,7 +523,7 @@ public final class GerwantNpcSystem implements Listener {
             } else if (contract.progress >= template.amount()) {
                 inventory.setItem(claimSlots[index], item(Material.LIME_DYE, ChatColor.GREEN + "ODBIERZ NAGRODĘ",
                         List.of(ChatColor.GRAY + "Kliknij, coby odebrać zapłatę.",
-                                ChatColor.GOLD + template.stars() + " ★", ChatColor.GREEN + template.xp() + " XP")));
+                                ChatColor.GOLD.toString() + template.stars() + " ★", ChatColor.GREEN.toString() + template.xp() + " XP")));
             } else {
                 inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.RED + "JESZCZE NIE GOTOWE",
                         List.of(ChatColor.GRAY + "Wróć, jak bydzie " + template.amount() + " ubitych.")));
