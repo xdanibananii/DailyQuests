@@ -1639,7 +1639,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         SkullMeta meta=(SkullMeta)item.getItemMeta();
         PlayerProfile profile=Bukkit.createProfile(UUID.fromString("81e9cb25-3fc3-4b41-8fa6-536bf143d560"));
         PlayerTextures textures=profile.getTextures();
-        textures.setSkin(java.net.URI.create("https://textures.minecraft.net/texture/4312ca4632def5ffaf2eb0d9d7cc7b55a50ce3920d90372aab140781f5dfbc4"));
+        try {
+            textures.setSkin(java.net.URI.create("https://textures.minecraft.net/texture/4312ca4632def5ffaf2eb0d9d7cc7b55a50ce3920d90372aab140781f5dfbc4").toURL());
+        } catch (java.net.MalformedURLException ex) {
+            plugin.getLogger().warning("Nie udało się ustawić tekstury główki odebranego zadania: " + ex.getMessage());
+        }
         meta.setPlayerProfile(profile);
         item.setItemMeta(meta);
         return item;
