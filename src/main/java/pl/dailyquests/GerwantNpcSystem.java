@@ -47,16 +47,17 @@ public final class GerwantNpcSystem implements Listener {
 
     private record BookReward(String enchantment, int level, int amount) { }
 
-    private static final Map<String, BookReward> BOOK_REWARDS = Map.ofEntries(
-            Map.entry("creeper_problem", new BookReward("protection", 2, 1)),
-            Map.entry("enderman_hunt", new BookReward("looting", 2, 1)),
-            Map.entry("witch_hunt", new BookReward("unbreaking", 3, 1)),
-            Map.entry("blaze_contract", new BookReward("fire_protection", 3, 1)),
-            Map.entry("hoglin_hunt", new BookReward("sharpness", 3, 1)),
-            Map.entry("guardian_duty", new BookReward("depth_strider", 2, 1)),
-            Map.entry("vindicator_job", new BookReward("efficiency", 4, 1)),
-            Map.entry("ravager_contract", new BookReward("mending", 1, 1))
-    );
+    private static final List<BookReward> COMMON_BOOKS = List.of(
+            new BookReward("protection", 1, 1), new BookReward("sharpness", 1, 1),
+            new BookReward("efficiency", 1, 1), new BookReward("unbreaking", 1, 1));
+    private static final List<BookReward> UNCOMMON_BOOKS = List.of(
+            new BookReward("protection", 2, 1), new BookReward("sharpness", 2, 1),
+            new BookReward("efficiency", 2, 1), new BookReward("looting", 2, 1),
+            new BookReward("fire_protection", 2, 1), new BookReward("depth_strider", 2, 1));
+    private static final List<BookReward> RARE_BOOKS = List.of(
+            new BookReward("mending", 1, 1), new BookReward("unbreaking", 3, 1),
+            new BookReward("sharpness", 4, 1), new BookReward("efficiency", 4, 1),
+            new BookReward("looting", 3, 1), new BookReward("protection", 3, 1));
 
     private static final List<Template> CONTRACT_POOL = List.of(
             new Template("zombie_horde", EntityType.ZOMBIE, 20, 1, 450, "Trupy z familoka", "Wybij 20 zombie, co sie po okolicy szwendajōm."),
@@ -357,7 +358,7 @@ public final class GerwantNpcSystem implements Listener {
         lastWarning.remove(uuid);
     }
 
-    private record MobProgress(int slot, Template template, int progress) { }
+    private record MobProgress(int slot, Template template, int amount, int progress) { }
 
     @EventHandler
     public void onMobKilled(EntityDeathEvent event) {
@@ -378,9 +379,10 @@ public final class GerwantNpcSystem implements Listener {
                 while (rows.next()) {
                     Template template = template(rows.getString("contract_id"));
                     int progress = rows.getInt("progress");
-                    if (template != null && template.mob().name().equals(mob)
-                            && progress < template.amount()) {
-                        matching.add(new MobProgress(rows.getInt("slot"), template, progress));
+                    int slot = rows.getInt("slot");
+                    Contract generated = template == null ? null : new Contract(template, slot, uuid, day);
+                    if (generated != null && template.mob().name().equals(mob) && progress < generated.amount) {
+                        matching.add(new MobProgress(slot, template, generated.amount, progress));
                     }
                 }
             }
@@ -393,7 +395,7 @@ public final class GerwantNpcSystem implements Listener {
             int updated;
             try (PreparedStatement update = db.prepareStatement(
                     "UPDATE gerwant_contracts SET progress=MIN(progress+1, ?) WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
-                update.setInt(1, target.template().amount());
+                update.setInt(1, target.amount());
                 update.setString(2, uuid.toString());
                 update.setString(3, day);
                 update.setInt(4, target.slot());
@@ -436,7 +438,7 @@ public final class GerwantNpcSystem implements Listener {
                 while (rows.next()) {
                     Template template = template(rows.getString("contract_id"));
                     if (template == null) continue;
-                    Contract contract = new Contract(template, rows.getInt("slot"));
+                    Contract contract = new Contract(template, rows.getInt("slot"), uuid, day);
                     contract.progress = rows.getInt("progress");
                     contract.claimed = rows.getInt("claimed") == 1;
                     assigned.put(contract.slot, contract);
@@ -479,7 +481,7 @@ public final class GerwantNpcSystem implements Listener {
                 insert.setString(2, day);
                 insert.setInt(3, slot);
                 insert.setString(4, selected.id());
-                if (insert.executeUpdate() == 1) assigned.put(slot, new Contract(selected, slot));
+                if (insert.executeUpdate() == 1) assigned.put(slot, new Contract(selected, slot, uuid, day));
             } catch (SQLException ex) {
                 plugin.getLogger().warning("Nie udało się przydzielić kontraktu Gerwanta: " + ex.getMessage());
             }
@@ -492,10 +494,40 @@ public final class GerwantNpcSystem implements Listener {
         final int slot;
         int progress;
         boolean claimed;
+        final int amount;
+        final int xp;
+        final BookReward bookReward;
 
-        Contract(Template template, int slot) {
+        Contract(Template template, int slot, UUID playerId, String day) {
             this.template = template;
             this.slot = slot;
+            Random roll = new Random(Objects.hash(playerId, day, slot, template.id()));
+            int tier = switch (template.mob()) {
+                case ZOMBIE, SKELETON, SPIDER, SLIME -> 1;
+                case DROWNED, CREEPER, PHANTOM, PIGLIN -> 2;
+                case ENDERMAN, WITCH, BLAZE, HOGLIN, GUARDIAN -> 3;
+                case VINDICATOR -> 4;
+                case RAVAGER -> 5;
+                default -> 2;
+            };
+            int min = Math.max(2, template.amount() / 2);
+            int max = Math.max(min, template.amount() + Math.max(1, template.amount() / 3));
+            this.amount = min + roll.nextInt(max - min + 1);
+            int perMob = switch (tier) {
+                case 1 -> 18 + roll.nextInt(13);
+                case 2 -> 28 + roll.nextInt(18);
+                case 3 -> 42 + roll.nextInt(24);
+                case 4 -> 60 + roll.nextInt(31);
+                default -> 85 + roll.nextInt(46);
+            };
+            this.xp = Math.max(80, (int) Math.round(amount * perMob * (0.85 + roll.nextDouble() * 0.40)));
+            int chance = switch (tier) { case 1 -> 12; case 2 -> 22; case 3 -> 38; case 4 -> 55; default -> 72; };
+            chance = Math.min(85, chance + Math.max(0, amount - min) * 2);
+            if (roll.nextInt(100) >= chance) this.bookReward = null;
+            else {
+                List<BookReward> pool = tier <= 2 ? COMMON_BOOKS : tier == 3 ? UNCOMMON_BOOKS : RARE_BOOKS;
+                this.bookReward = pool.get(roll.nextInt(pool.size()));
+            }
         }
     }
 
@@ -523,33 +555,31 @@ public final class GerwantNpcSystem implements Listener {
             List<String> lore = new ArrayList<>();
             lore.add(ChatColor.GRAY + template.description());
             lore.add("");
-            lore.add(ChatColor.GRAY + "Cel: " + ChatColor.WHITE + template.amount() + " × " + pretty(template.mob()));
-            lore.add(ChatColor.GRAY + "Postęp: " + (contract.progress >= template.amount() ? ChatColor.GREEN : ChatColor.YELLOW)
-                    + Math.min(contract.progress, template.amount()) + ChatColor.GRAY + "/" + template.amount());
+            lore.add(ChatColor.GRAY + "Cel: " + ChatColor.WHITE + contract.amount + " × " + pretty(template.mob()));
+            lore.add(ChatColor.GRAY + "Postęp: " + (contract.progress >= contract.amount ? ChatColor.GREEN : ChatColor.YELLOW)
+                    + Math.min(contract.progress, contract.amount) + ChatColor.GRAY + "/" + contract.amount);
             lore.add("");
             lore.add(ChatColor.GOLD + "Nagroda: " + template.stars() + " ★");
-            lore.add(ChatColor.GREEN + "+" + template.xp() + " XP");
-            BookReward bookReward = BOOK_REWARDS.get(template.id());
-            if (bookReward != null) {
-                lore.add(ChatColor.LIGHT_PURPLE + "Księga: " + enchantmentName(bookReward.enchantment())
-                        + " " + roman(bookReward.level()));
-            }
+            lore.add(ChatColor.GREEN + "+" + contract.xp + " XP");
+            if (contract.bookReward != null) lore.add(ChatColor.LIGHT_PURPLE + "Księga: "
+                    + enchantmentName(contract.bookReward.enchantment()) + " " + roman(contract.bookReward.level()));
+            else lore.add(ChatColor.GRAY + "Dodatkowa księga: brak");
             inventory.setItem(infoSlots[index], item(icon, ChatColor.GOLD + template.name(), lore));
 
             if (contract.claimed) {
                 inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.DARK_GRAY + "ODEBRANO",
                         List.of(ChatColor.GRAY + "Ten kontrakt je już rozliczony.")));
-            } else if (contract.progress >= template.amount()) {
+            } else if (contract.progress >= contract.amount) {
                 inventory.setItem(claimSlots[index], item(Material.LIME_DYE, ChatColor.GREEN + "ODBIERZ NAGRODĘ",
                         List.of(ChatColor.GRAY + "Kliknij, coby odebrać zapłatę.",
-                                ChatColor.GOLD.toString() + template.stars() + " ★", ChatColor.GREEN.toString() + template.xp() + " XP",
-                                BOOK_REWARDS.containsKey(template.id())
-                                        ? ChatColor.LIGHT_PURPLE + "Księga zaklęć: " + enchantmentName(BOOK_REWARDS.get(template.id()).enchantment())
-                                                + " " + roman(BOOK_REWARDS.get(template.id()).level())
-                                        : ChatColor.GRAY + "Dodatkowa nagroda: brak")));
+                                ChatColor.GOLD.toString() + template.stars() + " ★", ChatColor.GREEN.toString() + contract.xp + " XP",
+                                contract.bookReward != null
+                                        ? ChatColor.LIGHT_PURPLE + "Księga: " + enchantmentName(contract.bookReward.enchantment())
+                                                + " " + roman(contract.bookReward.level())
+                                        : ChatColor.GRAY + "Dodatkowa księga: brak")));
             } else {
                 inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.RED + "JESZCZE NIE GOTOWE",
-                        List.of(ChatColor.GRAY + "Wróć, jak bydzie " + template.amount() + " ubitych.")));
+                        List.of(ChatColor.GRAY + "Wróć, jak bydzie " + contract.amount + " ubitych.")));
             }
         }
         player.openInventory(inventory);
@@ -581,7 +611,7 @@ public final class GerwantNpcSystem implements Listener {
             open(player);
             return;
         }
-        if (contract.progress < contract.template.amount()) {
+        if (contract.progress < contract.amount) {
             say(player, "Jeszcze robota niy skończōno. " + contract.progress + " z " + contract.template.amount() + ". Do mie wrōć, jak bydzie gotowe.");
             open(player);
             return;
@@ -602,10 +632,9 @@ public final class GerwantNpcSystem implements Listener {
             player.sendMessage(ChatColor.RED + "Nie udało się odebrać nagrody. Spróbuj ponownie.");
             return;
         }
-        player.giveExp(contract.template.xp());
-        BookReward bookReward = BOOK_REWARDS.get(contract.template.id());
-        if (bookReward != null) {
-            ItemStack book = enchantedBook(bookReward);
+        player.giveExp(contract.xp);
+        if (contract.bookReward != null) {
+            ItemStack book = enchantedBook(contract.bookReward);
             if (book != null) {
                 Map<Integer, ItemStack> overflow = player.getInventory().addItem(book);
                 overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
