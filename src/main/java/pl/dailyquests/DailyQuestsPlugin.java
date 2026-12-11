@@ -1870,7 +1870,35 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             updateEvent(e.getPlayer(), task, "SHEAR", Material.WHITE_WOOL.name(), wool);
         }
     }
-    @EventHandler public void onAnvil(InventoryClickEvent e){if(e.isCancelled()||!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()!=2)return;if(e.getView().getType()==InventoryType.ANVIL){updateWeekly(p,"ANVIL","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"ANVIL","ANY",1);}if(e.getView().getType()==InventoryType.MERCHANT){updateWeekly(p,"TRADE","ANY",1);for(Task t:ensureTasks(p))updateEvent(p,t,"TRADE","ANY",1);}}
+    @EventHandler
+    public void onAnvilAndMerchantResult(InventoryClickEvent event) {
+        if (event.isCancelled() || !(event.getWhoClicked() instanceof Player player)
+                || event.getRawSlot() != 2) return;
+
+        if (event.getView().getType() == InventoryType.ANVIL) {
+            updateWeekly(player, "ANVIL", "ANY", 1);
+            for (Task task : ensureTasks(player)) updateEvent(player, task, "ANVIL", "ANY", 1);
+            return;
+        }
+
+        if (event.getView().getType() != InventoryType.MERCHANT
+                || !(event.getView().getTopInventory() instanceof MerchantInventory merchant)) return;
+
+        // Zwykłe kliknięcie i shift-click przechodzą przez ten sam slot wyniku.
+        // Liczymy faktycznie wykonane transakcje po obsłużeniu kliknięcia przez serwer,
+        // ponieważ shift-click może wykonać kilka wymian w jednym evencie.
+        MerchantRecipe selected = merchant.getSelectedRecipe();
+        if (selected == null) return;
+        int usesBefore = selected.getUses();
+        Bukkit.getScheduler().runTask(this, () -> {
+            int completedTrades = Math.max(0, selected.getUses() - usesBefore);
+            if (completedTrades == 0 || !player.isOnline()) return;
+            updateWeekly(player, "TRADE", "ANY", completedTrades);
+            for (Task task : ensureTasks(player)) {
+                updateEvent(player, task, "TRADE", "ANY", completedTrades);
+            }
+        });
+    }
     private boolean movementDimensionMatches(Task task, World world, String movementType) {
         if (!"NETHER".equals(task.dimension)) return true;
         if (!"WALK".equals(movementType) && !"SWIM".equals(movementType)
