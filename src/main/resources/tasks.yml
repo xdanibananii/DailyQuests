@@ -2318,7 +2318,7 @@ tasks:
         amount: 8
   combo_miner_and_smith:
     name: "&6Górnik i kowal"
-    description: "&7Wydobądź 20 rud żelaza i wytwórz 4 żelazne kilofy"
+    description: "&7Wydobądź 20 złóż żelaza i wytwórz 4 żelazne kilofy"
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
