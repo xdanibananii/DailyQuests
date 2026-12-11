@@ -21,6 +21,8 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.sql.*;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public final class CrateSystem implements Listener {
@@ -47,9 +49,9 @@ public final class CrateSystem implements Listener {
         this.plugin = plugin;
         this.crateKey = new NamespacedKey(plugin, "dq_crate_button");
         File rewardsFile = new File(plugin.getDataFolder(), "rewards.yml");
-        boolean hadValidRewards = rewardsFile.exists()
-                && hasValidRewardPool(YamlConfiguration.loadConfiguration(rewardsFile));
+        boolean hadExistingRewards = rewardsFile.exists();
         plugin.saveResource("rewards.yml", false);
+        if (hadExistingRewards) migratePristineDefaultRewards(rewardsFile);
         balanceExistingRewards();
         fixExistingRewardLanguage();
         this.db = plugin.database();
@@ -100,6 +102,29 @@ public final class CrateSystem implements Listener {
             if (changed > 0) plugin.getLogger().info("Poprawiono nazwy i opisy nagród w rewards.yml (" + changed + " zmian).");
         } catch (java.io.IOException ex) {
             plugin.getLogger().warning("Nie udało się poprawić języka nagród w rewards.yml: " + ex.getMessage());
+        }
+    }
+
+    private void migratePristineDefaultRewards(File file) {
+        File marker = new File(plugin.getDataFolder(), "crate-reward-balance-v2.done");
+        if (marker.exists()) return;
+        try {
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            digest.update(("blob " + bytes.length + "\0").getBytes(StandardCharsets.UTF_8));
+            String blobSha = HexFormat.of().formatHex(digest.digest(bytes));
+            // Aktualizujemy wyłącznie nietknięty, domyślny plik z poprzedniej wersji.
+            // Każdy plik zmodyfikowany przez administratora zostaje bez zmian.
+            if ("c466ce65966b7fd31c12811d8cce407281142bfb".equals(blobSha)) {
+                File backup = new File(plugin.getDataFolder(), "rewards.yml.pre-balance-v2.bak");
+                if (!backup.exists()) Files.copy(file.toPath(), backup.toPath());
+                plugin.saveResource("rewards.yml", true);
+                plugin.getLogger().info("Zaktualizowano domyślną pulę nagród skrzynek. Kopia poprzedniego pliku: "
+                        + backup.getName());
+            }
+            marker.createNewFile();
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Nie udało się bezpiecznie zmigrować domyślnej puli nagród: " + ex.getMessage());
         }
     }
 
