@@ -23,6 +23,9 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.profile.PlayerProfile;
+import org.bukkit.profile.PlayerTextures;
 import org.bukkit.potion.PotionType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -1518,7 +1521,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             ChatColor nameColor=t.claimed?ChatColor.GREEN:t.progress>=t.amount?ChatColor.GOLD:ChatColor.WHITE;
             Material displayIcon=t.claimed?Material.PLAYER_HEAD:icon;
             if(t.claimed) lore.add(ChatColor.GREEN+"✔ Zadanie zaliczone i nagroda odebrana");
-            ItemStack taskItem=make(displayIcon,nameColor+t.name,lore);
+            ItemStack taskItem=t.claimed
+                    ? claimedTaskHead(nameColor+t.name,lore)
+                    : make(displayIcon,nameColor+t.name,lore);
             if((rewardMaterial!=null && !t.rewardItem.isBlank()) || !t.target.equals("ANY")) {
                 List<Component> translatedLore=new ArrayList<>();
                 String rewardPrefix=ChatColor.AQUA+"✦ "+t.itemAmount+"x "+rewardLabel;
@@ -1628,6 +1633,16 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             default -> material(t.target);
         };
         return icon == null || !icon.isItem() ? fallback : icon;
+    }
+    private ItemStack claimedTaskHead(String name,List<String> lore){
+        ItemStack item=make(Material.PLAYER_HEAD,name,lore);
+        SkullMeta meta=(SkullMeta)item.getItemMeta();
+        PlayerProfile profile=Bukkit.createProfile(UUID.fromString("81e9cb25-3fc3-4b41-8fa6-536bf143d560"));
+        PlayerTextures textures=profile.getTextures();
+        textures.setSkin(java.net.URI.create("https://textures.minecraft.net/texture/4312ca4632def5ffaf2eb0d9d7cc7b55a50ce3920d90372aab140781f5dfbc4"));
+        meta.setPlayerProfile(profile);
+        item.setItemMeta(meta);
+        return item;
     }
     private ItemStack make(Material mat,String name,List<String> lore){
         ItemStack item=new ItemStack(mat);ItemMeta meta=item.getItemMeta();meta.setDisplayName(name);meta.setLore(lore);item.setItemMeta(meta);return item;
