@@ -130,13 +130,6 @@ contracts:
     amount: 32
     reward-stars: 5
     reward-xp: 190
-  leather_for_saddler:
-    name: "&6Skóra dla rymarza"
-    description: "&7Rymarz naprawia siodła i uprzęże. Potrzebuje dużej partii dobrej skóry."
-    item: LEATHER
-    amount: 24
-    reward-stars: 6
-    reward-xp: 220
   feathers_for_fletcher:
     name: "&6Pióra dla łuczarza"
     description: "&7Łuczarz przygotowuje zapas strzał dla straży. Brakuje mu piór."
@@ -158,13 +151,6 @@ contracts:
     amount: 48
     reward-stars: 5
     reward-xp: 190
-  gold_for_jeweler:
-    name: "&6Złoto dla jubilera"
-    description: "&7Jubiler dostał zlecenie na ozdobny medalion. Potrzebuje sztabek złota."
-    item: GOLD_INGOT
-    amount: 12
-    reward-stars: 7
-    reward-xp: 260
   redstone_for_engineer:
     name: "&6Redstone dla konstruktora"
     description: "&7Mechanik buduje zegarową bramę. Bez redstone'u nie uruchomi mechanizmu."
@@ -284,13 +270,6 @@ contracts:
     amount: 24
     reward-stars: 4
     reward-xp: 160
-  fish_for_cook:
-    name: "&6Ryby dla kucharza"
-    description: "&7Kucharz chce podać dziś świeżą rybę. Dostarcz mu zapas dorsza."
-    item: COD
-    amount: 24
-    reward-stars: 5
-    reward-xp: 190
   salmon_for_inn:
     name: "&6Łosoś dla karczmarza"
     description: "&7Karczmarz obiecał gościom wyjątkową kolację. Pomóż mu zdobyć łososia."
@@ -359,22 +338,6 @@ contracts:
     amount: 48
     reward-stars: 7
     reward-xp: 270
-  ancient_debris_for_smith:
-    dimension: NETHER
-    name: "&6Pradawne zgliszcza"
-    description: "&7Kowal marzy o wykuciu legendarnego stopu. Przynieś mu pradawne zgliszcza."
-    item: ANCIENT_DEBRIS
-    amount: 2
-    reward-stars: 10
-    reward-xp: 420
-  ender_pearls_for_portal:
-    dimension: OVERWORLD
-    name: "&6Perły do portalu"
-    description: "&7Badacze próbują ustabilizować portal. Potrzebują pereł Endermana."
-    item: ENDER_PEARL
-    amount: 12
-    reward-stars: 8
-    reward-xp: 300
   chorus_for_cook:
     dimension: END
     name: "&6Owoce z krańca"
@@ -420,15 +383,6 @@ contracts:
     amount: 24
     reward-stars: 7
     reward-xp: 280
-  netherite_scrap_for_master:
-    dimension: NETHER
-    name: "&6Netherit dla mistrza"
-    description: "&7Mam pewien ambitny plan. Potrzebuję skrawków netheritu, a zapłata będzie odpowiednia."
-    item: NETHERITE_SCRAP
-    amount: 4
-    reward-stars: 10
-    reward-xp: 450
-
   cooked_meals:
     name: "&6Zapasy dla gospody"
     description: "&7Kucharz przygotowuje wielką ucztę. Potrzebuje porcji dobrze wypieczonego mięsa."
@@ -641,13 +595,6 @@ contracts:
     amount: 24
     reward-stars: 5
     reward-xp: 190
-  paper_for_librarian:
-    name: "&fPapier do archiwum"
-    description: "&7Bibliotekarz porządkuje stare zapiski i potrzebuje papieru na nowe katalogi."
-    item: PAPER
-    amount: 64
-    reward-stars: 5
-    reward-xp: 190
   bookshelves_for_academy:
     name: "&6Regały do akademii"
     description: "&7Akademia rozbudowuje salę naukową. Dostarcz gotowe regały."
@@ -753,13 +700,6 @@ contracts:
     amount: 4
     reward-stars: 10
     reward-xp: 420
-  nautilus_shells_for_captain:
-    name: "&bMuszle dla kapitana"
-    description: "&7Kapitan kolekcjonuje rzadkie skarby morza. Przynieś mu muszle łodzika."
-    item: NAUTILUS_SHELL
-    amount: 5
-    reward-stars: 9
-    reward-xp: 350
   turtle_eggs_for_naturalist:
     name: "&eJaja żółwi dla badacza"
     description: "&7Przyrodnik prowadzi obserwacje żółwi. Potrzebuje jaj do bezpiecznego transportu."
