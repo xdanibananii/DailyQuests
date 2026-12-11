@@ -156,6 +156,9 @@ public final class CrateSystem implements Listener {
 
         File oddsMarker = new File(plugin.getDataFolder(), "crate-odds-v7.done");
         if (!oddsMarker.exists()) {
+            // Nowe wagi stosujemy wyłącznie do niezmodyfikowanego pliku domyślnego.
+            // Konfiguracje administratorów zachowują własne wagi i proporcje.
+            if (isCurrentDefaultRewards(file)) {
             Map<String, Integer> tierTotals = Map.of(
                     "COMMON", 6000,
                     "UNCOMMON", 2500,
@@ -184,10 +187,14 @@ public final class CrateSystem implements Listener {
             }
             try {
                 yaml.save(file);
-                if (oddsMarker.createNewFile()) {
-                }
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać nowych szans nagród: " + ex.getMessage());
+            }
+            }
+            try {
+                oddsMarker.createNewFile();
+            } catch (java.io.IOException ex) {
+                plugin.getLogger().warning("Nie udało się zapisać znacznika migracji szans nagród: " + ex.getMessage());
             }
         }
 
@@ -197,6 +204,19 @@ public final class CrateSystem implements Listener {
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać znacznika walidacji nagród: " + ex.getMessage());
             }
+        }
+    }
+
+    private boolean isCurrentDefaultRewards(File file) {
+        try {
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            digest.update(("blob " + bytes.length + "\0").getBytes(StandardCharsets.UTF_8));
+            String blobSha = HexFormat.of().formatHex(digest.digest(bytes));
+            return "e7662b871c6bb10c5dd7f2b12ae2c546fbc56232".equals(blobSha);
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Nie udało się zweryfikować domyślnego rewards.yml: " + ex.getMessage());
+            return false;
         }
     }
 
