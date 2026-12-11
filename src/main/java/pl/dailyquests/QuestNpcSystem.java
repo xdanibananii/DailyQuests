@@ -138,13 +138,29 @@ public final class QuestNpcSystem implements Listener {
         int added = 0;
         int metadataUpdated = 0;
         int removedShieldContracts = 0;
-        // Usuń także stare wpisy z istniejącego npc_quests.yml, aby kontrakty
-        // z tarczami i łuskami żółwia nie wracały po aktualizacji pluginu.
+        int removedDuplicateContracts = 0;
+        int removedNetheriteContracts = 0;
+        Set<String> duplicateContractIds = Set.of(
+                "leather_for_saddler",
+                "fish_for_cook",
+                "ender_pearls_for_portal",
+                "gold_for_jeweler",
+                "paper_for_librarian",
+                "nautilus_shells_for_captain"
+        );
+        // Usuń niechciane wpisy także z istniejących konfiguracji serwerów.
+        // Zachowaj pozostałe własne kontrakty administratora.
         for (String id : new ArrayList<>(existing.getKeys(false))) {
             String item = existing.getString(id + ".item", "").toUpperCase(Locale.ROOT);
             if ("SHIELD".equals(item) || "TURTLE_SCUTE".equals(item) || "SCUTE".equals(item)) {
                 existing.set(id, null);
                 removedShieldContracts++;
+            } else if (duplicateContractIds.contains(id)) {
+                existing.set(id, null);
+                removedDuplicateContracts++;
+            } else if ("ANCIENT_DEBRIS".equals(item) || "NETHERITE_SCRAP".equals(item)) {
+                existing.set(id, null);
+                removedNetheriteContracts++;
             }
         }
         for (String id : defaultContracts.getKeys(false)) {
@@ -173,10 +189,16 @@ public final class QuestNpcSystem implements Listener {
                 metadataUpdated++;
             }
         }
-        if (added > 0 || metadataUpdated > 0 || removedShieldContracts > 0) {
+        if (added > 0 || metadataUpdated > 0 || removedShieldContracts > 0
+                || removedDuplicateContracts > 0 || removedNetheriteContracts > 0) {
             try {
                 current.save(questsFile);
-                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + added + ", usunięto kontrakty tarczowe " + removedShieldContracts + ", uzupełniono metadane " + metadataUpdated + "; pozostałe własne wpisy zachowano.");
+                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + added
+                        + ", usunięto kontrakty tarczowe " + removedShieldContracts
+                        + ", duplikaty " + removedDuplicateContracts
+                        + ", kontrakty netheritowe " + removedNetheriteContracts
+                        + ", uzupełniono metadane " + metadataUpdated
+                        + "; pozostałe własne wpisy zachowano.");
             } catch (java.io.IOException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać nowych kontraktów: " + ex.getMessage());
             }
