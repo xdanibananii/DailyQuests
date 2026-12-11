@@ -28,7 +28,7 @@ tasks:
     reward-item-amount: 9
   break_coal:
     name: "&6There and Back Again"
-    description: "&7Wydobądź 24 rudy węgla"
+    description: "&7Wydobądź 24 złoża węgla"
     difficulty: EASY
     type: BREAK
     target: COAL_ORE
@@ -38,7 +38,7 @@ tasks:
     reward-item-amount: 18
   break_iron:
     name: "&fIron Man"
-    description: "&7Wydobądź 12 rud żelaza"
+    description: "&7Wydobądź 12 złóż żelaza"
     difficulty: EASY
     type: BREAK
     target: IRON_ORE
@@ -139,7 +139,7 @@ tasks:
 
   break_diamond:
     name: "&bDiamentowa gorączka"
-    description: "&7Wydobądź 5 rud diamentu"
+    description: "&7Wydobądź 5 złóż diamentu"
     difficulty: MEDIUM
     type: BREAK
     target: DIAMOND_ORE
@@ -202,7 +202,7 @@ tasks:
   # Midgame — zadania Overworld bez wymagań Netheru i Endu
   mid_sculk_sensors:
     name: "&5Cichy sygnał"
-    description: "&7Zniszcz 6 czujników sculku"
+    description: "&7Zniszcz 6 sculkowych czujników"
     difficulty: HARD
     type: BREAK
     dimension: OVERWORLD
@@ -257,7 +257,7 @@ tasks:
     reward-item-amount: 1
   mid_conduit:
     name: "&3Serce oceanu"
-    description: "&7Wytwórz kanał"
+    description: "&7Wytwórz Przewodnię"
     difficulty: HARD
     type: CRAFT
     dimension: OVERWORLD
@@ -301,7 +301,7 @@ tasks:
     reward-item-amount: 9
   mid_turtle_helmet:
     name: "&3Żółwi rycerz"
-    description: "&7Wytwórz hełm żółwia"
+    description: "&7Wytwórz żółwią skorupę"
     difficulty: HARD
     type: CRAFT
     dimension: OVERWORLD
@@ -372,7 +372,7 @@ tasks:
   # Nether — dostępne po /dq nether
   nether_quartz:
     name: "&fBiały pył"
-    description: "&7Wydobądź 48 rud kwarcu w Netherze"
+    description: "&7Wydobądź 48 złóż netherowego kwarcu"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -383,7 +383,7 @@ tasks:
     reward-item-amount: 28
   nether_gold:
     name: "&6Gorączka złota"
-    description: "&7Wydobądź 24 rudy złota Netheru"
+    description: "&7Wydobądź 24 netherowe złoża złota"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -474,7 +474,7 @@ tasks:
     reward-item-amount: 28
   nether_gilded_blackstone:
     name: "&6Złoto w czarnym kamieniu"
-    description: "&7Wydobądź 12 bloków pozłacanego czernitu"
+    description: "&7Wydobądź 12 bloków złoconego czernitu"
     difficulty: HARD
     type: BREAK
     dimension: NETHER
@@ -551,7 +551,7 @@ tasks:
     reward-item-amount: 18
   nether_shroomlight:
     name: "&eŚwiatło w ciemności"
-    description: "&7Zbierz 24 bloki grzybni świetlnej"
+    description: "&7Zbierz 24 światłogrzyby"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -716,7 +716,7 @@ tasks:
     reward-item-amount: 6
   break_copper:
     name: "&aMiedziana żyła"
-    description: "&7Wydobądź 20 rud miedzi"
+    description: "&7Wydobądź 20 złóż miedzi"
     difficulty: EASY
     type: BREAK
     target: COPPER_ORE
@@ -726,7 +726,7 @@ tasks:
     reward-item-amount: 14
   break_gold:
     name: "&eZłota żyła"
-    description: "&7Wydobądź 10 rud złota"
+    description: "&7Wydobądź 10 złóż złota"
     difficulty: MEDIUM
     type: BREAK
     target: GOLD_ORE
@@ -736,7 +736,7 @@ tasks:
     reward-item-amount: 7
   break_redstone:
     name: "&eEnergia pod ziemią"
-    description: "&7Wydobądź 24 rudy redstone"
+    description: "&7Wydobądź 24 złoża redstone"
     difficulty: MEDIUM
     type: BREAK
     target: REDSTONE_ORE
@@ -1898,7 +1898,7 @@ tasks:
     reward-item-amount: 9
   break_dripstone:
     name: "&6Jaskiniowy stalaktyt"
-    description: "&7Zbierz 24 bloki naciekowe"
+    description: "&7Zbierz 24 bloki nacieku"
     difficulty: MEDIUM
     type: BREAK
     target: DRIPSTONE_BLOCK
@@ -1908,7 +1908,7 @@ tasks:
     reward-item-amount: 14
   break_glow_lichen:
     name: "&aŚwietlisty ślad"
-    description: "&7Zniszcz 32 porosty jaskiniowe"
+    description: "&7Zniszcz 32 świecące porosty"
     difficulty: EASY
     type: BREAK
     target: GLOW_LICHEN
@@ -2198,7 +2198,7 @@ tasks:
   # Nowe wyzwania — urozmaicenie i nagrody midgame
   medium_mine_lapis:
     name: "&9Błękitna żyła"
-    description: "&7Wydobądź 18 rud lazurytu"
+    description: "&7Wydobądź 18 złóż lazurytu"
     difficulty: MEDIUM
     type: BREAK
     dimension: OVERWORLD
@@ -2328,7 +2328,7 @@ tasks:
     reward-item-amount: 18
     combo:
       mine:
-        label: "&7Wydobądź rudy żelaza"
+        label: "&7Wydobądź złoża żelaza"
         type: BREAK
         target: IRON_ORE
         amount: 20
@@ -2424,7 +2424,7 @@ tasks:
         amount: 4
   combo_cave_explorer:
     name: "&8Kartograf jaskiń"
-    description: "&7Wydobądź 20 węgla i 12 rud żelaza"
+    description: "&7Wydobądź 20 węgla i 12 złóż żelaza"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2439,7 +2439,7 @@ tasks:
         target: COAL_ORE
         amount: 20
       iron:
-        label: "&fWydobądź rudy żelaza"
+        label: "&fWydobądź złoża żelaza"
         type: BREAK
         target: IRON_ORE
         amount: 12
@@ -2466,7 +2466,7 @@ tasks:
         amount: 32
   combo_bastion_looter:
     name: "&6Łupieżca Netheru"
-    description: "&7Zbierz 12 bloków pozłacanego czernitu i pokonaj 4 pigliny"
+    description: "&7Zbierz 12 bloków złoconego czernitu i pokonaj 4 pigliny"
     difficulty: HARD
     type: COMBO
     dimension: NETHER
@@ -2476,7 +2476,7 @@ tasks:
     reward-item-amount: 12
     combo:
       gilded:
-        label: "&6Zbierz pozłacany czernit"
+        label: "&6Zbierz złocony czernit"
         type: BREAK
         target: GILDED_BLACKSTONE
         amount: 12
@@ -2488,7 +2488,7 @@ tasks:
 # Rozszerzona pula Endu — nowe wyzwania
   end_chorus_plant:
     name: "&dPlony pustki"
-    description: "&7Zniszcz 64 bloki rośliny refrenusu"
+    description: "&7Zniszcz 64 łodygi refrenusu"
     difficulty: HARD
     type: BREAK
     dimension: THE_END
