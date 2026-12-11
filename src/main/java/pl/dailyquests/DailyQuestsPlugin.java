@@ -1,5 +1,7 @@
 package pl.dailyquests;
 
+import io.papermc.paper.event.player.PlayerTradeEvent;
+
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -1871,33 +1873,23 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
     @EventHandler
-    public void onAnvilAndMerchantResult(InventoryClickEvent event) {
+    public void onAnvilResult(InventoryClickEvent event) {
         if (event.isCancelled() || !(event.getWhoClicked() instanceof Player player)
-                || event.getRawSlot() != 2) return;
+                || event.getRawSlot() != 2 || event.getView().getType() != InventoryType.ANVIL) return;
+        updateWeekly(player, "ANVIL", "ANY", 1);
+        for (Task task : ensureTasks(player)) updateEvent(player, task, "ANVIL", "ANY", 1);
+    }
 
-        if (event.getView().getType() == InventoryType.ANVIL) {
-            updateWeekly(player, "ANVIL", "ANY", 1);
-            for (Task task : ensureTasks(player)) updateEvent(player, task, "ANVIL", "ANY", 1);
-            return;
+    @EventHandler
+    public void onPlayerTrade(PlayerTradeEvent event) {
+        if (event.isCancelled()) return;
+        Player player = event.getPlayer();
+        // Paper emituje zdarzenie dla wykonanej transakcji; shift-click, który
+        // realizuje kilka wymian, przechodzi przez ten handler dla każdej z nich.
+        updateWeekly(player, "TRADE", "ANY", 1);
+        for (Task task : ensureTasks(player)) {
+            updateEvent(player, task, "TRADE", "ANY", 1);
         }
-
-        if (event.getView().getType() != InventoryType.MERCHANT
-                || !(event.getView().getTopInventory() instanceof MerchantInventory merchant)) return;
-
-        // Zwykłe kliknięcie i shift-click przechodzą przez ten sam slot wyniku.
-        // Liczymy faktycznie wykonane transakcje po obsłużeniu kliknięcia przez serwer,
-        // ponieważ shift-click może wykonać kilka wymian w jednym evencie.
-        MerchantRecipe selected = merchant.getSelectedRecipe();
-        if (selected == null) return;
-        int usesBefore = selected.getUses();
-        Bukkit.getScheduler().runTask(this, () -> {
-            int completedTrades = Math.max(0, selected.getUses() - usesBefore);
-            if (completedTrades == 0 || !player.isOnline()) return;
-            updateWeekly(player, "TRADE", "ANY", completedTrades);
-            for (Task task : ensureTasks(player)) {
-                updateEvent(player, task, "TRADE", "ANY", completedTrades);
-            }
-        });
     }
     private boolean movementDimensionMatches(Task task, World world, String movementType) {
         if (!"NETHER".equals(task.dimension)) return true;
