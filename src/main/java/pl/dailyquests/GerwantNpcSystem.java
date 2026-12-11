@@ -257,9 +257,9 @@ public final class GerwantNpcSystem implements Listener {
 
     @EventHandler
     public void onNpcMount(EntityMountEvent event) {
-        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        // getEntity() to pasażer, a getMount() to encja, na którą próbuje wsiąść.
+        if (!event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        if (event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
     }
 
     @EventHandler
