@@ -1880,7 +1880,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         for (Task task : ensureTasks(player)) updateEvent(player, task, "ANVIL", "ANY", 1);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerTrade(PlayerTradeEvent event) {
         if (event.isCancelled()) return;
         Player player = event.getPlayer();
