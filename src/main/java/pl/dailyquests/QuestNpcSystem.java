@@ -87,6 +87,10 @@ public final class QuestNpcSystem implements Listener {
                 st.executeUpdate("DROP TABLE npc_contracts_legacy");
             }
             st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS npc_contracts_unique_quest ON npc_contracts(uuid,day,quest_id)");
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS npc_contract_history (uuid TEXT NOT NULL, day TEXT NOT NULL, quest_id TEXT NOT NULL, PRIMARY KEY(uuid,day,quest_id))");
+            st.executeUpdate("INSERT OR IGNORE INTO npc_contract_history SELECT uuid,day,quest_id FROM npc_contracts");
+            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_insert AFTER INSERT ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
+            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_update AFTER UPDATE OF quest_id ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history VALUES(OLD.uuid,OLD.day,OLD.quest_id); INSERT OR IGNORE INTO npc_contract_history VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
         } catch (SQLException ex) {
             plugin.getLogger().severe("Nie mozna utworzyc tabeli kontraktow NPC: " + ex.getMessage());
         }
@@ -275,7 +279,7 @@ public final class QuestNpcSystem implements Listener {
         assigned.values().forEach(contract -> assignedIds.add(contract.id));
         Set<String> recentlyAssigned = new HashSet<>();
         try (PreparedStatement history = db.prepareStatement(
-                "SELECT DISTINCT quest_id FROM npc_contracts WHERE uuid=? AND day>=date(?, '-30 days')")) {
+                "SELECT DISTINCT quest_id FROM npc_contract_history WHERE uuid=? AND day>=date(?, '-7 days')")) {
             history.setString(1, uuid.toString());
             history.setString(2, day);
             try (ResultSet rows = history.executeQuery()) {
@@ -292,14 +296,6 @@ public final class QuestNpcSystem implements Listener {
                     || assignedIds.contains(id) || recentlyAssigned.contains(id);
         });
         Collections.shuffle(candidates);
-        if (candidates.size() < 3 - assigned.size()) {
-            candidates = new ArrayList<>(pool.getKeys(false));
-            candidates.removeIf(id -> {
-                Contract contract = readContract(id);
-                return contract == null || !plugin.isDimensionEnabled(contract.dimension) || assignedIds.contains(id);
-            });
-            Collections.shuffle(candidates);
-        }
 
         for (int slot = 0; slot < 3; slot++) {
             if (assigned.containsKey(slot) || candidates.isEmpty()) continue;
@@ -580,13 +576,12 @@ public final class QuestNpcSystem implements Listener {
         ConfigurationSection pool = quests().getConfigurationSection("contracts"); if (pool == null) return;
         Set<String> used = new HashSet<>(); for (Contract c : currentContracts) if (c.slot != slot) used.add(c.id);
         Set<String> recent = new HashSet<>();
-        try (PreparedStatement history = db.prepareStatement("SELECT DISTINCT quest_id FROM npc_contracts WHERE uuid=? AND day>=date(?, '-30 days')")) {
+        try (PreparedStatement history = db.prepareStatement("SELECT DISTINCT quest_id FROM npc_contract_history WHERE uuid=? AND day>=date(?, '-7 days')")) {
             history.setString(1, player.getUniqueId().toString()); history.setString(2, today());
             try (ResultSet rows = history.executeQuery()) { while (rows.next()) recent.add(rows.getString(1)); }
         } catch (SQLException ex) { plugin.getLogger().warning("Błąd odczytu historii kontraktów: " + ex.getMessage()); }
         List<String> candidates = new ArrayList<>(pool.getKeys(false));
         candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id) || recent.contains(id); });
-        if (candidates.isEmpty()) { candidates = new ArrayList<>(pool.getKeys(false)); candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id); }); }
         if (candidates.isEmpty()) { say(player, "Nie mam teraz innego zlecenia."); open(player, currentContracts); return; }
         if (player.getLevel() < 10) { say(player, "Do ponownego losowania potrzebujesz 10 poziomów doświadczenia."); open(player, currentContracts); return; }
         Collections.shuffle(candidates);
