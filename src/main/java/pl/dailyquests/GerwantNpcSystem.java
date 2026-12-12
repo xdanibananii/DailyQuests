@@ -517,10 +517,12 @@ public final class GerwantNpcSystem implements Listener {
                 case 1 -> 18 + roll.nextInt(13);
                 case 2 -> 28 + roll.nextInt(18);
                 case 3 -> 42 + roll.nextInt(24);
-                case 4 -> 60 + roll.nextInt(31);
+                // Vindicator: 51-91 XP per mob, so 5 = 255-455 XP and 10 = 510-910 XP.
+                case 4 -> 51 + roll.nextInt(41);
                 default -> 85 + roll.nextInt(46);
             };
-            this.xp = Math.max(80, (int) Math.round(amount * perMob * (0.85 + roll.nextDouble() * 0.40)));
+            double rewardVariance = tier == 4 ? 1.0 : 0.85 + roll.nextDouble() * 0.40;
+            this.xp = Math.max(80, (int) Math.round(amount * perMob * rewardVariance));
             int chance = switch (tier) { case 1 -> 12; case 2 -> 22; case 3 -> 38; case 4 -> 55; default -> 72; };
             chance = Math.min(85, chance + Math.max(0, amount - min) * 2);
             if (roll.nextInt(100) >= chance) this.bookReward = null;
