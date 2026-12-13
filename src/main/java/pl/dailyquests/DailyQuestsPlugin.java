@@ -1589,6 +1589,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BOAT" -> "Przepłyń łodzią";
             case "BIOME" -> "Odwiedź różne biomy";
             case "BREW" -> "Odbierz uwarzone mikstury";
+            case "BRUSH" -> "Odkryj znaleziska pędzlem";
             case "GLIDE" -> "Przeleć elytrą";
             case "PLACE" -> "Postaw";
             case "PLANT" -> "Posadź";
@@ -1627,6 +1628,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BOAT" -> Material.OAK_BOAT;
             case "BIOME" -> Material.COMPASS;
             case "BREW" -> Material.BREWING_STAND;
+            case "BRUSH" -> Material.BRUSH;
             case "GLIDE" -> Material.ELYTRA;
             case "PLACE" -> Material.BRICKS;
             case "PLANT" -> Material.WHEAT_SEEDS;
@@ -1755,6 +1757,32 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (!(block.getBlockData() instanceof Ageable crop)) return false;
         return crop.getAge() >= crop.getMaximumAge();
     }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestArchaeology(PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
+                || event.getItem() == null || event.getItem().getType() != Material.BRUSH
+                || event.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
+        Block block = event.getClickedBlock();
+        if (block == null || (block.getType() != Material.SUSPICIOUS_SAND
+                && block.getType() != Material.SUSPICIOUS_GRAVEL)) return;
+        Player player = event.getPlayer();
+        Material original = block.getType();
+        String key = block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
+        if (!pendingArchaeology.add(key)) return;
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            pendingArchaeology.remove(key);
+            if (!player.isOnline() || !block.getChunk().isLoaded()
+                    || player.getWorld() != block.getWorld()
+                    || player.getLocation().distanceSquared(block.getLocation()) > 36) return;
+            Material expected = original == Material.SUSPICIOUS_SAND ? Material.SAND : Material.GRAVEL;
+            if (block.getType() != expected) return;
+            for (Task task : ensureTasks(player)) updateEvent(player, task, "BRUSH", "ANY", 1);
+        }, 10L);
+    }
+
+    private final Set<String> pendingArchaeology = new HashSet<>();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onQuestBlockPlace(BlockPlaceEvent event) {
