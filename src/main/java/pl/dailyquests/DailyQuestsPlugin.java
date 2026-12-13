@@ -130,6 +130,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS player_stats (uuid TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, last_streak_day TEXT NOT NULL DEFAULT '', total_completed INTEGER NOT NULL DEFAULT 0)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS weekly_tasks (uuid TEXT NOT NULL, week TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, challenge_id TEXT NOT NULL DEFAULT '', PRIMARY KEY(uuid,week))");
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
@@ -1586,6 +1587,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "KILL" -> "Pokonaj";
             case "CRAFT" -> "Wytwórz";
             case "BOAT" -> "Przepłyń łodzią";
+            case "BIOME" -> "Odwiedź różne biomy";
             case "GLIDE" -> "Przeleć elytrą";
             case "PLACE" -> "Postaw";
             case "PLANT" -> "Posadź";
@@ -1622,6 +1624,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BREAK" -> Material.IRON_PICKAXE;
             case "CRAFT" -> Material.CRAFTING_TABLE;
             case "BOAT" -> Material.OAK_BOAT;
+            case "BIOME" -> Material.COMPASS;
             case "GLIDE" -> Material.ELYTRA;
             case "PLACE" -> Material.BRICKS;
             case "PLANT" -> Material.WHEAT_SEEDS;
@@ -1942,6 +1945,33 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return world.getEnvironment() == World.Environment.NETHER;
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestBiomeVisit(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        Location to = event.getTo(), from = event.getFrom();
+        if (to == null || event instanceof PlayerTeleportEvent || player.getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
+        if (from.getWorld() == to.getWorld() && from.getBlockX() == to.getBlockX()
+                && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ()) return;
+        String biome = to.getBlock().getBiome().getKey().toString();
+        String dimension = to.getWorld().getEnvironment().name();
+        String key = today() + ":" + dimension + ":" + biome;
+        if (key.equals(lastQuestBiome.put(player.getUniqueId(), key))) return;
+        try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_biome_visits(uuid,day,dimension,biome) VALUES(?,?,?,?)")) {
+            insert.setString(1, player.getUniqueId().toString());
+            insert.setString(2, today());
+            insert.setString(3, dimension);
+            insert.setString(4, biome);
+            if (insert.executeUpdate() == 1) {
+                for (Task task : ensureTasks(player)) updateEvent(player, task, "BIOME", "ANY", 1);
+            }
+        } catch (SQLException ex) {
+            lastQuestBiome.remove(player.getUniqueId());
+            getLogger().warning("Nie udało się zapisać odwiedzonego biomu: " + ex.getMessage());
+        }
+    }
+
+    private final Map<UUID, String> lastQuestBiome = new HashMap<>();
+
     private final Map<UUID, Double> travelQuestRemainder = new HashMap<>();
     private final Map<UUID, String> travelQuestMode = new HashMap<>();
 
@@ -1969,6 +1999,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler public void onQuestTravelQuit(PlayerQuitEvent event) {
         travelQuestRemainder.remove(event.getPlayer().getUniqueId());
         travelQuestMode.remove(event.getPlayer().getUniqueId());
+        lastQuestBiome.remove(event.getPlayer().getUniqueId());
     }
 
     @EventHandler public void onMove(PlayerMoveEvent e){
