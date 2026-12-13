@@ -4375,182 +4375,94 @@ tasks:
     reward-xp: 650
     reward-item: EMERALD
     reward-item-amount: 2
-  diversity_combo_lily_pad_oak_boat_overworld:
-    name: "&dWarsztat: lilie wodne i łodzie"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+  diversity_brew_3:
+    name: "&bUczeń alchemika"
+    description: "&7Odbierz 3 uwarzone mikstury"
+    difficulty: EASY
+    type: BREW
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: ANY
+    amount: 3
+    reward-xp: 250
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_brew_6:
+    name: "&bLaboratorium alchemika"
+    description: "&7Odbierz 6 uwarzonych mikstur"
+    difficulty: MEDIUM
+    type: BREW
+    dimension: OVERWORLD
+    target: ANY
+    amount: 6
+    reward-xp: 400
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_brew_12:
+    name: "&bMistrz eliksirów"
+    description: "&7Odbierz 12 uwarzonych mikstur"
+    difficulty: HARD
+    type: BREW
+    dimension: OVERWORLD
+    target: ANY
+    amount: 12
+    reward-xp: 600
     reward-item: EMERALD
     reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — lilie wodne"
-        type: BREAK
-        target: LILY_PAD
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — łodzie"
-        type: CRAFT
-        target: OAK_BOAT
-        amount: 16
-
-  diversity_combo_guardian_cookie_overworld:
-    name: "&dUzbrojenie osady: strażników i ciastka"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+  diversity_brush_3:
+    name: "&bŚlady przeszłości"
+    description: "&7Odkryj 3 znaleziska pędzlem"
+    difficulty: MEDIUM
+    type: BRUSH
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: ANY
+    amount: 3
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — strażników"
-        type: KILL
-        target: GUARDIAN
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — ciastka"
-        type: CRAFT
-        target: COOKIE
-        amount: 16
-
-  diversity_combo_frog_dried_kelp_overworld:
-    name: "&dŻycie na farmie: żaby i suszone wodorosty"
-    description: "&7Wykonaj oba cele wyprawy"
+    reward-item-amount: 2
+  diversity_brush_8:
+    name: "&bPoszukiwacz historii"
+    description: "&7Odkryj 8 znalezisk pędzlem"
     difficulty: HARD
-    type: COMBO
+    type: BRUSH
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — żaby"
-        type: BREED
-        target: FROG
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — suszone wodorosty"
-        type: EAT
-        target: DRIED_KELP
-        amount: 8
-
-  diversity_combo_lightning_rod_mushroom_stew_overworld:
-    name: "&dZapasy na drogę: piorunochrony i zupę grzybową"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — piorunochrony"
-        type: CRAFT
-        target: LIGHTNING_ROD
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — zupę grzybową"
-        type: EAT
-        target: MUSHROOM_STEW
-        amount: 8
-
-  diversity_combo_crimson_nylium_magma_block_nether:
-    name: "&dWarsztat: szkarłatne nylium i bloki magmy"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: NETHER
-    amount: 2
+    target: ANY
+    amount: 8
     reward-xp: 750
-    reward-item: GOLD_INGOT
+    reward-item: EMERALD
     reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — szkarłatne nylium"
-        type: BREAK
-        target: CRIMSON_NYLIUM
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — bloki magmy"
-        type: CRAFT
-        target: MAGMA_BLOCK
-        amount: 16
-
-  diversity_combo_breeze_honey_block_overworld:
-    name: "&dUzbrojenie osady: wichry i bloki miodu"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+  diversity_music_2:
+    name: "&bMeloman"
+    description: "&7Uruchom 2 różne płyty muzyczne"
+    difficulty: EASY
+    type: MUSIC
     dimension: OVERWORLD
+    target: ANY
     amount: 2
+    reward-xp: 250
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_music_3:
+    name: "&bDJ osady"
+    description: "&7Uruchom 3 różne płyty muzyczne"
+    difficulty: MEDIUM
+    type: MUSIC
+    dimension: OVERWORLD
+    target: ANY
+    amount: 3
+    reward-xp: 350
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_music_5:
+    name: "&bKolekcjoner winyli"
+    description: "&7Uruchom 5 różnych płyt muzycznych"
+    difficulty: HARD
+    type: MUSIC
+    dimension: OVERWORLD
+    target: ANY
+    amount: 5
     reward-xp: 550
     reward-item: EMERALD
     reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — wichry"
-        type: KILL
-        target: BREEZE
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — bloki miodu"
-        type: CRAFT
-        target: HONEY_BLOCK
-        amount: 16
-
-  diversity_combo_turtle_glow_berries_overworld:
-    name: "&dŻycie na farmie: żółwie i świecące jagody"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — żółwie"
-        type: BREED
-        target: TURTLE
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — świecące jagody"
-        type: EAT
-        target: GLOW_BERRIES
-        amount: 8
-
-  diversity_combo_big_dripleaf_bogged_overworld:
-    name: "&dWyprawa: spadkolisty i bagniaki"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — spadkolisty"
-        type: BREAK
-        target: BIG_DRIPLEAF
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — bagniaki"
-        type: KILL
-        target: BOGGED
-        amount: 6
-
   diversity_combo_detector_rail_cooked_rabbit_overworld:
     name: "&dZapasy na drogę: tory z czujnikiem i pieczone króliki"
     description: "&7Wykonaj oba cele wyprawy"
