@@ -1,15 +1,20 @@
-# Weryfikacja kandydata 1.1.23
+# Weryfikacja kandydata 1.1.24
 
 ## Testy automatyczne: 13 grudnia 2026
 
 Środowisko: Java 25, Maven 3.9.9, Paper API `26.3.build.242-stable`, SQLite JDBC 3.50.3.0. Polecenie: `mvn -B clean package`.
 
-**293 testy w 31 zestawach zakończone powodzeniem, bez błędów i pominięć.** Dodano 33 regresje związane ze zgłoszeniem i migracjami tekstów. Usunięto 12 testów wycofanego mechanizmu pochodzenia bloków. `clean package` zakończył się sukcesem; powstał `target/DailyQuests-1.1.23.jar`, zawierający sterownik SQLite, zasób dawnych tekstów v19 i poprawione domyślne opisy. JAR nie zawiera usuniętego trackera ani klas testowych.
+**374 testy w 36 zestawach zakończone powodzeniem, bez błędów i pominięć.** Do 293 regresji poprzedniej wersji dodano 81 testów mechaniki smoka, historii walk, przypisywania obrażeń, trofeów i ustawień HP. `clean package` zakończył się sukcesem; powstał `target/DailyQuests-1.1.24.jar`, zawierający pięć nowych klas mechaniki smoka, sterownik SQLite, zasób dawnych tekstów v19 i poprawione domyślne opisy. JAR nie zawiera usuniętego trackera ani klas testowych. Wersje Maven i plugin.yml są zgodne; w archiwum potwierdzono nowe ustawienia oraz zachowane zasoby migracji.
 
 Zakres poprzedniego audytu 1.1.22 oraz uzupełnienie po próbach użytkownika opisano w [AUDIT.md](AUDIT.md). Wyniki pochodzą z raportów Surefire końcowego lokalnego builda; GitHub Actions należy oceniać dla SHA opublikowanego kandydata.
 
 | Obszar | Testy | Sprawdzane przypadki |
 |---|---:|---|
+| Historia walk smoka | 21 | Poziom per świat, wspólne numery jajek, UUID uczestników, procenty, restart, niezmienny snapshot, jedna śmierć, pending, błędy zapisu/commitu/rollbacku i addytywny schemat. |
+| Cykl walki i dostawa trofeum | 23 | Nowy smok 250 HP po pierwszym zabiciu, częściowe HP po reload/restarcie, DYING, final damage i overkill, regeneracja, późne anulowanie, ponowienie zapisu śmierci, jedno jajko po animacji, chunk, anulowany drop i acknowledgement. |
+| Autorstwo obrażeń | 12 | Gracz/pocisk/TNT, właściciel po wylogowaniu, niepotwierdzony UUID, kryształ bez nearest-player fallback, łóżko i kotwica, dokładny świat/blok/tick oraz anulowanie. |
+| Numerowane jajko | 17 | Pełne lore i tożsamość PDC, data/strefa, postawienie, teleport przez granicę chunków, spadanie, pochodnia, tłok, anulowanie, nowsza operacja na tej samej pozycji i walidacja w SQLite po restarcie. |
+| Ustawienia smoka | 8 | Przyrost liniowy i limit, własne wartości, przepełnienie, ścisła walidacja typów/zakresów, brakujące defaulty i zachowanie ustawień administratora. |
 | Alchemia | 24 | Rzeczywisty transfer, sposoby odbioru, ponowne wkładanie, wieloklik, anulowanie, data, świat i Survival. |
 | Archeologia | 10 | Prawdziwe szczotkowanie, właściwy gracz, brak nagrody za kopanie/pusty drop/anulowanie. |
 | Crafting i kowadło | 19 | Shift, kolejne kliknięcia i refille w jednym ticku, zużycie wejścia, rzeczywisty wynik i koszt kowadła. |
@@ -33,9 +38,17 @@ Zakres poprzedniego audytu 1.1.22 oraz uzupełnienie po próbach użytkownika op
 | Mapy i skarby | 13 | DoubleChest/hopper/ownership, discovery, close/clear, świeży BlockState bez starego inventory, błąd DB, world border, renderer i mount. |
 | Dostawa świata/ekwipunku | 15 | Rezerwacja SQL, dokładne metadane, częściowa zapłata/overflow, anulowany drop, commit/rollback/cleanup i cudza transakcja. |
 
-Porównanie nazw w zasobach z rzeczywistym API potwierdza istniejące materiały i typy encji. Pula ma 547 definicji, 544 aktywne zadania, 139 COMBO oraz 250 kontraktów. Wszystkie wcześniejsze ID są zachowane; `CHAIN` i `SCUTE` są normalizowane do aktualnych identyfikatorów. Porównanie pełnego tasks.yml z poprzednim commitem potwierdza 399 zmian wyłącznie tekstowych w 260 zadaniach. Zasób v19 rozpoznaje 615 dawnych pól, w tym 216 starszych angielskich etykiet COMBO. Rozpoznawanie pełnych historycznych defaultów ma teraz 2048 fingerprintów dla 764 ID. Samo istnienie materiału nie jest testem przepisu craftingu ani dostępności przedmiotu w danym świecie.
+Porównanie nazw w zasobach z rzeczywistym API potwierdza istniejące materiały i typy encji. Pula ma 547 definicji, 544 aktywne zadania, 139 COMBO oraz 250 kontraktów. Wszystkie wcześniejsze ID są zachowane; `CHAIN` i `SCUTE` są normalizowane do aktualnych identyfikatorów. W wersji 1.1.23 porównanie pełnego tasks.yml z jej poprzednim commitem potwierdziło 399 zmian wyłącznie tekstowych w 260 zadaniach; 1.1.24 nie zmienia tej puli. Zasób v19 rozpoznaje 615 dawnych pól, w tym 216 starszych angielskich etykiet COMBO. Rozpoznawanie pełnych historycznych defaultów ma 2048 fingerprintów dla 764 ID. Samo istnienie materiału nie jest testem przepisu craftingu ani dostępności przedmiotu w danym świecie.
 
-Testy listenerów używają kontrolowanych zdarzeń i mocków API. Testowy provider rejestrów obsługuje identyfikatory `Sound`/`MapCursor`; nie symuluje prawdziwego świata i nie trafia do JAR. Logi testów zawierają celowo wywołane błędy SQL/YAML/rollbacku. Nie uruchomiono pełnego serwera Paper, nie wykonano pomiarów TPS ani testów wielu równoległych graczy. Pomyślna kompilacja nie zastępuje poniższych prób.
+Testy listenerów używają kontrolowanych zdarzeń i mocków API. Testowy provider rejestrów obsługuje identyfikatory `Sound`/`MapCursor`/`Attribute`/`BlockType`; nie symuluje prawdziwego świata i nie trafia do JAR. Logi testów zawierają celowo wywołane błędy SQL/YAML/rollbacku. Nie uruchomiono pełnego serwera Paper, nie wykonano pomiarów TPS ani testów wielu równoległych graczy. Pomyślna kompilacja nie zastępuje poniższych prób.
+
+## Zakres nowej mechaniki smoka
+
+Testy cyklu walki używają rzeczywistych zdarzeń Paper i SQLite oraz kontrolowanego schedulera. Obejmują ostatni cios, końcowe modyfikatory obrażeń, późne anulowanie zdarzenia, regenerację, dwie poprawne porcje obrażeń w tym samym ticku, ponowienie zapisu oraz ponowne otwarcie bazy. Nie uruchamiają AI, lotu do portalu ani animacji śmierci. Dostawa jajka jest sprawdzana przy obecnej/nieobecnej encji smoka i przy załadowanym/niezaładowanym chunku.
+
+Testy trofeum sprawdzają tożsamość PDC, kolejność zdarzeń i zachowanie pełnego snapshotu. Serializer ItemStack oraz bloki są kontrolowanymi fixture; test nie zastępuje rzeczywistego zapisu chunków, serializera Paper ani fizyki spadania. Restart jest sprawdzany jako prawidłowe zamknięcie i ponowne otwarcie stanu, bez deklaracji odporności na dowolny twardy crash procesu.
+
+Kolejność natywnych zdarzeń, obrażenia części smoka, moment zmiany fazy DYING i wywołanie DragonEggFormEvent sprawdzono względem Paper 26.3 build 242, commit `fd28d653a2e04d27ab9d288ee487116f9cfde60c`, oraz bytecode serwera Mojang 26.3. Źródła: [EnderDragon](https://github.com/PaperMC/Paper/blob/fd28d653a2e04d27ab9d288ee487116f9cfde60c/paper-server/patches/sources/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java.patch), [LivingEntity](https://github.com/PaperMC/Paper/blob/fd28d653a2e04d27ab9d288ee487116f9cfde60c/paper-server/patches/sources/net/minecraft/world/entity/LivingEntity.java.patch), [EnderDragonFight](https://github.com/PaperMC/Paper/blob/fd28d653a2e04d27ab9d288ee487116f9cfde60c/paper-server/patches/sources/net/minecraft/world/level/dimension/end/EnderDragonFight.java.patch).
 
 ## Próby na kopii serwera przed wdrożeniem
 
@@ -43,6 +56,12 @@ Pracować na kopii katalogu pluginu i świata; nie usuwać produkcyjnej bazy ani
 
 | Próba | Oczekiwany wynik |
 |---|---|
+| Pierwszy smok po aktualizacji, zabicie, ponowne przywołanie kryształami | Poziom 1 ma 200 HP, następny ma poziom 2 i 250 HP. Po zakończeniu animacji jedno numerowane jajko obok portalu; bez dodatkowego jajka vanilla. |
+| Walka dwóch graczy: miecz, łuk, łóżko i kryształ | Czat i jajko zawierają wszystkich rzeczywistych uczestników, DMG i procent sumy obrażeń przypisanych graczom. Nadmiar ostatniego ciosu nie zawyża wyniku; regeneracja może zwiększyć sumę ponad maksymalne HP. |
+| Częściowe HP, restart, reload i zmiana ustawień HP | Aktywny smok zachowuje limit, życie i zapisane udziały. Nowa konfiguracja dotyczy następnego smoka. Restart w DYING nie leczy smoka. |
+| Numerowane jajko: postawienie, teleport przez granicę chunka, spadanie, pochodnia i tłok | Każdy odzyskany przedmiot zachowuje numer, poziom, datę i ekipę; zwykłe jajka pozostają zwykłe. Powtórzyć po zapisie świata i restarcie. |
+| Anulowanie obrażeń, śmierci i dropu przez drugi plugin | Anulowany damage/death nie zwiększa liczników. Anulowany drop pozostaje do ponowienia z tym samym numerem. Zwykła próba nie tworzy duplikatu. |
+| Wylogowanie po strzale i eksplozja bez potwierdzonego autora | Pocisk z zapisanym graczem zachowuje autorstwo; przypadkowy gracz obok kryształu nie dostaje przypisanych obrażeń. |
 | Aktualizacja istniejącej instalacji, restart dwa razy | Zachowane zadania, części COMBO, saldo i kontrakty. Brak podwójnego bonusu. Jednorazowe migracje i kopie YAML. |
 | Własny `tasks.yml` i celowo błędny YAML na kopii | Zmienione cele/nagrody/niestandardowe pola pozostają. Uszkodzony plik nie zostaje zastąpiony pustą pulą. |
 | `/dq nether on/off`, `/dq end on/off` | Odpowiednie zestawy 5/3/3; włączone ponownie zadania i kontrakty zachowują odbiór/postęp. |
@@ -75,4 +94,5 @@ Pracować na kopii katalogu pluginu i świata; nie usuwać produkcyjnej bazy ani
 - Wynik wyrzucony bezpośrednio przez Q lub odebrany lejkiem nie jest odbiorem do ekwipunku. Nie naliczamy go tymi listenerami.
 - Gotowanie jest przypisywane przez rzeczywisty `FurnaceExtractEvent`. Historyczny mechanizm prawokliku na ognisku został usunięty, ponieważ mógł przypisać ten sam drop kilku graczom. Osobne przypisywanie autorstwa potraw z ogniska pozostaje w backlogu.
 - SQLite i ekwipunek/świat Minecrafta nie są jedną trwałą transakcją. Błędy podczas normalnego wykonania są odwracane. Ledger skrzynki utrwala płatny wynik podczas animacji/przerwy, ale awaryjne przerwanie procesu między SQL a autosave Minecrafta wymaga osobnego trwałego protokołu wydawania XP/przedmiotów.
+- Historia smoków zaczyna się przy włączeniu mechaniki. Poziomy są osobne dla światów, a numery jajek wspólne dla serwera. Dostawa czeka na załadowany chunk po zakończeniu animacji. Jajko pozostaje normalnym przedmiotem do zebrania i nie ma blokady właściciela ani ochrony przed zwykłym despawnem.
 - Publicznego wydania i wdrożenia na produkcyjny serwer nie wykonano. Gałąź `develop` pozostaje kandydatem do prób serwerowych.

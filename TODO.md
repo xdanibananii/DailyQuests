@@ -2,6 +2,17 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
+## 1.1.24: smok Endu
+
+- [x] Trwały poziom świata, liniowy przyrost HP i nazwa `[Poziom N]`.
+- [x] Brak leczenia przy ponownym wczytaniu smoka i zachowanie ustawień aktywnej walki.
+- [x] Potwierdzone obrażenia uczestników, overkill/regeneracja, pociski i źródła eksplozji.
+- [x] Podsumowanie wszystkich uczestników i globalnie numerowane jajko z datą i ekipą.
+- [x] Zachowanie metadanych jajka przez postawienie, teleport, spadanie, pochodnię i tłok.
+- [x] Jednorazowe zakończenie SQLite, pending dostawa i wyłączenie dodatkowego jajka vanilla właściwej walki.
+- [x] Końcowy lokalny clean package 1.1.24: 374 testy w 36 zestawach bez błędów i pominięć. Artefakt Actions jest sprawdzany dla SHA przekazywanego użytkownikowi.
+- [ ] Próba na serwerze Paper: pierwszy smok, respawn, dwóch graczy i wszystkie sposoby zebrania trofeum.
+
 ## 1.1.23: poprawki po próbach użytkownika
 
 - [x] Usunięty filtr postawionych bloków. Zadania BREAK i COMBO liczą również bloki wytworzone i postawione przez gracza.

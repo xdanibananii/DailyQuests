@@ -1,6 +1,6 @@
 # DailyQuests
 
-**DailyQuests 1.1.23** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
+**DailyQuests 1.1.24** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe, mapy skarbów oraz kolejne poziomy smoka Endu z numerowanymi trofeami.
 
 Plugin korzysta z Paper API i SQLite. Nie wymaga Citizens ani innych pluginów zewnętrznych.
 
@@ -16,7 +16,7 @@ Nie zakładaj zgodności ze starszymi wersjami Paper/Minecraft bez osobnego test
 
 1. Zatrzymaj serwer.
 2. Zrób kopię całego katalogu `plugins/DailyQuests/`, szczególnie `dailyquests.db`.
-3. Umieść `DailyQuests-1.1.23.jar` w katalogu `plugins`.
+3. Umieść `DailyQuests-1.1.24.jar` w katalogu `plugins`.
 4. Uruchom serwer i sprawdź konsolę pod kątem błędów.
 
 Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
@@ -40,6 +40,39 @@ Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy
 - NPC Strażnik Skarbca, Krzusław Wędrowny, Filip Sznupacz, Snaf i Gerwant z Rudy.
 - Mapy skarbów, wskazówki do skrzyń i funkcje NPC.
 - Konfiguracja zadań, kontraktów i nagród w YAML.
+
+## Smok Endu i numerowane trofea
+
+Każdy świat Endu ma trwały licznik pokonanych smoków. Pierwszy smok zarejestrowany przez tę mechanikę otrzymuje `[Poziom 1]`, a po jego zabiciu następny otrzyma `[Poziom 2]`. Poziom jest widoczny w nazwie i na pasku bossa. Wcześniejsze zabicia sprzed instalacji mechaniki nie są zgadywane na podstawie flagi vanilla.
+
+Domyślny przyrost jest liniowy: `200 * (1 + 0.25 * (poziom - 1))`, z limitem 1000 HP.
+
+| Poziom | Maksymalne życie |
+|---|---:|
+| 1 | 200 HP |
+| 2 | 250 HP |
+| 3 | 300 HP |
+| 5 | 400 HP |
+| 10 | 650 HP |
+| 17 i kolejne | 1000 HP |
+
+Po zaakceptowanym zabiciu czat pokazuje wszystkich uczestników, ich DMG oraz udział w sumie obrażeń przypisanych graczom, od największego wyniku. Licznik uwzględnia leczenie smoka, ogranicza nadmiar ostatniego ciosu i pomija anulowane trafienia. Obsługuje zwykły atak, pociski, TNT oraz potwierdzone ataki na kryształy i użycie eksplodujących łóżek/kotwic. Trafienia nie mające potwierdzonego gracza nie są przypisywane przypadkowej pobliskiej osobie. Dane uczestnika pozostają po wylogowaniu.
+
+Każde zapisane zabicie daje jedną sztukę `Jajo smoka Endu #N`. Numeracja jaj jest wspólna dla serwera. Trofeum pojawia się po zakończeniu animacji śmierci, obok portalu wyjściowego, a jego opis zawiera poziom, datę w strefie `timezone`, świat oraz uczestników z DMG i procentami. Nie ma dodatkowego nienumerowanego jajka vanilla z tej samej obsługiwanej walki. Odbiorcą jest gracz, który podniesie normalnie upuszczony przedmiot.
+
+Dane trofeum pozostają po postawieniu, naturalnym teleportowaniu, spadaniu, podniesieniu po upadku na pochodnię i zniszczeniu tłokiem. Restart nie zeruje poziomu ani obrażeń aktywnej walki i nie leczy smoka. Ponowiony event śmierci nie daje kolejnego numeru. Nieudana dostawa pozostawia to samo jajko do ponowienia.
+
+Ustawienia w `config.yml`:
+
+```yaml
+end-dragon:
+  enabled: true
+  base-health: 200.0
+  health-increase-per-level: 0.25
+  max-health: 1000.0
+```
+
+`health-increase-per-level: 0.25` dodaje 25% **bazowego** życia na poziom, czyli domyślnie 50 HP. `/dq reload` stosuje zmiany do nowych walk; smok już zarejestrowany zachowuje przydzielony limit. `enabled` steruje rozpoczynaniem nowych walk w systemie, a zapisane aktywne walki i trofea są nadal rozliczane. Mechanika dotyczy świata Endu i działa niezależnie od przełącznika dodatkowych zadań Endu.
 
 ## Komendy gracza
 
@@ -67,7 +100,7 @@ Wymagane uprawnienie: `dailyquests.admin` (domyślnie OP).
 | `/dq roll` | Losuje zadania ponownie wszystkim graczom i zeruje dzisiejszy postęp. |
 | `/dq nether on|off` | Włącza/wyłącza dodatkowe zadania Netheru. |
 | `/dq end on|off` | Włącza/wyłącza zadania z Endu. |
-| `/dq reload` | Przeładowuje konfigurację, wspólną strefę czasu, pulę zadań i nagrody skrzynek. |
+| `/dq reload` | Przeładowuje konfigurację, wspólną strefę czasu, pulę zadań, nagrody skrzynek i ustawienia kolejnych smoków. |
 | `/dq gwiazdki dodaj <gracz> <ilość>` | Dodaje gwiazdki. |
 | `/dq gwiazdki usun <gracz> <ilość>` | Odejmuje gwiazdki. |
 | `/dq gwiazdki ustaw <gracz> <ilość>` | Ustawia saldo gwiazdek. |
@@ -87,6 +120,7 @@ Pliki znajdują się w `plugins/DailyQuests/`.
 - `timezone` — strefa czasowa resetu, domyślnie `Europe/Warsaw`.
 - `dimensions.nether-enabled` — zadania Netheru (domyślnie wyłączone).
 - `dimensions.end-enabled` — zadania Endu (domyślnie wyłączone).
+- `end-dragon`: poziomy i życie smoka; szczegóły w sekcji mechaniki smoka powyżej.
 
 Układ i liczba zadań wynikają obecnie z zestawów 5/3/3 w kodzie. Historyczne pola `daily-tasks`, `gui-title` i `gui-size` nie zmieniają tego układu.
 

@@ -29,6 +29,7 @@ final class QuestCalendar {
     }
 
     LocalDate date() { return LocalDate.now(clock.withZone(zone)); }
+    ZoneId zone() { return zone; }
     String day() { return date().toString(); }
     String week() {
         LocalDate date = date();

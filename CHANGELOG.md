@@ -1,3 +1,14 @@
+## 1.1.24: poziomy smoka Endu i numerowane jajka
+
+- Każdy świat Endu ma trwały poziom kolejnych smoków. Nazwa i pasek bossa pokazują `[Poziom N]`. Domyślnie 200 HP oraz dodatkowe 50 HP na poziom, do 1000 HP; parametry są konfigurowalne.
+- Restart i reload zachowują przydzielony limit, bieżące życie oraz zapisane obrażenia. Smok w fazie śmierci nie wraca do pełnego zdrowia.
+- Czat po zaakceptowanym zabiciu pokazuje wszystkich uczestników z DMG i udziałem procentowym. Uwzględniono pociski po wylogowaniu, potwierdzone eksplozje kryształów/łóżek/kotwic/TNT, regenerację, overkill i anulowanie zdarzeń.
+- Każde zabicie zapisuje globalny numer jajka, datę, poziom i ekipę. Jajko pojawia się obok portalu po animacji śmierci; jawny event Paper blokuje dodatkowe zwykłe jajko tej walki.
+- PDC zachowuje pełny opis i tożsamość trofeum po postawieniu, teleportowaniu, spadaniu, pochodni i tłoku. Numer jest potwierdzany przez trwały rekord walki.
+- Transakcja SQLite zapisuje licznik, historię uczestników i oczekujące jajko razem. Powtórzone zakończenie nie tworzy drugiej nagrody; nieudany spawn/zapis dostawy pozostawia to samo trofeum do ponowienia.
+- Nowe tabele są addytywne. Zachowano wcześniejsze zadania, postępy, nagrody i ustawienia wymiarów.
+- Dodano 81 testów smoka. Końcowy lokalny clean package: 374 testy w 36 zestawach, bez błędów i pominięć. Zakres, źródła i pozostałe próby na serwerze opisano w `VALIDATION.md`.
+
 ## 1.1.23: poprawki po próbach gracza
 
 - Zadania BREAK i części COMBO liczą postawione bloki, także bloki diamentu. Usunięto stary tracker pochodzenia i jego zapis przy stawianiu/przenoszeniu; dawna tabela w bazie pozostaje nietknięta.

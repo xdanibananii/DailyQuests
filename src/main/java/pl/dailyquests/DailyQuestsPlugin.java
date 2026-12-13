@@ -58,6 +58,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private FilipNpcSystem filipNpcSystem;
     private SnafNpcSystem snafNpcSystem;
     private GerwantNpcSystem gerwantNpcSystem;
+    private DragonBossSystem dragonBossSystem;
 
     private record TaskSlot(int slot, String taskId) { }
     private static final class ComboPart { String type,target,label; int amount,progress; }
@@ -114,6 +115,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             return;
         }
         saveDefaultConfig();
+        DragonBossSettings.installDefaults(this);
         if (!originalPoolFile.exists()) saveResource("tasks.yml", false);
         File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
         if (!poolMarker.exists() && mergeDefaultTasks(originalTaskIds, originalDefaultIds)) {
@@ -185,6 +187,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             questProgressStore = new QuestProgressStore(db, getLogger());
             questRewardStore = new QuestRewardStore(db, getLogger());
             weeklyProgressStore = new WeeklyProgressStore(db, getLogger());
+            DragonFightStore.initialize(db);
         } catch (SQLException e) { getLogger().severe("Nie mozna otworzyc SQLite: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         Objects.requireNonNull(getCommand("zadania")).setExecutor(this);
         Objects.requireNonNull(getCommand("zadania")).setTabCompleter(this);
@@ -195,12 +198,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         filipNpcSystem = new FilipNpcSystem(this);
         snafNpcSystem = new SnafNpcSystem(this);
         gerwantNpcSystem = new GerwantNpcSystem(this, crateSystem);
+        DragonFightStore dragonFights = new DragonFightStore(db, getLogger());
+        DragonEggSystem dragonEggs = new DragonEggSystem(this, dragonFights);
+        DragonDamageAttribution dragonDamage = new DragonDamageAttribution(this);
+        dragonBossSystem = new DragonBossSystem(this, dragonFights, dragonEggs, dragonDamage);
         getServer().getPluginManager().registerEvents(npcSystem, this);
         getServer().getPluginManager().registerEvents(crateNpcSystem, this);
         getServer().getPluginManager().registerEvents(cartographerNpcSystem, this);
         getServer().getPluginManager().registerEvents(filipNpcSystem, this);
         getServer().getPluginManager().registerEvents(snafNpcSystem, this);
         getServer().getPluginManager().registerEvents(gerwantNpcSystem, this);
+        getServer().getPluginManager().registerEvents(dragonEggs, this);
+        getServer().getPluginManager().registerEvents(dragonDamage, this);
+        getServer().getPluginManager().registerEvents(dragonBossSystem, this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(new BrewingQuestListener(this, this::today,
                 player -> trackQuestEvent(player, "BREW", "ANY", 1)), this);
@@ -211,11 +221,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         getServer().getPluginManager().registerEvents(new SleepQuestListener(Bukkit::getOnlinePlayers,
                 (player, night) -> { for (Task task : ensureTasks(player)) updateEvent(player, task, "SLEEP", "ANY", 1, night); }), this);
         getServer().getPluginManager().registerEvents(crateSystem, this);
+        dragonBossSystem.start();
         for (Player p : Bukkit.getOnlinePlayers()) ensureTasks(p);
         getLogger().info("DailyQuests wlaczony.");
     }
 
     @Override public void onDisable() {
+        if (dragonBossSystem != null) dragonBossSystem.close();
         if (crateSystem != null) crateSystem.close();
         if (db != null) try { db.close(); } catch (SQLException ignored) {}
     }
@@ -474,6 +486,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     String questDay() { return questCalendar.day(); }
+    ZoneId questZone() { return questCalendar.zone(); }
     private String today() { return questDay(); }
     private boolean validateConfigFile() {
         File file = new File(getDataFolder(), "config.yml");
@@ -1245,10 +1258,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             boolean clockLoaded = questCalendar.configure(getConfig().getString("timezone", "Europe/Warsaw"));
             boolean tasksLoaded = reloadTaskPool();
             boolean rewardsLoaded = crateSystem.reloadRewards();
+            boolean dragonsLoaded = dragonBossSystem == null || dragonBossSystem.reloadSettings();
             cache.clear();
             cacheDay.clear();
-            sender.sendMessage(clockLoaded && tasksLoaded && rewardsLoaded
-                    ? ChatColor.GREEN+"DailyQuests: przeładowano konfigurację, pulę zadań i nagrody skrzynek."
+            sender.sendMessage(clockLoaded && tasksLoaded && rewardsLoaded && dragonsLoaded
+                    ? ChatColor.GREEN+"DailyQuests: przeładowano konfigurację, zadania, nagrody skrzynek i ustawienia smoka."
                     : ChatColor.YELLOW+"DailyQuests: nie wszystkie pliki lub ustawienia zostały przeładowane. Szczegóły w logu serwera.");
             return true;
         }

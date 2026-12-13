@@ -7,6 +7,8 @@ import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.block.BlockType;
 import org.bukkit.map.MapCursor;
 import org.mockito.MockedStatic;
 
@@ -34,12 +36,17 @@ final class PaperRegistryFixture {
                 Class<?> type = switch (key.key().value()) {
                     case "sound_event" -> Sound.class;
                     case "map_decoration_type" -> MapCursor.Type.class;
+                    case "attribute" -> Attribute.class;
+                    case "block" -> BlockType.class;
                     default -> null;
                 };
                 return registry(type);
             });
             // Install all Registry fields before any Sound / MapCursor static constant is read.
             Class.forName(Registry.class.getName(), true, Registry.class.getClassLoader());
+            // Material.isAir() resolves a BlockType lazily. Initialize its typed constants first
+            // so that creating the first proxy cannot recursively enter the same registry lookup.
+            Class.forName(BlockType.class.getName(), true, BlockType.class.getClassLoader());
             return access;
         } catch (ReflectiveOperationException | RuntimeException | Error ex) {
             access.close();
@@ -73,12 +80,15 @@ final class PaperRegistryFixture {
     }
 
     private static Keyed identity(Class<?> entryType, NamespacedKey key, int index) {
-        return (Keyed) Proxy.newProxyInstance(entryType.getClassLoader(), new Class<?>[]{entryType},
+        Class<?> identityType = entryType == BlockType.class ? BlockType.Typed.class : entryType;
+        return (Keyed) Proxy.newProxyInstance(entryType.getClassLoader(), new Class<?>[]{identityType},
                 (proxy, method, args) -> switch (method.getName()) {
                     case "getKey", "key" -> key;
                     case "getValue" -> (byte) index;
                     case "ordinal" -> index;
                     case "name" -> key.getKey().toUpperCase(java.util.Locale.ROOT);
+                    case "isAir" -> key.getNamespace().equals(NamespacedKey.MINECRAFT)
+                            && List.of("air", "cave_air", "void_air").contains(key.getKey());
                     case "toString" -> key.toString();
                     case "hashCode" -> System.identityHashCode(proxy);
                     case "equals" -> proxy == args[0];

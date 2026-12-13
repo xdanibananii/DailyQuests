@@ -8,3 +8,13 @@ gui-size: 45
 dimensions:
   nether-enabled: false
   end-enabled: false
+
+# Poziom dotyczy kolejnych zabitych smoków w danym świecie Endu.
+# Życie = base-health * (1 + health-increase-per-level * (poziom - 1)).
+# Limit 1000 HP mieści się w standardowym limicie atrybutu serwera.
+# Zmiany ustawień dotyczą nowych walk; aktywny smok zachowuje przydzielone HP.
+end-dragon:
+  enabled: true
+  base-health: 200.0
+  health-increase-per-level: 0.25
+  max-health: 1000.0
