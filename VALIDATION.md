@@ -1,12 +1,12 @@
-# Weryfikacja kandydata 1.1.22
+# Weryfikacja kandydata 1.1.23
 
-## Testy automatyczne — 13 grudnia 2026
+## Testy automatyczne: 13 grudnia 2026
 
 Środowisko: Java 25, Maven 3.9.9, Paper API `26.3.build.242-stable`, SQLite JDBC 3.50.3.0. Polecenie: `mvn -B clean package`.
 
-**272 testy w 29 zestawach zakończone powodzeniem, bez błędów i pominięć.** To 152 dodatkowe regresje względem poprzedniego kandydata z 120 testami. `clean package` zakończył się sukcesem; powstał `target/DailyQuests-1.1.22.jar`, zawierający sterownik SQLite i zasoby migracji.
+**293 testy w 31 zestawach zakończone powodzeniem, bez błędów i pominięć.** Dodano 33 regresje związane ze zgłoszeniem i migracjami tekstów. Usunięto 12 testów wycofanego mechanizmu pochodzenia bloków. `clean package` zakończył się sukcesem; powstał `target/DailyQuests-1.1.23.jar`, zawierający sterownik SQLite, zasób dawnych tekstów v19 i poprawione domyślne opisy. JAR nie zawiera usuniętego trackera ani klas testowych.
 
-Pełny zakres przeglądu wszystkich 28 klas produkcyjnych, znalezione błędy i poprawki opisano w [AUDIT.md](AUDIT.md). Wyniki pochodzą z raportów Surefire końcowego lokalnego builda; GitHub Actions należy oceniać dla SHA opublikowanego kandydata.
+Zakres poprzedniego audytu 1.1.22 oraz uzupełnienie po próbach użytkownika opisano w [AUDIT.md](AUDIT.md). Wyniki pochodzą z raportów Surefire końcowego lokalnego builda; GitHub Actions należy oceniać dla SHA opublikowanego kandydata.
 
 | Obszar | Testy | Sprawdzane przypadki |
 |---|---:|---|
@@ -18,21 +18,22 @@ Pełny zakres przeglądu wszystkich 28 klas produkcyjnych, znalezione błędy i 
 | Przydziały i kalendarz | 12 | Ukryte/brakujące definicje, rezerwacja slotów, 5/3/3, historia, reroll i XP, alias pomocy, malformed config, północ/strefa/tydzień ISO. |
 | Tygodniówka | 5 | Osobny progres zmienianych celów, restart/migracja, jeden claim na tydzień, błąd zapisu, limity i cudza transakcja. |
 | Michaił | 16 | Migracja tabel, dokładny rollback dostawy/XP, błędy zapisu/commitu/rollbacku, nieaktualny kontrakt, pełne pojemniki i przerzut. |
-| Pula kontraktów | 10 | Zachowanie obecnych 250 ID, własne materiały/nagrody, historyczny cleanup, scalar entries, zły shape/YAML, kopia i ponowienie. |
+| Pula kontraktów | 12 | Zachowanie obecnych 250 ID, własne materiały/nagrody, historyczny cleanup, scalar entries, zły shape/YAML, kopia i ponowienie; dokładna zmiana dawnego opisu drewna bez naruszania własnych pól. |
 | Magazyn Filipa | 13 | Wpłata, pełna/częściowa wypłata, CAS po ID i treści, stale GUI, metadane, błędy inventory/SQL/commit/rollback. |
 | NPC i pliki stanu | 14 | Anulowany spawn, stare/następne GUI, oba kierunki mount, offhand, Survival i Nether u Gerwanta; strict YAML/atomic save/own fields. |
 | Zapis postępu | 7 | Atomowość postępu/COMBO/unikalnego znacznika, duplikaty, inny przydział, rollback i ponowienie. |
 | Migracja znaczników | 6 | Zachowanie istniejącego stanu, konkretne części COMBO, nowy przerzut bez starych blokad, powtarzalność migracji. |
 | Nagrody i serie | 13 | Jednorazowy odbiór, gwiazdki/statystyki/streak, nieukończone/stare przydziały, błąd portfela i fizycznej dostawy, ponowienie bonusu. |
-| Nieudany rollback | 5 | Wspólna regresja: odbiór, progres, tygodniówka, migracja i tłok nie włączają autoCommit po nieudanym rollbacku. |
-| Pochodzenie bloków | 11 | Łańcuch tłoka, wycofanie i awaryjna ochrona, obróbka materiału, eksplozje, znikanie i spadające bloki. |
-| Migracje tasks v13–v18 | 32 | Nowe defaulty, pełne historyczne fingerprinty, własne konfiguracje/scalar/puste sekcje, kopia, błędny YAML, idempotencja boostu v15, integracja startu, naprawa v16 bez ponownego włączenia. |
+| Nieudany rollback | 4 | Wspólna regresja: odbiór, progres, tygodniówka i migracja nie włączają autoCommit po nieudanym rollbacku. |
+| Kopanie i zadania budowy | 11 | Handler onBreak, dwa postawione diamentowe bloki z dawnego pliku zadań, obie części COMBO, zapis SQLite i cache, pierwszy event nowego przydziału, anulowanie, tryby gry, wymiar, rudy, dojrzałe uprawy i retry po błędzie zapisu. |
+| Migracje tasks od v13 do v19 | 41 | Nowe defaulty, pełne historyczne fingerprinty, własne konfiguracje/scalar/puste sekcje, kopia, błędny YAML, idempotencja boostu v15, integracja startu, naprawa v16 bez ponownego włączenia; v19 dla istniejącej v18, pojedyncze teksty, stare etykiety, brak zmian gameplay/DB, backup/retry i strict YAML. |
 | Skrzynki i płatne wyniki | 24 | Lista YAML/wagi, custom rewards, contents, RNG-space exploit, saldo, snapshot wyniku, restart/wylogowanie, jeden odbiór i błędy SQL/inventory. |
 | Nagrody Gerwanta | 8 | CAS claim, wallet, przedmioty/XP, commit, limity salda i cleanup po sukcesie. |
+| Gwarancja księgi Gerwanta | 11 | 512 dziennych zestawów, 15 wyników wcześniejszego generatora, istniejący postęp/claimed, ponowne otwarcie SQLite, dostępność Netheru, błąd zapisu/retry, zgodność GUI i jednorazowa wypłata księgi. |
 | Mapy i skarby | 13 | DoubleChest/hopper/ownership, discovery, close/clear, świeży BlockState bez starego inventory, błąd DB, world border, renderer i mount. |
 | Dostawa świata/ekwipunku | 15 | Rezerwacja SQL, dokładne metadane, częściowa zapłata/overflow, anulowany drop, commit/rollback/cleanup i cudza transakcja. |
 
-Porównanie nazw w zasobach z rzeczywistym API potwierdza istniejące materiały i typy encji. Pula ma 547 definicji, 544 aktywne zadania, 139 COMBO oraz 250 kontraktów. Wszystkie wcześniejsze ID są zachowane; `CHAIN` i `SCUTE` są normalizowane do aktualnych identyfikatorów. Samo istnienie materiału nie jest testem przepisu craftingu ani dostępności przedmiotu w danym świecie.
+Porównanie nazw w zasobach z rzeczywistym API potwierdza istniejące materiały i typy encji. Pula ma 547 definicji, 544 aktywne zadania, 139 COMBO oraz 250 kontraktów. Wszystkie wcześniejsze ID są zachowane; `CHAIN` i `SCUTE` są normalizowane do aktualnych identyfikatorów. Porównanie pełnego tasks.yml z poprzednim commitem potwierdza 399 zmian wyłącznie tekstowych w 260 zadaniach. Zasób v19 rozpoznaje 615 dawnych pól, w tym 216 starszych angielskich etykiet COMBO. Rozpoznawanie pełnych historycznych defaultów ma teraz 2048 fingerprintów dla 764 ID. Samo istnienie materiału nie jest testem przepisu craftingu ani dostępności przedmiotu w danym świecie.
 
 Testy listenerów używają kontrolowanych zdarzeń i mocków API. Testowy provider rejestrów obsługuje identyfikatory `Sound`/`MapCursor`; nie symuluje prawdziwego świata i nie trafia do JAR. Logi testów zawierają celowo wywołane błędy SQL/YAML/rollbacku. Nie uruchomiono pełnego serwera Paper, nie wykonano pomiarów TPS ani testów wielu równoległych graczy. Pomyślna kompilacja nie zastępuje poniższych prób.
 
@@ -63,7 +64,9 @@ Pracować na kopii katalogu pluginu i świata; nie usuwać produkcyjnej bazy ani
 | Szczotkowanie przez dwóch graczy, kopanie, plugin ochrony regionu | Postęp otrzymuje gracz kończący prawdziwe znalezisko; kopanie/anulowanie nie zalicza. |
 | Chodzenie, łódź, świnia, elytra, teleport i Creative | Dystans liczy właściwy tryb; teleport i Creative nie naliczają; łódź nie liczy dwukrotnie. |
 | Sen przy lokalnym i globalnym zegarze | Zaliczenie dopiero za przespaną noc; bez punktów za samo wejście do łóżka lub noc innego świata. |
-| Postawienie/obróbka/tłok/spadanie/Enderman i wydobycie | Postawiony blok nie zmienia się w naturalny cel zadania wskutek przeniesienia. Dojrzałe uprawy nadal liczą zbiory. |
+| Postawienie i rozbicie dwóch bloków diamentu w Survival | Postęp 1/2, potem 2/2; wynik widoczny po ponownym otwarciu zadań i restarcie. Liczą się również dawne oznaczone bloki oraz cele BREAK w COMBO. Dojrzałość upraw nadal obowiązuje. |
+| Stary tasks.yml z markerem v18 | Widoczny polski opis „Postaw 128 dębowych desek”, bez surowych ID i separatorów w domyślnych tekstach. Własne opisy/nagrody/ilości zachowane; backup v19 i bezpieczny drugi restart. |
+| Gerwant: nowy dzień, dzisiejszy nieodebrany zestaw, odbiór, restart i Nether off/on | Co najmniej jedna księga w dostępnym zestawie, dokładnie ta sama w GUI i wypłacie; odebranie nie generuje następnej. Całkowicie odebrany dawny zestaw pozostaje zamknięty. |
 | Zwykły odbiór z pieca, pieca hutniczego i wędzarni | Właściwe ilości CRAFT/SMELT; sprawdzić także odbiór hotbarem i pełny ekwipunek. |
 | Logi i obciążenie przy większej grupie | Brak wyjątków; zmierzyć czas głównego wątku/SQLite i TPS. Nie zakładać wyniku na podstawie testów jednostkowych. |
 
@@ -72,5 +75,4 @@ Pracować na kopii katalogu pluginu i świata; nie usuwać produkcyjnej bazy ani
 - Wynik wyrzucony bezpośrednio przez Q lub odebrany lejkiem nie jest odbiorem do ekwipunku. Nie naliczamy go tymi listenerami.
 - Gotowanie jest przypisywane przez rzeczywisty `FurnaceExtractEvent`. Historyczny mechanizm prawokliku na ognisku został usunięty, ponieważ mógł przypisać ten sam drop kilku graczom. Osobne przypisywanie autorstwa potraw z ogniska pozostaje w backlogu.
 - SQLite i ekwipunek/świat Minecrafta nie są jedną trwałą transakcją. Błędy podczas normalnego wykonania są odwracane. Ledger skrzynki utrwala płatny wynik podczas animacji/przerwy, ale awaryjne przerwanie procesu między SQL a autosave Minecrafta wymaga osobnego trwałego protokołu wydawania XP/przedmiotów.
-- Zapasowa ochrona ruchu bloków przy błędzie SQLite działa w bieżącym procesie. Restart podczas awarii bazy może utracić niezapisany stan awaryjny; nie zastępuje to przywrócenia poprawnego działania bazy.
 - Publicznego wydania i wdrożenia na produkcyjny serwer nie wykonano. Gałąź `develop` pozostaje kandydatem do prób serwerowych.

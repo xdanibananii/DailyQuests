@@ -1,6 +1,6 @@
 # DailyQuests
 
-**DailyQuests 1.1.22** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
+**DailyQuests 1.1.23** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
 
 Plugin korzysta z Paper API i SQLite. Nie wymaga Citizens ani innych pluginów zewnętrznych.
 
@@ -16,7 +16,7 @@ Nie zakładaj zgodności ze starszymi wersjami Paper/Minecraft bez osobnego test
 
 1. Zatrzymaj serwer.
 2. Zrób kopię całego katalogu `plugins/DailyQuests/`, szczególnie `dailyquests.db`.
-3. Umieść `DailyQuests-1.1.22.jar` w katalogu `plugins`.
+3. Umieść `DailyQuests-1.1.23.jar` w katalogu `plugins`.
 4. Uruchom serwer i sprawdź konsolę pod kątem błędów.
 
 Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
@@ -31,6 +31,8 @@ Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy
 - Za komplet każdej sekcji wymiarowej: dodatkowe 5 ★; komplet Overworldu daje dodatkowo 250 XP.
 - Nagrody XP, przedmioty oraz mikstury z przypisanymi efektami odbierane ręcznie w GUI.
 - Historia przydzielonych zadań ograniczająca powtórki.
+- Wydobycie liczy także bloki postawione przez gracza, w tym wytworzone bloki diamentu.
+- W każdym dziennym zestawie Gerwanta co najmniej jedno zadanie ma zaklętą księgę. Nagroda pozostaje taka sama po ponownym otwarciu panelu i restarcie.
 - Wyzwania tygodniowe, serie ukończeń i ranking.
 - Gwiazdki i skrzynka z animacją losowania nagród.
 - Opłacony wynik skrzynki zachowany po wylogowaniu/restarcie; przy pełnym plecaku czeka na odbiór.
@@ -51,6 +53,8 @@ Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy
 | `/dq mapa pomoc` | Prosi Krzusława o wskazówkę do aktywnej mapy. |
 | `/dq mapa potwierdz` | Potwierdza zakup wskazówki za 5 poziomów XP. |
 | Kliknięcie NPC | Otwiera funkcje danego NPC. |
+
+Gwarancja księgi Gerwanta obejmuje dostępne zadania i uzupełnia także dzisiejszy zapisany zestaw, jeśli brakuje księgi i pozostał nieodebrany kontrakt. Odebranie księgi nie dodaje następnej. Zestaw w całości odebrany przed aktualizacją pozostaje zamknięty.
 
 W GUI można odebrać ukończone nagrody. Przerzut pojedynczego zadania kosztuje 5 poziomów doświadczenia.
 
@@ -102,6 +106,8 @@ Pula zadań dziennych. Każde zadanie ma unikalny identyfikator i pola takie jak
 
 Migracja v18 dopisuje brakujące zadania i aktualizuje tylko rozpoznane, niezmodyfikowane definicje domyślne. Przed zapisem tworzy `tasks.pre-v18.yml`. Pierwsze migracje v13/v14/v15 również wymagają pełnego rozpoznania historycznego defaultu; własne cele/nagrody pozostają. Trzy wyłączone definicje zachowują zgodność wcześniejszych przydziałów.
 
+Migracja v19 poprawia wyłącznie rozpoznane stare nazwy, opisy i etykiety COMBO, także gdy v18 była już wykonana. Tworzy kopię `tasks.pre-v19.yml`. Własne opisy, wymagania, nagrody i dodatkowe pola pozostają. Przykład poprawionego opisu: „Postaw 128 dębowych desek”.
+
 Po zmianach użyj `/dq reload`. Dla nowego znaczenia celu używaj nowego ID, ponieważ istniejące przydziały czytają aktualną definicję. Usunięcie definicji użytej dzisiaj wstrzyma uzupełnianie zestawu, zachowując zapis gracza do poprawienia puli.
 
 ### `npc_quests.yml`
@@ -127,6 +133,6 @@ Przed aktualizacją wykonaj kopię całego katalogu `plugins/DailyQuests/`. Nie 
 - [CHANGELOG.md](CHANGELOG.md) — historia wersji.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — zasady pracy i kompilacji.
 - [VALIDATION.md](VALIDATION.md) — zakres testów i scenariusze do sprawdzenia na serwerze.
-- [AUDIT.md](AUDIT.md) — pełny przegląd 28 klas, potwierdzone błędy, poprawki i granice weryfikacji.
+- [AUDIT.md](AUDIT.md) — przegląd wersji 1.1.22 oraz uzupełnienie po próbach użytkownika w 1.1.23.
 
 Przy rozpoczynaniu nowej sesji deweloperskiej zacznij od `PROJECT_CONTEXT.md`.

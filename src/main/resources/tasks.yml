@@ -327,7 +327,7 @@ tasks:
   # Dodatkowe zadania Overworld
   overworld_eat_porkchop:
     name: "&6Ej, chcecie troche boczku? ~Sasopisko"
-    description: "&7Zjedz 16 pieczonych wieprzowin"
+    description: "&7Zjedz 16 porcji pieczonej wieprzowiny"
     difficulty: MEDIUM
     type: EAT
     dimension: OVERWORLD
@@ -417,7 +417,7 @@ tasks:
     reward-item-amount: 7
   nether_wither_skeleton:
     name: "&8Czarna straż"
-    description: "&7Pokonaj 10 witherowych szkieletów"
+    description: "&7Pokonaj 10 mrocznych szkieletów"
     difficulty: HARD
     type: KILL
     dimension: NETHER
@@ -519,7 +519,7 @@ tasks:
     reward-item-amount: 14
   nether_crimson_stem:
     name: "&cKarmazynowe żniwa"
-    description: "&7Zbierz 32 karmazynowe łodygi"
+    description: "&7Zbierz 32 szkarłatne łodygi"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -530,7 +530,7 @@ tasks:
     reward-item-amount: 9
   nether_warped_stem:
     name: "&3Las na opak"
-    description: "&7Zbierz 32 spaczonych łodyg"
+    description: "&7Zbierz 32 spaczone łodygi"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -870,8 +870,8 @@ tasks:
     reward-item: CLAY_BALL
     reward-item-amount: 18
   break_terracotta:
-    name: "&eKolory badlands"
-    description: "&7Zbierz 32 terakoty"
+    name: "&eKolory badlandów"
+    description: "&7Zbierz 32 bloki terakoty"
     difficulty: MEDIUM
     type: BREAK
     target: TERRACOTTA
@@ -921,7 +921,7 @@ tasks:
     reward-item-amount: 28
   kill_slime:
     name: "&eKłopotliwa maź"
-    description: "&7Pokonaj 10 slime'ów"
+    description: "&7Pokonaj 10 szlamów"
     difficulty: MEDIUM
     type: KILL
     target: SLIME
@@ -1368,7 +1368,7 @@ tasks:
     reward-item-amount: 28
   nether_blackstone:
     name: "&eCzarny kamień"
-    description: "&7Wydobądź 64 czarne kamienie"
+    description: "&7Wydobądź 64 bloki czernitu"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -1482,7 +1482,7 @@ tasks:
     reward-item-amount: 5
   end_end_stone:
     name: "&eKamień krańca"
-    description: "&7Wydobądź 64 kamienie Endu"
+    description: "&7Wydobądź 64 bloki kamienia Endu"
     difficulty: MEDIUM
     type: BREAK
     dimension: THE_END
@@ -1576,7 +1576,7 @@ tasks:
     reward-item-amount: 28
   break_mangrove:
     name: "&eBagienne drewno"
-    description: "&7Zbierz 32 kłody mangrowca"
+    description: "&7Zbierz 32 kłody namorzynu"
     difficulty: MEDIUM
     type: BREAK
     target: MANGROVE_LOG
@@ -1697,7 +1697,7 @@ tasks:
     reward-item-amount: 2
   kill_zombie_villager:
     name: "&eUwolnij osadę"
-    description: "&7Pokonaj 5 zombie-osadników"
+    description: "&7Pokonaj 5 osadników zombie"
     difficulty: MEDIUM
     type: KILL
     target: ZOMBIE_VILLAGER
@@ -2186,7 +2186,7 @@ tasks:
     reward-item-amount: 2
   medium_eat_mutton:
     name: "&6Uczta wędrowca"
-    description: "&7Zjedz 8 pieczonych baranin"
+    description: "&7Zjedz 8 porcji pieczonej baraniny"
     difficulty: MEDIUM
     type: EAT
     dimension: OVERWORLD
@@ -2210,7 +2210,7 @@ tasks:
     reward-item-amount: 28
   medium_kill_slimes:
     name: "&aGalaretowaty biznes"
-    description: "&7Pokonaj 12 slime'ów"
+    description: "&7Pokonaj 12 szlamów"
     difficulty: MEDIUM
     type: KILL
     dimension: OVERWORLD
@@ -2340,7 +2340,7 @@ tasks:
         amount: 4
   combo_farmer:
     name: "&aGospodarz"
-    description: "&7Rozmnoż 3 zwierzęta i zbierz 32 pszenice"
+    description: "&7Rozmnóż zwierzęta 3 razy i zbierz 32 dojrzałe rośliny pszenicy"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2350,7 +2350,7 @@ tasks:
     reward-item-amount: 18
     combo:
       breed:
-        label: "&aRozmnoż zwierzęta"
+        label: "&aRozmnóż zwierzęta"
         type: BREED
         target: ANY
         amount: 3
@@ -2362,7 +2362,7 @@ tasks:
 
   combo_cook_and_hunt:
     name: "&6Łowca i kucharz"
-    description: "&7Upoluj 6 kurczaków i wytwórz 8 pieczonych wołowin"
+    description: "&7Upoluj 6 kurczaków i upiecz 8 steków"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2377,13 +2377,13 @@ tasks:
         target: CHICKEN
         amount: 6
       cook:
-        label: "&6Upiecz mięso"
+        label: "&6Upiecz steki"
         type: CRAFT
         target: COOKED_BEEF
         amount: 8
   combo_wood_and_home:
     name: "&eBudowniczy osady"
-    description: "&7Zbierz 64 deski i wytwórz 12 skrzyń"
+    description: "&7Zbierz 64 dębowe deski i wytwórz 12 skrzyń"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2393,7 +2393,7 @@ tasks:
     reward-item-amount: 9
     combo:
       lumber:
-        label: "&eZbierz deski"
+        label: "&eZbierz dębowe deski"
         type: BREAK
         target: OAK_PLANKS
         amount: 64
@@ -2404,7 +2404,7 @@ tasks:
         amount: 12
   combo_shepherd:
     name: "&aPasterz"
-    description: "&7Zbierz 16 wełen i rozmnoż 4 owce"
+    description: "&7Zbierz 16 bloków białej wełny i rozmnóż owce 4 razy"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2414,18 +2414,18 @@ tasks:
     reward-item-amount: 18
     combo:
       shear:
-        label: "&fZbierz wełnę"
+        label: "&fZbierz białą wełnę"
         type: SHEAR
         target: WHITE_WOOL
         amount: 16
       breed:
-        label: "&aRozmnoż owce"
+        label: "&aRozmnóż owce"
         type: BREED
         target: SHEEP
         amount: 4
   combo_cave_explorer:
     name: "&8Kartograf jaskiń"
-    description: "&7Wydobądź 20 węgla i 12 złóż żelaza"
+    description: "&7Wydobądź 20 złóż węgla i 12 złóż żelaza"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -2435,7 +2435,7 @@ tasks:
     reward-item-amount: 37
     combo:
       coal:
-        label: "&8Wydobądź węgiel"
+        label: "&8Wydobądź złoża węgla"
         type: BREAK
         target: COAL_ORE
         amount: 20
@@ -2446,7 +2446,7 @@ tasks:
         amount: 12
   combo_nether_survivor:
     name: "&cPróba ognia"
-    description: "&7Pokonaj 5 piglinów i zbierz 32 netherracku"
+    description: "&7Pokonaj 5 piglinów i zbierz 32 bloki netherracku"
     difficulty: HARD
     type: COMBO
     dimension: NETHER
@@ -2522,7 +2522,7 @@ tasks:
     reward-item-amount: 3
   end_end_stone_bricks:
     name: "&eCytadela krańca"
-    description: "&7Wytwórz 64 cegły Endu"
+    description: "&7Wytwórz 64 bloki cegieł Endu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -2577,8 +2577,8 @@ tasks:
   # Quest Diversity Update
 
   diversity_overworld_break_calcite:
-    name: "&bWydobądź: kalcyt"
-    description: "&7Wydobądź 32 — kalcyt"
+    name: "&bWydobądź kalcyt"
+    description: "&7Wydobądź 32 bloki kalcytu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2589,8 +2589,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_tuff:
-    name: "&bWydobądź: tuf"
-    description: "&7Wydobądź 32 — tuf"
+    name: "&bWydobądź tuf"
+    description: "&7Wydobądź 32 bloki tufu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2601,8 +2601,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_packed_mud:
-    name: "&bWydobądź: ubite błoto"
-    description: "&7Wydobądź 32 — ubite błoto"
+    name: "&bWydobądź ubite błoto"
+    description: "&7Wydobądź 32 bloki ubitego błota"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2613,8 +2613,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_mud_bricks:
-    name: "&bWydobądź: cegły błotne"
-    description: "&7Wydobądź 32 — cegły błotne"
+    name: "&bWydobądź błotne cegły"
+    description: "&7Wydobądź 32 bloki błotnych cegieł"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2625,8 +2625,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_pale_oak_log:
-    name: "&bWydobądź: blade dębowe kłody"
-    description: "&7Wydobądź 32 — blade dębowe kłody"
+    name: "&bWydobądź kłody bladego dębu"
+    description: "&7Wydobądź 32 kłody bladego dębu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2637,8 +2637,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_vine:
-    name: "&bWydobądź: pnącza"
-    description: "&7Wydobądź 32 — pnącza"
+    name: "&bZbierz pnącza"
+    description: "&7Zbierz 32 pnącza"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2649,8 +2649,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_lily_pad:
-    name: "&bWydobądź: lilie wodne"
-    description: "&7Wydobądź 32 — lilie wodne"
+    name: "&bZbierz lilie wodne"
+    description: "&7Zbierz 32 lilie wodne"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2661,8 +2661,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_big_dripleaf:
-    name: "&bWydobądź: spadkolisty"
-    description: "&7Wydobądź 32 — spadkolisty"
+    name: "&bZbierz wielkie spadkoliście"
+    description: "&7Zbierz 32 wielkie spadkoliście"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2673,8 +2673,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_moss_block:
-    name: "&bWydobądź: mech"
-    description: "&7Wydobądź 32 — mech"
+    name: "&bZbierz mech"
+    description: "&7Zbierz 32 bloki mchu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2685,8 +2685,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_moss_carpet:
-    name: "&bWydobądź: dywany mchu"
-    description: "&7Wydobądź 32 — dywany mchu"
+    name: "&bZbierz dywany z mchu"
+    description: "&7Zbierz 32 dywany z mchu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2697,8 +2697,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_snow_block:
-    name: "&bWydobądź: śnieg"
-    description: "&7Wydobądź 32 — śnieg"
+    name: "&bWydobądź śnieg"
+    description: "&7Wydobądź 32 bloki śniegu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2709,8 +2709,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_packed_ice:
-    name: "&bWydobądź: zbity lód"
-    description: "&7Wydobądź 32 — zbity lód"
+    name: "&bWydobądź zbity lód"
+    description: "&7Wydobądź 32 bloki zbitego lodu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2721,8 +2721,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_blue_ice:
-    name: "&bWydobądź: niebieski lód"
-    description: "&7Wydobądź 4 — niebieski lód"
+    name: "&bWydobądź niebieski lód"
+    description: "&7Wydobądź 4 bloki niebieskiego lodu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2733,8 +2733,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_red_sand:
-    name: "&bWydobądź: czerwony piasek"
-    description: "&7Wydobądź 32 — czerwony piasek"
+    name: "&bWydobądź czerwony piasek"
+    description: "&7Wydobądź 32 bloki czerwonego piasku"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2745,8 +2745,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_sandstone:
-    name: "&bWydobądź: piaskowiec"
-    description: "&7Wydobądź 32 — piaskowiec"
+    name: "&bWydobądź piaskowiec"
+    description: "&7Wydobądź 32 bloki piaskowca"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2757,8 +2757,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_red_sandstone:
-    name: "&bWydobądź: czerwony piaskowiec"
-    description: "&7Wydobądź 32 — czerwony piaskowiec"
+    name: "&bWydobądź czerwony piaskowiec"
+    description: "&7Wydobądź 32 bloki czerwonego piaskowca"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2769,8 +2769,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_white_terracotta:
-    name: "&bWydobądź: białą terakotę"
-    description: "&7Wydobądź 32 — białą terakotę"
+    name: "&bWydobądź białą terakotę"
+    description: "&7Wydobądź 32 bloki białej terakoty"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2781,8 +2781,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_brown_terracotta:
-    name: "&bWydobądź: brązową terakotę"
-    description: "&7Wydobądź 32 — brązową terakotę"
+    name: "&bWydobądź brązową terakotę"
+    description: "&7Wydobądź 32 bloki brązowej terakoty"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2793,8 +2793,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_sculk_vein:
-    name: "&bWydobądź: żyły sculku"
-    description: "&7Wydobądź 32 — żyły sculku"
+    name: "&bWydobądź żyły sculku"
+    description: "&7Wydobądź 32 żyły sculku"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2805,8 +2805,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_sea_pickle:
-    name: "&bWydobądź: ogórki morskie"
-    description: "&7Wydobądź 32 — ogórki morskie"
+    name: "&bZbierz iskrzyłudy"
+    description: "&7Zbierz 32 iskrzyłudy"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2817,8 +2817,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_kelp:
-    name: "&bWydobądź: wodorosty"
-    description: "&7Wydobądź 32 — wodorosty"
+    name: "&bZbierz wodorosty"
+    description: "&7Zbierz 32 wodorosty"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2829,8 +2829,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_prismarine:
-    name: '&bWydobądź: pryzmaryn'
-    description: '&7Wydobądź 32 — pryzmaryn'
+    name: "&bWydobądź pryzmaryn"
+    description: "&7Wydobądź 32 bloki pryzmarynu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2841,8 +2841,8 @@ tasks:
     reward-item-amount: 6
     enabled: false
   diversity_overworld_break_dark_prismarine:
-    name: '&bWydobądź: ciemny pryzmaryn'
-    description: '&7Wydobądź 32 — ciemny pryzmaryn'
+    name: "&bWydobądź ciemny pryzmaryn"
+    description: "&7Wydobądź 32 bloki ciemnego pryzmarynu"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2853,8 +2853,8 @@ tasks:
     reward-item-amount: 6
     enabled: false
   diversity_overworld_break_sea_lantern:
-    name: "&bWydobądź: latarnie morskie"
-    description: "&7Wydobądź 32 — latarnie morskie"
+    name: "&bWydobądź latarnie morskie"
+    description: "&7Wydobądź 32 latarnie morskie"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2865,8 +2865,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_pointed_dripstone:
-    name: "&bWydobądź: ostre nacieki"
-    description: "&7Wydobądź 32 — ostre nacieki"
+    name: "&bWydobądź spiczaste nacieki"
+    description: "&7Wydobądź 32 spiczaste nacieki"
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2877,8 +2877,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_ladder:
-    name: "&bWytwórz: drabiny"
-    description: "&7Wytwórz 16 — drabiny"
+    name: "&bWytwórz drabiny"
+    description: "&7Wytwórz 16 drabin"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2889,8 +2889,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_scaffolding:
-    name: "&bWytwórz: rusztowania"
-    description: "&7Wytwórz 16 — rusztowania"
+    name: "&bWytwórz rusztowania"
+    description: "&7Wytwórz 16 rusztowań"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2901,8 +2901,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_repeater:
-    name: "&bWytwórz: przekaźniki"
-    description: "&7Wytwórz 16 — przekaźniki"
+    name: "&bWytwórz przekaźniki"
+    description: "&7Wytwórz 16 przekaźników"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2913,8 +2913,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_dropper:
-    name: "&bWytwórz: podajniki"
-    description: "&7Wytwórz 16 — podajniki"
+    name: "&bWytwórz podajniki"
+    description: "&7Wytwórz 16 podajników"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2925,8 +2925,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_dispenser:
-    name: "&bWytwórz: dozowniki"
-    description: "&7Wytwórz 16 — dozowniki"
+    name: "&bWytwórz dozowniki"
+    description: "&7Wytwórz 16 dozowników"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2937,8 +2937,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_redstone_lamp:
-    name: "&bWytwórz: lampy redstone"
-    description: "&7Wytwórz 16 — lampy redstone"
+    name: "&bWytwórz lampy redstone"
+    description: "&7Wytwórz 16 lamp redstone"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2949,8 +2949,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_lightning_rod:
-    name: "&bWytwórz: piorunochrony"
-    description: "&7Wytwórz 16 — piorunochrony"
+    name: "&bWytwórz piorunochrony"
+    description: "&7Wytwórz 16 piorunochronów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2961,8 +2961,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_detector_rail:
-    name: "&bWytwórz: tory z czujnikiem"
-    description: "&7Wytwórz 16 — tory z czujnikiem"
+    name: "&bWytwórz tory z czujnikiem"
+    description: "&7Wytwórz 16 torów z czujnikiem"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2973,8 +2973,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_activator_rail:
-    name: "&bWytwórz: tory aktywacyjne"
-    description: "&7Wytwórz 16 — tory aktywacyjne"
+    name: "&bWytwórz tory aktywacyjne"
+    description: "&7Wytwórz 16 torów aktywacyjnych"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2985,8 +2985,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_powered_rail:
-    name: "&bWytwórz: zasilane tory"
-    description: "&7Wytwórz 16 — zasilane tory"
+    name: "&bWytwórz zasilane tory"
+    description: "&7Wytwórz 16 zasilanych torów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -2997,8 +2997,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_note_block:
-    name: "&bWytwórz: bloki dźwiękowe"
-    description: "&7Wytwórz 16 — bloki dźwiękowe"
+    name: "&bWytwórz bloki dźwiękowe"
+    description: "&7Wytwórz 16 bloków dźwiękowych"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3009,8 +3009,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_crafter:
-    name: "&bWytwórz: automatyczne stoły"
-    description: "&7Wytwórz 4 — automatyczne stoły"
+    name: "&bWytwórz wytwarzacze"
+    description: "&7Wytwórz 4 wytwarzacze"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3021,8 +3021,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_target:
-    name: "&bWytwórz: tarcze celownicze"
-    description: "&7Wytwórz 16 — tarcze celownicze"
+    name: "&bWytwórz tarcze strzeleckie"
+    description: "&7Wytwórz 16 tarcz strzeleckich"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3033,8 +3033,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_stonecutter:
-    name: "&bWytwórz: przecinarki"
-    description: "&7Wytwórz 16 — przecinarki"
+    name: "&bWytwórz przecinarki"
+    description: "&7Wytwórz 16 przecinarek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3045,8 +3045,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_loom:
-    name: "&bWytwórz: krosna"
-    description: "&7Wytwórz 16 — krosna"
+    name: "&bWytwórz krosna"
+    description: "&7Wytwórz 16 krosien"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3057,8 +3057,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_smithing_table:
-    name: "&bWytwórz: stoły kowalskie"
-    description: "&7Wytwórz 16 — stoły kowalskie"
+    name: "&bWytwórz stoły kowalskie"
+    description: "&7Wytwórz 16 stołów kowalskich"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3069,8 +3069,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_composter:
-    name: "&bWytwórz: kompostowniki"
-    description: "&7Wytwórz 16 — kompostowniki"
+    name: "&bWytwórz kompostowniki"
+    description: "&7Wytwórz 16 kompostowników"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3081,8 +3081,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_chiseled_bookshelf:
-    name: "&bWytwórz: rzeźbione biblioteczki"
-    description: "&7Wytwórz 16 — rzeźbione biblioteczki"
+    name: "&bWytwórz rzeźbione biblioteczki"
+    description: "&7Wytwórz 16 rzeźbionych biblioteczek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3093,8 +3093,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_flower_pot:
-    name: "&bWytwórz: doniczki"
-    description: "&7Wytwórz 16 — doniczki"
+    name: "&bWytwórz doniczki"
+    description: "&7Wytwórz 16 doniczek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3105,8 +3105,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_decorated_pot:
-    name: "&bWytwórz: zdobione garnki"
-    description: "&7Wytwórz 16 — zdobione garnki"
+    name: "&bWytwórz dekorowane garnce"
+    description: "&7Wytwórz 16 dekorowanych garnców"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3117,8 +3117,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_brush:
-    name: "&bWytwórz: pędzle"
-    description: "&7Wytwórz 16 — pędzle"
+    name: "&bWytwórz pędzle"
+    description: "&7Wytwórz 16 pędzli"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3129,8 +3129,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_candle:
-    name: "&bWytwórz: świece"
-    description: "&7Wytwórz 16 — świece"
+    name: "&bWytwórz świece"
+    description: "&7Wytwórz 16 świec"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3141,8 +3141,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_chain:
-    name: "&bWytwórz: łańcuchy"
-    description: "&7Wytwórz 16 — łańcuchy"
+    name: "&bWytwórz żelazne łańcuchy"
+    description: "&7Wytwórz 16 żelaznych łańcuchów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3153,8 +3153,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_iron_bars:
-    name: "&bWytwórz: kraty"
-    description: "&7Wytwórz 16 — kraty"
+    name: "&bWytwórz żelazne kraty"
+    description: "&7Wytwórz 16 żelaznych krat"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3165,8 +3165,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_glass_pane:
-    name: "&bWytwórz: szyby"
-    description: "&7Wytwórz 16 — szyby"
+    name: "&bWytwórz szyby"
+    description: "&7Wytwórz 16 szyb"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3177,8 +3177,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_white_concrete_powder:
-    name: "&bWytwórz: biały cement"
-    description: "&7Wytwórz 16 — biały cement"
+    name: "&bWytwórz biały cement"
+    description: "&7Wytwórz 16 bloków białego cementu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3189,8 +3189,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_blue_concrete_powder:
-    name: "&bWytwórz: niebieski cement"
-    description: "&7Wytwórz 16 — niebieski cement"
+    name: "&bWytwórz niebieski cement"
+    description: "&7Wytwórz 16 bloków niebieskiego cementu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3201,8 +3201,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_mud_bricks:
-    name: "&bWytwórz: cegły błotne"
-    description: "&7Wytwórz 16 — cegły błotne"
+    name: "&bWytwórz błotne cegły"
+    description: "&7Wytwórz 16 bloków błotnych cegieł"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3213,8 +3213,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_tuff_bricks:
-    name: "&bWytwórz: cegły tufowe"
-    description: "&7Wytwórz 16 — cegły tufowe"
+    name: "&bWytwórz tufowe cegły"
+    description: "&7Wytwórz 16 bloków tufowych cegieł"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3225,8 +3225,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_deepslate_tiles:
-    name: '&bWytwórz: płytki łupkowe'
-    description: '&7Wytwórz 16 — płytki łupkowe'
+    name: "&bWytwórz łupkowe płytki"
+    description: "&7Wytwórz 16 bloków łupkowych płytek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3237,8 +3237,8 @@ tasks:
     reward-item-amount: 6
     enabled: false
   diversity_overworld_craft_polished_granite:
-    name: "&bWytwórz: polerowany granit"
-    description: "&7Wytwórz 16 — polerowany granit"
+    name: "&bWytwórz wypolerowany granit"
+    description: "&7Wytwórz 16 bloków wypolerowanego granitu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3249,8 +3249,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_polished_diorite:
-    name: "&bWytwórz: polerowany dioryt"
-    description: "&7Wytwórz 16 — polerowany dioryt"
+    name: "&bWytwórz wypolerowany dioryt"
+    description: "&7Wytwórz 16 bloków wypolerowanego diorytu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3261,8 +3261,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_polished_andesite:
-    name: "&bWytwórz: polerowany andezyt"
-    description: "&7Wytwórz 16 — polerowany andezyt"
+    name: "&bWytwórz wypolerowany andezyt"
+    description: "&7Wytwórz 16 bloków wypolerowanego andezytu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3273,8 +3273,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_mossy_stone_bricks:
-    name: "&bWytwórz: omszałe cegły"
-    description: "&7Wytwórz 16 — omszałe cegły"
+    name: "&bWytwórz omszałe kamienne cegły"
+    description: "&7Wytwórz 16 bloków omszałych kamiennych cegieł"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3285,8 +3285,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_smooth_sandstone_stairs:
-    name: "&bWytwórz: gładkie schody piaskowcowe"
-    description: "&7Wytwórz 16 — gładkie schody piaskowcowe"
+    name: "&bWytwórz gładkie piaskowcowe schody"
+    description: "&7Wytwórz 16 gładkich piaskowcowych schodów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3297,8 +3297,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_oak_fence_gate:
-    name: "&bWytwórz: dębowe furtki"
-    description: "&7Wytwórz 16 — dębowe furtki"
+    name: "&bWytwórz dębowe furtki"
+    description: "&7Wytwórz 16 dębowych furtek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3309,8 +3309,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_birch_trapdoor:
-    name: "&bWytwórz: brzozowe klapy"
-    description: "&7Wytwórz 16 — brzozowe klapy"
+    name: "&bWytwórz brzozowe klapy"
+    description: "&7Wytwórz 16 brzozowych klap"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3321,8 +3321,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_cherry_door:
-    name: "&bWytwórz: wiśniowe drzwi"
-    description: "&7Wytwórz 16 — wiśniowe drzwi"
+    name: "&bWytwórz wiśniowe drzwi"
+    description: "&7Wytwórz 16 wiśniowych drzwi"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3333,8 +3333,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_mangrove_sign:
-    name: "&bWytwórz: mangrowe tabliczki"
-    description: "&7Wytwórz 16 — mangrowe tabliczki"
+    name: "&bWytwórz namorzynowe tabliczki"
+    description: "&7Wytwórz 16 namorzynowych tabliczek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3345,8 +3345,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_pale_oak_planks:
-    name: "&bWytwórz: blade dębowe deski"
-    description: "&7Wytwórz 16 — blade dębowe deski"
+    name: "&bWytwórz deski bladego dębu"
+    description: "&7Wytwórz 16 desek bladego dębu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3357,8 +3357,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_bamboo_mosaic:
-    name: "&bWytwórz: bambusową mozaikę"
-    description: "&7Wytwórz 16 — bambusową mozaikę"
+    name: "&bWytwórz bambusową mozaikę"
+    description: "&7Wytwórz 16 bloków bambusowej mozaiki"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3369,8 +3369,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_bamboo_raft:
-    name: "&bWytwórz: tratwy"
-    description: "&7Wytwórz 16 — tratwy"
+    name: "&bWytwórz bambusowe tratwy"
+    description: "&7Wytwórz 16 bambusowych tratw"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3381,8 +3381,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_oak_boat:
-    name: "&bWytwórz: łodzie"
-    description: "&7Wytwórz 16 — łodzie"
+    name: "&bWytwórz dębowe łodzie"
+    description: "&7Wytwórz 16 dębowych łodzi"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3393,8 +3393,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_cookie:
-    name: "&bWytwórz: ciastka"
-    description: "&7Wytwórz 16 — ciastka"
+    name: "&bWytwórz ciastka"
+    description: "&7Wytwórz 16 ciastek"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3405,8 +3405,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_pumpkin_pie:
-    name: "&bWytwórz: placki dyniowe"
-    description: "&7Wytwórz 16 — placki dyniowe"
+    name: "&bWytwórz ciasta dyniowe"
+    description: "&7Wytwórz 16 ciast dyniowych"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3417,8 +3417,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_beetroot_soup:
-    name: "&bWytwórz: barszcz"
-    description: "&7Wytwórz 16 — barszcz"
+    name: "&bWytwórz barszcz"
+    description: "&7Wytwórz 16 misek barszczu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3429,8 +3429,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_mushroom_stew:
-    name: "&bWytwórz: zupę grzybową"
-    description: "&7Wytwórz 16 — zupę grzybową"
+    name: "&bWytwórz zupę grzybową"
+    description: "&7Wytwórz 16 misek zupy grzybowej"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3441,8 +3441,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_golden_carrot:
-    name: "&bWytwórz: złote marchewki"
-    description: "&7Wytwórz 4 — złote marchewki"
+    name: "&bWytwórz złote marchewki"
+    description: "&7Wytwórz 4 złote marchewki"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3453,8 +3453,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_hay_block:
-    name: "&bWytwórz: bele siana"
-    description: "&7Wytwórz 16 — bele siana"
+    name: "&bWytwórz bele siana"
+    description: "&7Wytwórz 16 bel siana"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3465,8 +3465,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_dried_kelp_block:
-    name: "&bWytwórz: bloki suszonych wodorostów"
-    description: "&7Wytwórz 16 — bloki suszonych wodorostów"
+    name: "&bWytwórz bloki suszonych wodorostów"
+    description: "&7Wytwórz 16 bloków suszonych wodorostów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3477,8 +3477,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_honey_block:
-    name: "&bWytwórz: bloki miodu"
-    description: "&7Wytwórz 16 — bloki miodu"
+    name: "&bWytwórz bloki miodu"
+    description: "&7Wytwórz 16 bloków miodu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3489,8 +3489,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_slime_block:
-    name: "&bWytwórz: bloki szlamu"
-    description: "&7Wytwórz 16 — bloki szlamu"
+    name: "&bWytwórz bloki szlamu"
+    description: "&7Wytwórz 16 bloków szlamu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3501,8 +3501,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_paper:
-    name: "&bWytwórz: papier"
-    description: "&7Wytwórz 16 — papier"
+    name: "&bWytwórz papier"
+    description: "&7Wytwórz 16 arkuszy papieru"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3513,8 +3513,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_map:
-    name: "&bWytwórz: puste mapy"
-    description: "&7Wytwórz 16 — puste mapy"
+    name: "&bWytwórz puste mapy"
+    description: "&7Wytwórz 16 pustych map"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3525,8 +3525,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_glow_item_frame:
-    name: "&bWytwórz: świecące ramki"
-    description: "&7Wytwórz 16 — świecące ramki"
+    name: "&bWytwórz świecące ramki na przedmioty"
+    description: "&7Wytwórz 16 świecących ramek na przedmioty"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3537,8 +3537,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_painting:
-    name: "&bWytwórz: obrazy"
-    description: "&7Wytwórz 16 — obrazy"
+    name: "&bWytwórz obrazy"
+    description: "&7Wytwórz 16 obrazów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3549,8 +3549,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_white_banner:
-    name: "&bWytwórz: białe sztandary"
-    description: "&7Wytwórz 16 — białe sztandary"
+    name: "&bWytwórz białe sztandary"
+    description: "&7Wytwórz 16 białych sztandarów"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3561,8 +3561,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_tnt:
-    name: "&bWytwórz: dynamit"
-    description: "&7Wytwórz 16 — dynamit"
+    name: "&bWytwórz dynamit"
+    description: "&7Wytwórz 16 bloków dynamitu"
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3573,8 +3573,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_kill_bogged:
-    name: "&bPokonaj: bagniaki"
-    description: "&7Pokonaj 6 — bagniaki"
+    name: "&bPokonaj bagniaki"
+    description: "&7Pokonaj 6 bagniaków"
     difficulty: MEDIUM
     type: KILL
     dimension: OVERWORLD
@@ -3585,8 +3585,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_kill_vex:
-    name: "&bPokonaj: dręczycieli"
-    description: "&7Pokonaj 6 — dręczycieli"
+    name: "&bPokonaj dręczycieli"
+    description: "&7Pokonaj 6 dręczycieli"
     difficulty: MEDIUM
     type: KILL
     dimension: OVERWORLD
@@ -3597,8 +3597,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_kill_guardian:
-    name: "&bPokonaj: strażników"
-    description: "&7Pokonaj 6 — strażników"
+    name: "&bPokonaj strażników"
+    description: "&7Pokonaj 6 strażników"
     difficulty: MEDIUM
     type: KILL
     dimension: OVERWORLD
@@ -3609,8 +3609,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_kill_breeze:
-    name: "&bPokonaj: wichry"
-    description: "&7Pokonaj 6 — wichry"
+    name: "&bPokonaj wichrzyki"
+    description: "&7Pokonaj 6 wichrzyków"
     difficulty: MEDIUM
     type: KILL
     dimension: OVERWORLD
@@ -3621,8 +3621,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_goat:
-    name: "&bRozmnóż: kozy"
-    description: "&7Rozmnóż 4 — kozy"
+    name: "&bRozmnóż kozy"
+    description: "&7Rozmnóż kozy 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3633,8 +3633,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_camel:
-    name: "&bRozmnóż: wielbłądy"
-    description: "&7Rozmnóż 4 — wielbłądy"
+    name: "&bRozmnóż wielbłądy"
+    description: "&7Rozmnóż wielbłądy 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3645,8 +3645,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_llama:
-    name: "&bRozmnóż: lamy"
-    description: "&7Rozmnóż 4 — lamy"
+    name: "&bRozmnóż lamy"
+    description: "&7Rozmnóż lamy 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3657,8 +3657,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_donkey:
-    name: "&bRozmnóż: osły"
-    description: "&7Rozmnóż 4 — osły"
+    name: "&bRozmnóż osły"
+    description: "&7Rozmnóż osły 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3669,8 +3669,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_fox:
-    name: "&bRozmnóż: lisy"
-    description: "&7Rozmnóż 4 — lisy"
+    name: "&bRozmnóż lisy"
+    description: "&7Rozmnóż lisy 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3681,8 +3681,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_cat:
-    name: "&bRozmnóż: koty"
-    description: "&7Rozmnóż 4 — koty"
+    name: "&bRozmnóż koty"
+    description: "&7Rozmnóż koty 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3693,8 +3693,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_frog:
-    name: "&bRozmnóż: żaby"
-    description: "&7Rozmnóż 4 — żaby"
+    name: "&bRozmnóż żaby"
+    description: "&7Rozmnóż żaby 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3705,8 +3705,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_turtle:
-    name: "&bRozmnóż: żółwie"
-    description: "&7Rozmnóż 4 — żółwie"
+    name: "&bRozmnóż żółwie"
+    description: "&7Rozmnóż żółwie 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3717,8 +3717,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_axolotl:
-    name: "&bRozmnóż: aksolotle"
-    description: "&7Rozmnóż 4 — aksolotle"
+    name: "&bRozmnóż aksolotle"
+    description: "&7Rozmnóż aksolotle 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3729,8 +3729,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_armadillo:
-    name: "&bRozmnóż: pancerniki"
-    description: "&7Rozmnóż 4 — pancerniki"
+    name: "&bRozmnóż pancerniki"
+    description: "&7Rozmnóż pancerniki 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3741,8 +3741,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_sniffer:
-    name: "&bRozmnóż: niuchacze"
-    description: "&7Rozmnóż 4 — niuchacze"
+    name: "&bRozmnóż niuchacze"
+    description: "&7Rozmnóż niuchacze 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3753,8 +3753,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_breed_panda:
-    name: "&bRozmnóż: pandy"
-    description: "&7Rozmnóż 4 — pandy"
+    name: "&bRozmnóż pandy"
+    description: "&7Rozmnóż pandy 4 razy"
     difficulty: EASY
     type: BREED
     dimension: OVERWORLD
@@ -3765,8 +3765,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_cookie:
-    name: "&bZjedz: ciastka"
-    description: "&7Zjedz 8 — ciastka"
+    name: "&bZjedz ciastka"
+    description: "&7Zjedz 8 ciastek"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3777,8 +3777,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_beetroot:
-    name: "&bZjedz: buraki"
-    description: "&7Zjedz 8 — buraki"
+    name: "&bZjedz buraki"
+    description: "&7Zjedz 8 buraków"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3789,8 +3789,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_sweet_berries:
-    name: "&bZjedz: słodkie jagody"
-    description: "&7Zjedz 8 — słodkie jagody"
+    name: "&bZjedz słodkie jagody"
+    description: "&7Zjedz 8 słodkich jagód"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3801,8 +3801,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_glow_berries:
-    name: "&bZjedz: świecące jagody"
-    description: "&7Zjedz 8 — świecące jagody"
+    name: "&bZjedz świecące jagody"
+    description: "&7Zjedz 8 świecących jagód"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3813,8 +3813,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_dried_kelp:
-    name: "&bZjedz: suszone wodorosty"
-    description: "&7Zjedz 8 — suszone wodorosty"
+    name: "&bZjedz suszone wodorosty"
+    description: "&7Zjedz 8 suszonych wodorostów"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3825,8 +3825,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_cooked_rabbit:
-    name: "&bZjedz: pieczone króliki"
-    description: "&7Zjedz 8 — pieczone króliki"
+    name: "&bZjedz pieczone króliki"
+    description: "&7Zjedz 8 pieczonych królików"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3837,8 +3837,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_mushroom_stew:
-    name: "&bZjedz: zupę grzybową"
-    description: "&7Zjedz 8 — zupę grzybową"
+    name: "&bZjedz zupę grzybową"
+    description: "&7Zjedz 8 misek zupy grzybowej"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3849,8 +3849,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_eat_cooked_salmon:
-    name: "&bZjedz: pieczone łososie"
-    description: "&7Zjedz 8 — pieczone łososie"
+    name: "&bZjedz pieczone łososie"
+    description: "&7Zjedz 8 pieczonych łososi"
     difficulty: EASY
     type: EAT
     dimension: OVERWORLD
@@ -3861,8 +3861,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_nether_break_smooth_basalt:
-    name: "&bWydobądź: gładki bazalt"
-    description: "&7Wydobądź 32 — gładki bazalt"
+    name: "&bWydobądź gładki bazalt"
+    description: "&7Wydobądź 32 bloki gładkiego bazaltu"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3873,8 +3873,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_break_crimson_nylium:
-    name: "&bWydobądź: szkarłatne nylium"
-    description: "&7Wydobądź 32 — szkarłatne nylium"
+    name: "&bWydobądź szkarłatne nylium"
+    description: "&7Wydobądź 32 bloki szkarłatnego nylium"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3885,8 +3885,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_break_warped_nylium:
-    name: "&bWydobądź: spaczone nylium"
-    description: "&7Wydobądź 32 — spaczone nylium"
+    name: "&bWydobądź spaczone nylium"
+    description: "&7Wydobądź 32 bloki spaczonego nylium"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3897,8 +3897,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_break_weeping_vines:
-    name: "&bWydobądź: płaczące pnącza"
-    description: "&7Wydobądź 32 — płaczące pnącza"
+    name: "&bZbierz płaczące pnącza"
+    description: "&7Zbierz 32 płaczące pnącza"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3909,8 +3909,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_break_twisting_vines:
-    name: "&bWydobądź: kręte pnącza"
-    description: "&7Wydobądź 32 — kręte pnącza"
+    name: "&bZbierz kręte pnącza"
+    description: "&7Zbierz 32 kręte pnącza"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3921,8 +3921,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_break_nether_wart_block:
-    name: "&bWydobądź: bloki brodawek"
-    description: "&7Wydobądź 32 — bloki brodawek"
+    name: "&bWydobądź bloki brodawek Netheru"
+    description: "&7Wydobądź 32 bloki brodawek Netheru"
     difficulty: MEDIUM
     type: BREAK
     dimension: NETHER
@@ -3933,8 +3933,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_nether_bricks:
-    name: "&bWytwórz: cegły netherowe"
-    description: "&7Wytwórz 16 — cegły netherowe"
+    name: "&bWytwórz netherowe cegły"
+    description: "&7Wytwórz 16 bloków netherowych cegieł"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -3945,8 +3945,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_red_nether_bricks:
-    name: "&bWytwórz: czerwone cegły netherowe"
-    description: "&7Wytwórz 16 — czerwone cegły netherowe"
+    name: "&bWytwórz czerwone netherowe cegły"
+    description: "&7Wytwórz 16 bloków czerwonych netherowych cegieł"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -3957,8 +3957,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_polished_blackstone_bricks:
-    name: "&bWytwórz: cegły czernitowe"
-    description: "&7Wytwórz 16 — cegły czernitowe"
+    name: "&bWytwórz cegły z wypolerowanego czernitu"
+    description: "&7Wytwórz 16 bloków cegieł z wypolerowanego czernitu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -3969,8 +3969,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_polished_blackstone_button:
-    name: "&bWytwórz: przyciski czernitowe"
-    description: "&7Wytwórz 16 — przyciski czernitowe"
+    name: "&bWytwórz przyciski z wypolerowanego czernitu"
+    description: "&7Wytwórz 16 przycisków z wypolerowanego czernitu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -3981,8 +3981,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_crimson_fence:
-    name: "&bWytwórz: szkarłatne płoty"
-    description: "&7Wytwórz 16 — szkarłatne płoty"
+    name: "&bWytwórz szkarłatne płoty"
+    description: "&7Wytwórz 16 szkarłatnych płotów"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -3993,8 +3993,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_warped_trapdoor:
-    name: "&bWytwórz: spaczone klapy"
-    description: "&7Wytwórz 16 — spaczone klapy"
+    name: "&bWytwórz spaczone klapy"
+    description: "&7Wytwórz 16 spaczonych klap"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -4005,8 +4005,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_soul_lantern:
-    name: "&bWytwórz: latarnie dusz"
-    description: "&7Wytwórz 16 — latarnie dusz"
+    name: "&bWytwórz latarnie dusz"
+    description: "&7Wytwórz 16 latarni dusz"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -4017,8 +4017,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_soul_campfire:
-    name: "&bWytwórz: ogniska dusz"
-    description: "&7Wytwórz 4 — ogniska dusz"
+    name: "&bWytwórz ogniska dusz"
+    description: "&7Wytwórz 4 ogniska dusz"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -4029,8 +4029,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_fire_charge:
-    name: "&bWytwórz: kule ognia"
-    description: "&7Wytwórz 16 — kule ognia"
+    name: "&bWytwórz kule ognia"
+    description: "&7Wytwórz 16 kul ognia"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -4041,8 +4041,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_nether_craft_magma_block:
-    name: "&bWytwórz: bloki magmy"
-    description: "&7Wytwórz 16 — bloki magmy"
+    name: "&bWytwórz bloki magmy"
+    description: "&7Wytwórz 16 bloków magmy"
     difficulty: MEDIUM
     type: CRAFT
     dimension: NETHER
@@ -4053,8 +4053,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_the_end_craft_purpur_pillar:
-    name: "&bWytwórz: purpurowe filary"
-    description: "&7Wytwórz 32 — purpurowe filary"
+    name: "&bWytwórz purpurowe filary"
+    description: "&7Wytwórz 32 purpurowe filary"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -4065,8 +4065,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_the_end_craft_purpur_slab:
-    name: "&bWytwórz: purpurowe półbloki"
-    description: "&7Wytwórz 32 — purpurowe półbloki"
+    name: "&bWytwórz purpurowe półbloki"
+    description: "&7Wytwórz 32 purpurowe półbloki"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -4077,8 +4077,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_the_end_craft_end_stone_brick_stairs:
-    name: "&bWytwórz: schody kresowe"
-    description: "&7Wytwórz 32 — schody kresowe"
+    name: "&bWytwórz schody z cegieł Endu"
+    description: "&7Wytwórz 32 schody z cegieł Endu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -4089,8 +4089,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_the_end_craft_end_stone_brick_slab:
-    name: "&bWytwórz: półbloki kresowe"
-    description: "&7Wytwórz 32 — półbloki kresowe"
+    name: "&bWytwórz półbloki z cegieł Endu"
+    description: "&7Wytwórz 32 półbloki z cegieł Endu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -4101,8 +4101,8 @@ tasks:
     reward-item-amount: 4
 
   diversity_the_end_craft_end_stone_brick_wall:
-    name: "&bWytwórz: murki kresowe"
-    description: "&7Wytwórz 32 — murki kresowe"
+    name: "&bWytwórz murki z cegieł Endu"
+    description: "&7Wytwórz 32 murki z cegieł Endu"
     difficulty: MEDIUM
     type: CRAFT
     dimension: THE_END
@@ -4114,7 +4114,7 @@ tasks:
 
   diversity_place_bricks:
     name: "&bBudowniczy osady"
-    description: "&7Postaw 128 — BRICKS"
+    description: "&7Postaw 128 bloków cegieł"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4125,7 +4125,7 @@ tasks:
     reward-item-amount: 2
   diversity_place_stone_bricks:
     name: "&bKamienna twierdza"
-    description: "&7Postaw 128 — STONE_BRICKS"
+    description: "&7Postaw 128 bloków kamiennych cegieł"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4136,7 +4136,7 @@ tasks:
     reward-item-amount: 2
   diversity_place_glass:
     name: "&bSzklany dom"
-    description: "&7Postaw 64 — GLASS"
+    description: "&7Postaw 64 bloki szkła"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4147,7 +4147,7 @@ tasks:
     reward-item-amount: 2
   diversity_place_oak_planks:
     name: "&bWarsztat cieśli"
-    description: "&7Postaw 128 — OAK_PLANKS"
+    description: "&7Postaw 128 dębowych desek"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4158,7 +4158,7 @@ tasks:
     reward-item-amount: 2
   diversity_place_lantern:
     name: "&bŚwiatła miasta"
-    description: "&7Postaw 16 — LANTERN"
+    description: "&7Postaw 16 latarni"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4169,7 +4169,7 @@ tasks:
     reward-item-amount: 2
   diversity_place_mud_bricks:
     name: "&bBłotna architektura"
-    description: "&7Postaw 64 — MUD_BRICKS"
+    description: "&7Postaw 64 bloki błotnych cegieł"
     difficulty: MEDIUM
     type: PLACE
     dimension: OVERWORLD
@@ -4180,7 +4180,7 @@ tasks:
     reward-item-amount: 2
   diversity_plant_wheat:
     name: "&bZłote pola"
-    description: "&7Posadź 64 — WHEAT"
+    description: "&7Posadź 64 nasiona pszenicy"
     difficulty: MEDIUM
     type: PLANT
     dimension: OVERWORLD
@@ -4191,7 +4191,7 @@ tasks:
     reward-item-amount: 2
   diversity_plant_carrots:
     name: "&bMarchewkowa farma"
-    description: "&7Posadź 48 — CARROTS"
+    description: "&7Posadź 48 marchewek"
     difficulty: MEDIUM
     type: PLANT
     dimension: OVERWORLD
@@ -4202,7 +4202,7 @@ tasks:
     reward-item-amount: 2
   diversity_plant_potatoes:
     name: "&bZiemniaczane żniwa"
-    description: "&7Posadź 48 — POTATOES"
+    description: "&7Posadź 48 ziemniaków"
     difficulty: MEDIUM
     type: PLANT
     dimension: OVERWORLD
@@ -4213,7 +4213,7 @@ tasks:
     reward-item-amount: 2
   diversity_plant_beetroots:
     name: "&bBuraczana plantacja"
-    description: "&7Posadź 48 — BEETROOTS"
+    description: "&7Posadź 48 nasion buraka"
     difficulty: MEDIUM
     type: PLANT
     dimension: OVERWORLD
@@ -4224,7 +4224,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_iron_ingot:
     name: "&bHuta żelaza"
-    description: "&7Odbierz z pieca 32 — IRON_INGOT"
+    description: "&7Odbierz z pieca 32 sztabki żelaza"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4235,7 +4235,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_copper_ingot:
     name: "&bMiedziana huta"
-    description: "&7Odbierz z pieca 48 — COPPER_INGOT"
+    description: "&7Odbierz z pieca 48 sztabek miedzi"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4246,7 +4246,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_gold_ingot:
     name: "&bZłoty piec"
-    description: "&7Odbierz z pieca 16 — GOLD_INGOT"
+    description: "&7Odbierz z pieca 16 sztabek złota"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4257,7 +4257,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_glass:
     name: "&bMistrz szkła"
-    description: "&7Odbierz z pieca 64 — GLASS"
+    description: "&7Odbierz z pieca 64 bloki szkła"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4268,7 +4268,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_brick:
     name: "&bCegielnia"
-    description: "&7Odbierz z pieca 64 — BRICK"
+    description: "&7Odbierz z pieca 64 cegły"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4279,7 +4279,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_charcoal:
     name: "&bWęglarz"
-    description: "&7Odbierz z pieca 32 — CHARCOAL"
+    description: "&7Odbierz z pieca 32 sztuki węgla drzewnego"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4290,7 +4290,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_stone:
     name: "&bKamieniarz"
-    description: "&7Odbierz z pieca 64 — STONE"
+    description: "&7Odbierz z pieca 64 bloki kamienia"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4301,7 +4301,7 @@ tasks:
     reward-item-amount: 2
   diversity_smelt_baked_potato:
     name: "&bGorące ziemniaki"
-    description: "&7Odbierz z pieca 32 — BAKED_POTATO"
+    description: "&7Odbierz z pieca 32 pieczone ziemniaki"
     difficulty: MEDIUM
     type: SMELT
     dimension: OVERWORLD
@@ -4465,7 +4465,7 @@ tasks:
     reward-item: EMERALD
     reward-item-amount: 3
   thematic_combo_overworld_break_oak_log_craft_oak_planks:
-    name: '&dTartak • dąb'
+    name: "&dDębowy tartak"
     description: '&7Zbierz 24 kłody dębu i wytwórz 48 dębowych desek'
     difficulty: EASY
     type: COMBO
@@ -4487,7 +4487,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_fence:
-    name: '&dOgrodzenie z lasu • dąb'
+    name: "&dDębowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -4509,7 +4509,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_stairs:
-    name: '&dSchody z lasu • dąb'
+    name: "&dDębowe schody z lasu"
     description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4531,7 +4531,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_slab:
-    name: '&dTaras z lasu • dąb'
+    name: "&dDębowy taras z lasu"
     description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4553,7 +4553,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_fence:
-    name: '&dStolarz: ogrodzenie • dąb'
+    name: "&dDębowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe płotki'
     difficulty: EASY
     type: COMBO
@@ -4575,7 +4575,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_stairs:
-    name: '&dStolarz: schody • dąb'
+    name: "&dDębowe schody stolarza"
     description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4597,7 +4597,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_slab:
-    name: '&dStolarz: taras • dąb'
+    name: "&dDębowy taras stolarza"
     description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4619,7 +4619,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_fence_craft_oak_stairs:
-    name: '&dWejście do zagrody • dąb'
+    name: "&dDębowe wejście do zagrody"
     description: '&7Wytwórz 24 dębowe płotki i wytwórz 24 dębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4641,7 +4641,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_fence_craft_oak_slab:
-    name: '&dBudowa wybiegu • dąb'
+    name: "&dBudowa dębowego wybiegu"
     description: '&7Wytwórz 24 dębowe płotki i wytwórz 24 dębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4663,7 +4663,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_oak_stairs_craft_oak_slab:
-    name: '&dStolarz: weranda • dąb'
+    name: "&dDębowa weranda stolarza"
     description: '&7Wytwórz 24 dębowe schody i wytwórz 24 dębowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -4685,7 +4685,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_planks:
-    name: '&dTartak • świerk'
+    name: "&dŚwierkowy tartak"
     description: '&7Zbierz 24 kłody świerku i wytwórz 48 świerkowych desek'
     difficulty: EASY
     type: COMBO
@@ -4707,7 +4707,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_fence:
-    name: '&dOgrodzenie z lasu • świerk'
+    name: "&dŚwierkowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -4729,7 +4729,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_stairs:
-    name: '&dSchody z lasu • świerk'
+    name: "&dŚwierkowe schody z lasu"
     description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4751,7 +4751,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_slab:
-    name: '&dTaras z lasu • świerk'
+    name: "&dŚwierkowy taras z lasu"
     description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4773,7 +4773,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_fence:
-    name: '&dStolarz: ogrodzenie • świerk'
+    name: "&dŚwierkowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe płotki'
     difficulty: EASY
     type: COMBO
@@ -4795,7 +4795,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_stairs:
-    name: '&dStolarz: schody • świerk'
+    name: "&dŚwierkowe schody stolarza"
     description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4817,7 +4817,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_slab:
-    name: '&dStolarz: taras • świerk'
+    name: "&dŚwierkowy taras stolarza"
     description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4839,7 +4839,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_fence_craft_spruce_stairs:
-    name: '&dWejście do zagrody • świerk'
+    name: "&dŚwierkowe wejście do zagrody"
     description: '&7Wytwórz 24 świerkowe płotki i wytwórz 24 świerkowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4861,7 +4861,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_fence_craft_spruce_slab:
-    name: '&dBudowa wybiegu • świerk'
+    name: "&dBudowa świerkowego wybiegu"
     description: '&7Wytwórz 24 świerkowe płotki i wytwórz 24 świerkowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -4883,7 +4883,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_spruce_stairs_craft_spruce_slab:
-    name: '&dStolarz: weranda • świerk'
+    name: "&dŚwierkowa weranda stolarza"
     description: '&7Wytwórz 24 świerkowe schody i wytwórz 24 świerkowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -4905,7 +4905,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_planks:
-    name: '&dTartak • brzoza'
+    name: "&dBrzozowy tartak"
     description: '&7Zbierz 24 kłody brzozy i wytwórz 48 brzozowych desek'
     difficulty: EASY
     type: COMBO
@@ -4927,7 +4927,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_fence:
-    name: '&dOgrodzenie z lasu • brzoza'
+    name: "&dBrzozowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -4949,7 +4949,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_stairs:
-    name: '&dSchody z lasu • brzoza'
+    name: "&dBrzozowe schody z lasu"
     description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -4971,7 +4971,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_slab:
-    name: '&dTaras z lasu • brzoza'
+    name: "&dBrzozowy taras z lasu"
     description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5015,7 +5015,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_fence:
-    name: '&dStolarz: ogrodzenie • brzoza'
+    name: "&dBrzozowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe płotki'
     difficulty: EASY
     type: COMBO
@@ -5037,7 +5037,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_stairs:
-    name: '&dStolarz: schody • brzoza'
+    name: "&dBrzozowe schody stolarza"
     description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5059,7 +5059,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_slab:
-    name: '&dStolarz: taras • brzoza'
+    name: "&dBrzozowy taras stolarza"
     description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5081,7 +5081,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_birch_fence_craft_birch_stairs:
-    name: '&dWejście do zagrody • brzoza'
+    name: "&dBrzozowe wejście do zagrody"
     description: '&7Wytwórz 24 brzozowe płotki i wytwórz 24 brzozowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5103,7 +5103,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_birch_fence_craft_birch_slab:
-    name: '&dBudowa wybiegu • brzoza'
+    name: "&dBudowa brzozowego wybiegu"
     description: '&7Wytwórz 24 brzozowe płotki i wytwórz 24 brzozowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5125,7 +5125,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_birch_stairs_craft_birch_slab:
-    name: '&dStolarz: weranda • brzoza'
+    name: "&dBrzozowa weranda stolarza"
     description: '&7Wytwórz 24 brzozowe schody i wytwórz 24 brzozowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -5147,7 +5147,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_planks:
-    name: '&dTartak • dżungla'
+    name: "&dTropikalny tartak"
     description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 48 dżunglowych desek'
     difficulty: EASY
     type: COMBO
@@ -5169,7 +5169,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_fence:
-    name: '&dOgrodzenie z lasu • dżungla'
+    name: "&dTropikalne ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -5191,7 +5191,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_stairs:
-    name: '&dSchody z lasu • dżungla'
+    name: "&dTropikalne schody z lasu"
     description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5213,7 +5213,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_slab:
-    name: '&dTaras z lasu • dżungla'
+    name: "&dTropikalny taras z lasu"
     description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5235,7 +5235,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_fence:
-    name: '&dStolarz: ogrodzenie • dżungla'
+    name: "&dTropikalne ogrodzenie stolarza"
     description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe płotki'
     difficulty: EASY
     type: COMBO
@@ -5257,7 +5257,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_stairs:
-    name: '&dStolarz: schody • dżungla'
+    name: "&dTropikalne schody stolarza"
     description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5279,7 +5279,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_slab:
-    name: '&dStolarz: taras • dżungla'
+    name: "&dTropikalny taras stolarza"
     description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5301,7 +5301,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_fence_craft_jungle_stairs:
-    name: '&dWejście do zagrody • dżungla'
+    name: "&dTropikalne wejście do zagrody"
     description: '&7Wytwórz 24 dżunglowe płotki i wytwórz 24 dżunglowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5323,7 +5323,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_fence_craft_jungle_slab:
-    name: '&dBudowa wybiegu • dżungla'
+    name: "&dBudowa tropikalnego wybiegu"
     description: '&7Wytwórz 24 dżunglowe płotki i wytwórz 24 dżunglowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5345,7 +5345,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_jungle_stairs_craft_jungle_slab:
-    name: '&dStolarz: weranda • dżungla'
+    name: "&dTropikalna weranda stolarza"
     description: '&7Wytwórz 24 dżunglowe schody i wytwórz 24 dżunglowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -5367,7 +5367,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_planks:
-    name: '&dTartak • akacja'
+    name: "&dAkacjowy tartak"
     description: '&7Zbierz 24 kłody akacji i wytwórz 48 akacjowych desek'
     difficulty: EASY
     type: COMBO
@@ -5389,7 +5389,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_fence:
-    name: '&dOgrodzenie z lasu • akacja'
+    name: "&dAkacjowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -5411,7 +5411,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_stairs:
-    name: '&dSchody z lasu • akacja'
+    name: "&dAkacjowe schody z lasu"
     description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5433,7 +5433,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_slab:
-    name: '&dTaras z lasu • akacja'
+    name: "&dAkacjowy taras z lasu"
     description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5455,7 +5455,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_fence:
-    name: '&dStolarz: ogrodzenie • akacja'
+    name: "&dAkacjowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe płotki'
     difficulty: EASY
     type: COMBO
@@ -5477,7 +5477,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_stairs:
-    name: '&dStolarz: schody • akacja'
+    name: "&dAkacjowe schody stolarza"
     description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5499,7 +5499,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_slab:
-    name: '&dStolarz: taras • akacja'
+    name: "&dAkacjowy taras stolarza"
     description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5521,7 +5521,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_fence_craft_acacia_stairs:
-    name: '&dWejście do zagrody • akacja'
+    name: "&dAkacjowe wejście do zagrody"
     description: '&7Wytwórz 24 akacjowe płotki i wytwórz 24 akacjowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5543,7 +5543,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_fence_craft_acacia_slab:
-    name: '&dBudowa wybiegu • akacja'
+    name: "&dBudowa akacjowego wybiegu"
     description: '&7Wytwórz 24 akacjowe płotki i wytwórz 24 akacjowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5565,7 +5565,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_acacia_stairs_craft_acacia_slab:
-    name: '&dStolarz: weranda • akacja'
+    name: "&dAkacjowa weranda stolarza"
     description: '&7Wytwórz 24 akacjowe schody i wytwórz 24 akacjowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -5587,7 +5587,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_planks:
-    name: '&dTartak • ciemny dąb'
+    name: "&dCiemnodębowy tartak"
     description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 48 ciemnodębowych desek'
     difficulty: EASY
     type: COMBO
@@ -5609,7 +5609,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_fence:
-    name: '&dOgrodzenie z lasu • ciemny dąb'
+    name: "&dCiemnodębowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -5653,7 +5653,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_stairs:
-    name: '&dSchody z lasu • ciemny dąb'
+    name: "&dCiemnodębowe schody z lasu"
     description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5675,7 +5675,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_slab:
-    name: '&dTaras z lasu • ciemny dąb'
+    name: "&dCiemnodębowy taras z lasu"
     description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5697,7 +5697,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_fence:
-    name: '&dStolarz: ogrodzenie • ciemny dąb'
+    name: "&dCiemnodębowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe płotki'
     difficulty: EASY
     type: COMBO
@@ -5719,7 +5719,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_stairs:
-    name: '&dStolarz: schody • ciemny dąb'
+    name: "&dCiemnodębowe schody stolarza"
     description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5741,7 +5741,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_slab:
-    name: '&dStolarz: taras • ciemny dąb'
+    name: "&dCiemnodębowy taras stolarza"
     description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5763,7 +5763,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_fence_craft_dark_oak_stairs:
-    name: '&dWejście do zagrody • ciemny dąb'
+    name: "&dCiemnodębowe wejście do zagrody"
     description: '&7Wytwórz 24 ciemnodębowe płotki i wytwórz 24 ciemnodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5785,7 +5785,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_fence_craft_dark_oak_slab:
-    name: '&dBudowa wybiegu • ciemny dąb'
+    name: "&dBudowa ciemnodębowego wybiegu"
     description: '&7Wytwórz 24 ciemnodębowe płotki i wytwórz 24 ciemnodębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5807,7 +5807,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_dark_oak_stairs_craft_dark_oak_slab:
-    name: '&dStolarz: weranda • ciemny dąb'
+    name: "&dCiemnodębowa weranda stolarza"
     description: '&7Wytwórz 24 ciemnodębowe schody i wytwórz 24 ciemnodębowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -5829,7 +5829,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_planks:
-    name: '&dTartak • namorzyn'
+    name: "&dNamorzynowy tartak"
     description: '&7Zbierz 24 kłody namorzynu i wytwórz 48 namorzynowych desek'
     difficulty: MEDIUM
     type: COMBO
@@ -5851,7 +5851,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_fence:
-    name: '&dOgrodzenie z lasu • namorzyn'
+    name: "&dNamorzynowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -5873,7 +5873,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_stairs:
-    name: '&dSchody z lasu • namorzyn'
+    name: "&dNamorzynowe schody z lasu"
     description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5895,7 +5895,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_slab:
-    name: '&dTaras z lasu • namorzyn'
+    name: "&dNamorzynowy taras z lasu"
     description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -5917,7 +5917,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_fence:
-    name: '&dStolarz: ogrodzenie • namorzyn'
+    name: "&dNamorzynowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe płotki'
     difficulty: EASY
     type: COMBO
@@ -5939,7 +5939,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_stairs:
-    name: '&dStolarz: schody • namorzyn'
+    name: "&dNamorzynowe schody stolarza"
     description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -5961,7 +5961,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_slab:
-    name: '&dStolarz: taras • namorzyn'
+    name: "&dNamorzynowy taras stolarza"
     description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -5983,7 +5983,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_fence_craft_mangrove_stairs:
-    name: '&dWejście do zagrody • namorzyn'
+    name: "&dNamorzynowe wejście do zagrody"
     description: '&7Wytwórz 24 namorzynowe płotki i wytwórz 24 namorzynowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6005,7 +6005,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_fence_craft_mangrove_slab:
-    name: '&dBudowa wybiegu • namorzyn'
+    name: "&dBudowa namorzynowego wybiegu"
     description: '&7Wytwórz 24 namorzynowe płotki i wytwórz 24 namorzynowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6027,7 +6027,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_mangrove_stairs_craft_mangrove_slab:
-    name: '&dStolarz: weranda • namorzyn'
+    name: "&dNamorzynowa weranda stolarza"
     description: '&7Wytwórz 24 namorzynowe schody i wytwórz 24 namorzynowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -6049,7 +6049,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_planks:
-    name: '&dTartak • wiśnia'
+    name: "&dWiśniowy tartak"
     description: '&7Zbierz 24 kłody wiśni i wytwórz 48 wiśniowych desek'
     difficulty: EASY
     type: COMBO
@@ -6071,7 +6071,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_fence:
-    name: '&dOgrodzenie z lasu • wiśnia'
+    name: "&dWiśniowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -6093,7 +6093,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_stairs:
-    name: '&dSchody z lasu • wiśnia'
+    name: "&dWiśniowe schody z lasu"
     description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6115,7 +6115,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_slab:
-    name: '&dTaras z lasu • wiśnia'
+    name: "&dWiśniowy taras z lasu"
     description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6137,7 +6137,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_fence:
-    name: '&dStolarz: ogrodzenie • wiśnia'
+    name: "&dWiśniowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe płotki'
     difficulty: EASY
     type: COMBO
@@ -6159,7 +6159,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_stairs:
-    name: '&dStolarz: schody • wiśnia'
+    name: "&dWiśniowe schody stolarza"
     description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6181,7 +6181,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_slab:
-    name: '&dStolarz: taras • wiśnia'
+    name: "&dWiśniowy taras stolarza"
     description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6225,7 +6225,7 @@ tasks:
         amount: 6
     category: combat
   thematic_combo_overworld_craft_cherry_fence_craft_cherry_stairs:
-    name: '&dWejście do zagrody • wiśnia'
+    name: "&dWiśniowe wejście do zagrody"
     description: '&7Wytwórz 24 wiśniowe płotki i wytwórz 24 wiśniowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6247,7 +6247,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_cherry_fence_craft_cherry_slab:
-    name: '&dBudowa wybiegu • wiśnia'
+    name: "&dBudowa wiśniowego wybiegu"
     description: '&7Wytwórz 24 wiśniowe płotki i wytwórz 24 wiśniowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6269,7 +6269,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_cherry_stairs_craft_cherry_slab:
-    name: '&dStolarz: weranda • wiśnia'
+    name: "&dWiśniowa weranda stolarza"
     description: '&7Wytwórz 24 wiśniowe schody i wytwórz 24 wiśniowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -6291,7 +6291,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_planks:
-    name: '&dTartak • blady dąb'
+    name: "&dBladodębowy tartak"
     description: '&7Zbierz 24 kłody bladego dębu i wytwórz 48 bladodębowych desek'
     difficulty: MEDIUM
     type: COMBO
@@ -6313,7 +6313,7 @@ tasks:
         amount: 48
     category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_fence:
-    name: '&dOgrodzenie z lasu • blady dąb'
+    name: "&dBladodębowe ogrodzenie z lasu"
     description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe płotki'
     difficulty: MEDIUM
     type: COMBO
@@ -6335,7 +6335,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_stairs:
-    name: '&dSchody z lasu • blady dąb'
+    name: "&dBladodębowe schody z lasu"
     description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6357,7 +6357,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_slab:
-    name: '&dTaras z lasu • blady dąb'
+    name: "&dBladodębowy taras z lasu"
     description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -6379,7 +6379,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_fence:
-    name: '&dStolarz: ogrodzenie • blady dąb'
+    name: "&dBladodębowe ogrodzenie stolarza"
     description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe płotki'
     difficulty: EASY
     type: COMBO
@@ -6401,7 +6401,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_stairs:
-    name: '&dStolarz: schody • blady dąb'
+    name: "&dBladodębowe schody stolarza"
     description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6423,7 +6423,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_slab:
-    name: '&dStolarz: taras • blady dąb'
+    name: "&dBladodębowy taras stolarza"
     description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6445,7 +6445,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_fence_craft_pale_oak_stairs:
-    name: '&dWejście do zagrody • blady dąb'
+    name: "&dBladodębowe wejście do zagrody"
     description: '&7Wytwórz 24 bladodębowe płotki i wytwórz 24 bladodębowe schody'
     difficulty: MEDIUM
     type: COMBO
@@ -6467,7 +6467,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_fence_craft_pale_oak_slab:
-    name: '&dBudowa wybiegu • blady dąb'
+    name: "&dBudowa bladodębowego wybiegu"
     description: '&7Wytwórz 24 bladodębowe płotki i wytwórz 24 bladodębowe półbloki'
     difficulty: EASY
     type: COMBO
@@ -6489,7 +6489,7 @@ tasks:
         amount: 24
     category: workshop
   thematic_combo_overworld_craft_pale_oak_stairs_craft_pale_oak_slab:
-    name: '&dStolarz: weranda • blady dąb'
+    name: "&dBladodębowa weranda stolarza"
     description: '&7Wytwórz 24 bladodębowe schody i wytwórz 24 bladodębowe półbloki'
     difficulty: MEDIUM
     type: COMBO
@@ -7143,7 +7143,7 @@ tasks:
     reward-item-amount: 2
   journey_combo_wheat_field:
     name: '&dOd siewu do żniw'
-    description: '&7Posadź 32 sadzonki pszenicy i zbierz 32 dojrzałe rośliny pszenicy'
+    description: "&7Posadź 32 nasiona pszenicy i zbierz 32 dojrzałe rośliny pszenicy"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -7154,7 +7154,7 @@ tasks:
     reward-item-amount: 2
     combo:
       first:
-        label: '&7Posadź 32 sadzonki pszenicy'
+        label: "&7Posadź 32 nasiona pszenicy"
         type: PLANT
         target: WHEAT
         amount: 32
@@ -7209,7 +7209,7 @@ tasks:
         amount: 16
   journey_combo_beetroot_soup:
     name: '&dBarszcz z własnego ogródka'
-    description: '&7Zbierz 24 dojrzałe rośliny buraka i wytwórz 4 zupy buraczane'
+    description: "&7Zbierz 24 dojrzałe rośliny buraka i wytwórz 4 miski barszczu"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -7225,7 +7225,7 @@ tasks:
         target: BEETROOTS
         amount: 24
       second:
-        label: '&7Wytwórz 4 zupy buraczane'
+        label: "&7Wytwórz 4 miski barszczu"
         type: CRAFT
         target: BEETROOT_SOUP
         amount: 4
@@ -7253,7 +7253,7 @@ tasks:
         amount: 16
   journey_combo_sheep_pen:
     name: '&dWiększa zagroda'
-    description: '&7Rozmnoż owce 4 razy i postaw 24 dębowe płotki'
+    description: "&7Rozmnóż owce 4 razy i postaw 24 dębowe płotki"
     difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
@@ -7264,7 +7264,7 @@ tasks:
     reward-item-amount: 2
     combo:
       first:
-        label: '&7Rozmnoż owce 4 razy'
+        label: "&7Rozmnóż owce 4 razy"
         type: BREED
         target: SHEEP
         amount: 4
@@ -7429,7 +7429,7 @@ tasks:
         amount: 8
   journey_combo_museum:
     name: '&dPamiątki z wykopalisk'
-    description: '&7Oczyść pędzlem 3 podejrzane bloki i wytwórz 1 zdobiony garniec'
+    description: "&7Oczyść pędzlem 3 podejrzane bloki i wytwórz 1 dekorowany garniec"
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
@@ -7445,7 +7445,7 @@ tasks:
         target: ANY
         amount: 3
       second:
-        label: '&7Wytwórz 1 zdobiony garniec'
+        label: "&7Wytwórz 1 dekorowany garniec"
         type: CRAFT
         target: DECORATED_POT
         amount: 1
@@ -7495,7 +7495,7 @@ tasks:
         amount: 32
   journey_combo_nether_apothecary:
     name: '&dOgród alchemika'
-    description: '&7Posadź 16 brodawek Netheru i uwarz i odbierz 6 mikstur'
+    description: "&7Posadź 16 brodawek Netheru, następnie uwarz i odbierz 6 mikstur"
     difficulty: HARD
     type: COMBO
     dimension: NETHER

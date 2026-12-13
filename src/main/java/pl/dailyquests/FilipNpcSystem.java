@@ -24,7 +24,7 @@ import java.sql.*;
 import java.util.*;
 
 public final class FilipNpcSystem implements Listener {
-    private static final String TITLE = ChatColor.DARK_AQUA + "FILIP SZNUPACZ — WSPÓLNY MAGAZYN";
+    private static final String TITLE = ChatColor.DARK_AQUA + "FILIP SZNUPACZ: WSPÓLNY MAGAZYN";
     private static final int PAGE_SIZE = 45;
     private static final String[] GREETINGS = {
             "Witaj, wędrowcze! Masz coś, czym chciałbyś się podzielić?",

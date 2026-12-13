@@ -25,7 +25,7 @@ import java.sql.*;
 import java.util.*;
 
 public final class SnafNpcSystem implements Listener {
-    private static final String TITLE = ChatColor.DARK_GREEN + "SNAF — ZUPA NA DZIEŃ";
+    private static final String TITLE = ChatColor.DARK_GREEN + "SNAF: ZUPA NA DZIEŃ";
     private final DailyQuestsPlugin plugin;
     private final Connection db;
     private final NamespacedKey npcKey;
@@ -60,7 +60,7 @@ public final class SnafNpcSystem implements Listener {
 
     private static final String[] GREETINGS = {
             "Oho! Gość! Właśnie dochodzi świeża zupka.",
-            "Witaj, głodomorze! Trzy porcje dziennie — taka jest moja zasada.",
+            "Witaj, głodomorze! Trzy porcje dziennie. Taka jest moja zasada.",
             "Dziś polecam grzybową. Chociaż czasem trafi się coś... podejrzanego.",
             "Nie stój tak, podejdź bliżej! Mam dla ciebie coś ciepłego.",
             "Pamiętaj: kto je zupę, ten ma siłę na kolejne przygody!"
@@ -345,11 +345,11 @@ public final class SnafNpcSystem implements Listener {
         boolean claimed = alreadyClaimed(player.getUniqueId());
         inventory.setItem(13, item(claimed ? Material.BARRIER : Material.MUSHROOM_STEW,
                 claimed ? ChatColor.RED + "Dzisiejsza porcja odebrana" : ChatColor.GREEN + "Odbierz 3 zupki",
-                claimed ? List.of(ChatColor.GRAY + "Wróć jutro — Snaf znów coś ugotuje.")
+                claimed ? List.of(ChatColor.GRAY + "Wróć jutro. Snaf znów coś ugotuje.")
                         : List.of(ChatColor.GRAY + "Dostaniesz łącznie 3 zupki.",
                         ChatColor.YELLOW + "Każda jest losowana osobno:",
-                        ChatColor.WHITE + "80% — zupa grzybowa",
-                        ChatColor.LIGHT_PURPLE + "20% — potrawka z losowym efektem",
+                        ChatColor.WHITE + "80%: zupa grzybowa",
+                        ChatColor.LIGHT_PURPLE + "20%: potrawka z losowym efektem",
                         ChatColor.DARK_GRAY + "Limit odnawia się o północy.")));
         inventory.setItem(22, item(Material.CLOCK, ChatColor.YELLOW + "Codzienny limit",
                 List.of(ChatColor.GRAY + "3 sztuki na gracza, każdego dnia.")));

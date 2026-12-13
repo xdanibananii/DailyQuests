@@ -443,7 +443,7 @@ public final class CrateSystem implements Listener {
                 : new String[]{"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY"};
         for (String tier : tiers) {
             ChatColor color = tierColor(tier);
-            lore.add(color + "● " + tier + ChatColor.GRAY + " — " + color + chanceForTier(pool, tier) + "%");
+            lore.add(color + "● " + tier + ChatColor.GRAY + ": " + color + chanceForTier(pool, tier) + "%");
         }
         if (basic) {
             lore.add(ChatColor.DARK_GRAY + "Pozostałe rzadkości niedostępne.");

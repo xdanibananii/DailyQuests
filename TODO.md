@@ -2,7 +2,17 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
-## 1.1.22 — weryfikacja przed wydaniem
+## 1.1.23: poprawki po próbach użytkownika
+
+- [x] Usunięty filtr postawionych bloków. Zadania BREAK i COMBO liczą również bloki wytworzone i postawione przez gracza.
+- [x] Regresje prawdziwego handlera kopania z SQLite: dwa diamentowe bloki, zapis i cache, COMBO, nowy przydział, anulowanie/tryb/wymiar, dojrzałe uprawy i retry po błędzie zapisu.
+- [x] Polskie opisy zadań i usunięcie ozdobnych separatorów z aktywnych komunikatów.
+- [x] Bezpieczna migracja tekstów istniejącego tasks.yml, bez zmiany własnych opisów, nagród i celów.
+- [x] Co najmniej jedna zaklęta księga w dziennym zestawie Gerwanta, trwałe przypisanie i brak ponownej gwarancji po odbiorze.
+- [x] Końcowy lokalny clean package 1.1.23: 293 testy w 31 zestawach bez błędów i pominięć. Artefakt Actions jest sprawdzany dla SHA przekazywanego użytkownikowi.
+- [ ] Potwierdzenie czterech zgłoszonych przypadków na serwerze użytkownika po podmianie JAR.
+
+## 1.1.22: historyczna weryfikacja przed wydaniem
 
 - [x] Rozbudowa domyślnych pul, historia, kategorie i nowe mechaniki.
 - [x] Pełny audyt logiki wszystkich 28 klas produkcyjnych i ich integracji, także starszych modułów/NPC. Wynik i ograniczenia: `AUDIT.md`.

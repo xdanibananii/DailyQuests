@@ -1,3 +1,12 @@
+## 1.1.23: poprawki po próbach gracza
+
+- Zadania BREAK i części COMBO liczą postawione bloki, także bloki diamentu. Usunięto stary tracker pochodzenia i jego zapis przy stawianiu/przenoszeniu; dawna tabela w bazie pozostaje nietknięta.
+- Zachowano kontrole Survival, anulowanych zdarzeń, wymiaru i dojrzałości upraw. Reguła unikalnych miejsc budowania PLACE/PLANT pozostaje osobna.
+- Poprawiono opisy z surowymi ID materiałów, w tym „Postaw 128 dębowych desek”, odmianę nazw i etykiety COMBO. Usunięto ozdobne separatory z aktywnych komunikatów i paneli NPC.
+- Migracja tekstów v19 działa także na instalacji z ukończoną v18. Porównuje pojedyncze stare teksty, zachowuje własne opisy i pozostałe pola; przed atomowym zapisem tworzy kopię YAML. Tak samo bezpiecznie poprawiany jest dawny opis kontraktu drewna Michaiła.
+- Każdy dzienny zestaw Gerwanta ma co najmniej jedno zadanie z zaklętą księgą. Dodatkowa księga jest trwale przypisana do gracza, dnia, slotu i kontraktu; naturalnie wylosowane księgi pozostają. Aktualizacja uzupełnia także istniejący nieodebrany zestaw, uwzględnia dostępność Netheru i nie dodaje kolejnej księgi po odebraniu poprzedniej.
+- Dodano testy obsługi zdarzeń kopania z SQLite/cache, migracji tekstów i gwarancji księgi z ponownym otwarciem bazy. Końcowy lokalny clean package: 293 testy w 31 zestawach, bez błędów i pominięć. Zakres i granice weryfikacji: `VALIDATION.md`.
+
 ## 1.1.22 — Quest Diversity Update
 
 ### Pełny audyt logiki — 13 grudnia 2026

@@ -192,6 +192,47 @@ class ContractPoolMigrationTest {
         try (var files = Files.list(directory)) { assertEquals(2, files.count()); }
     }
 
+    @Test void exactOldLumberDescriptionUpdatesWithoutChangingCustomContractFields() throws Exception {
+        YamlConfiguration defaults = defaults();
+        YamlConfiguration current = parse(defaults.saveToString());
+        String path = "contracts.lumber_contract.";
+        current.set(path + "description", "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale — i to na wczoraj.");
+        current.set(path + "name", "&aWłasna dostawa");
+        current.set(path + "item", "BIRCH_LOG");
+        current.set(path + "amount", 83);
+        current.set(path + "reward-stars", 19);
+        current.set(path + "reward-xp", 777);
+        current.set(path + "custom.note", "Zachowaj ustawienia właściciela");
+        String original = current.saveToString();
+        Path target = directory.resolve("npc_quests.yml");
+        Files.writeString(target, original);
+        YamlConfiguration expected = parse(original);
+        expected.set(path + "description", "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale i potrzebuje ich natychmiast.");
+
+        ContractPoolMigration.Result result = ContractPoolMigration.migrate(target, defaults);
+
+        assertEquals(0, result.added());
+        assertEquals(0, result.retired());
+        assertEquals(1, result.metadataUpdated());
+        assertEquals(expected.saveToString(), Files.readString(target));
+        assertEquals(original, Files.readString(directory.resolve("npc_quests.pre-safe-merge.yml")));
+        assertFalse(ContractPoolMigration.migrate(target, defaults).changed());
+    }
+
+    @Test void customizedLumberDescriptionAndSameWordingUnderAnotherIdRemainUntouched() throws Exception {
+        YamlConfiguration defaults = defaults();
+        YamlConfiguration current = parse(defaults.saveToString());
+        current.set("contracts.lumber_contract.description", "&eCieśla naprawia most przy starym trakcie. Zamówił dębowe bale — i to na wczoraj.");
+        current.set("contracts.custom_delivery.description", "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale — i to na wczoraj.");
+        current.set("contracts.custom_delivery.item", "OAK_LOG");
+        current.set("contracts.custom_delivery.amount", 91);
+        String original = current.saveToString();
+
+        assertFalse(ContractPoolMigration.merge(current, defaults).changed());
+
+        assertEquals(original, current.saveToString());
+    }
+
     private static String idFor(YamlConfiguration yaml, String material) {
         ConfigurationSection contracts = yaml.getConfigurationSection("contracts");
         return contracts.getKeys(false).stream().filter(id -> material.equals(contracts.getString(id + ".item")))

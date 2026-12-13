@@ -719,7 +719,7 @@ public final class QuestNpcSystem implements Listener {
                     + " gwiazdek! " + ChatColor.GRAY + "Saldo: " + ChatColor.WHITE + crates.getStars(player.getUniqueId()) + " ★");
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
         }
-        say(player, "Dostawa się zgadza. Dobra robota — oto twoja zapłata.");
+        say(player, "Dostawa się zgadza. Dobra robota! Oto twoja zapłata.");
         open(player, getContracts(player));
     }
 

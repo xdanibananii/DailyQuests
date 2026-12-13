@@ -46,7 +46,7 @@ import java.sql.*;
 import java.util.*;
 
 public final class CartographerNpcSystem implements Listener {
-    private static final String TITLE = ChatColor.DARK_GRAY + "✦ KRZUSŁAW WĘDROWNY — KRAM KARTOGRAFA ✦";
+    private static final String TITLE = ChatColor.DARK_GRAY + "✦ KRZUSŁAW WĘDROWNY: KRAM KARTOGRAFA ✦";
     private static final int[] SHOP_SLOTS = {20, 22, 24, 29, 31, 33};
     private final DailyQuestsPlugin plugin;
     private final CrateSystem crates;
@@ -101,7 +101,7 @@ public final class CartographerNpcSystem implements Listener {
             "Słyszałem o skrzyni ukrytej pod warstwą ziemi. Albo to była moja własna spiżarnia...",
             "Kompas nie kłamie. Co najwyżej czasem nie mówi całej prawdy.",
             "Widziałem ruiny, których nie ma na żadnej mapie. I mapy, które prowadzą do ruin, których nie ma.",
-            "Jeśli usłyszysz szepty spod ziemi, to pewnie wiatr. A jeśli nie — kop głębiej!",
+            "Jeśli usłyszysz szepty spod ziemi, to pewnie wiatr. A jeśli nie, kop głębiej!",
             "Najlepszy kartograf zna nie tylko drogę do skarbu, ale i drogę powrotną.",
             "Mam przeczucie, że dziś ktoś odkryje coś, o czym bardowie będą śpiewać przez lata.",
             "Nie każda plama na pergaminie to atrament. Czasem to ślad po bardzo starym obiedzie.",
@@ -406,7 +406,7 @@ public final class CartographerNpcSystem implements Listener {
         }
         Location treasure = findTreasureLocation(player, offer);
         if (treasure == null) {
-            say(player, "Dziś szlaki są wyjątkowo kapryśne. Nie znalazłem bezpiecznego miejsca na skarb — spróbuj za chwilę.");
+            say(player, "Dziś szlaki są wyjątkowo kapryśne. Nie znalazłem bezpiecznego miejsca na skarb. Spróbuj za chwilę.");
             return;
         }
         String mapId = UUID.randomUUID().toString();
@@ -905,9 +905,9 @@ public final class CartographerNpcSystem implements Listener {
                         .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(
                                 Component.text("Kliknij, aby teleportować się do tej skrzyni", net.kyori.adventure.text.format.NamedTextColor.YELLOW)));
                 Component entry = Component.text(playerName, net.kyori.adventure.text.format.NamedTextColor.YELLOW)
-                        .append(Component.text(" — ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY))
+                        .append(Component.text(": ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY))
                         .append(Component.text(mapName, toAdventureColor(tierColor(rows.getString("tier")))))
-                        .append(Component.text(" — " + rows.getString("world") + " ", net.kyori.adventure.text.format.NamedTextColor.GRAY))
+                        .append(Component.text(", " + rows.getString("world") + " ", net.kyori.adventure.text.format.NamedTextColor.GRAY))
                         .append(clickableCoordinates);
                 entries.add(entry);
             }

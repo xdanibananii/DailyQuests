@@ -4,25 +4,26 @@
 
 ## Bieżący stan gałęzi develop
 
-- **Wersja kodu:** kandydat 1.1.22, Java 25 i Paper API `26.3.build.242-stable`.
+- **Wersja kodu:** kandydat 1.1.23, Java 25 i Paper API `26.3.build.242-stable`.
 - **Pełny audyt:** 13 grudnia 2026 przejrzano wszystkie 28 klas produkcyjnych i ich współpracę. Potwierdzone błędy poprawiono; zakres, źródła historyczne i ograniczenia są w `AUDIT.md`. To nie jest deklaracja 100% pokrycia testami ani test live.
 - **Pula:** 547 definicji / 544 aktywne zadania, 139 COMBO, 52 zadania Endu; 250 kontraktów Michaiła. Wyłączone definicje pozostają czytelne dla wcześniejszych przydziałów.
-- **Migracje:** v13/v14/v15 wymagają pełnego historycznego fingerprintu przed zmianą istniejącej definicji; v15 ma flagę w tym samym atomowym zapisie co boost. v16 naprawia rozpoznane uszkodzenia; v18 dodaje defaulty. Kontrakty i rewards również mają zachowanie customów, kopie i ścisły odczyt. Niepoprawny YAML nie zastępuje pliku pustą konfiguracją.
+- **Migracje:** v13/v14/v15 wymagają pełnego historycznego fingerprintu przed zmianą istniejącej definicji; v15 ma flagę w tym samym atomowym zapisie co boost. v16 naprawia rozpoznane uszkodzenia; v18 dodaje defaulty, a v19 poprawia pojedyncze rozpoznane stare teksty. Historyczny zasób zawiera 2048 fingerprintów dla 764 ID. Kontrakty i rewards również mają zachowanie customów, kopie i ścisły odczyt. Niepoprawny YAML nie zastępuje pliku pustą konfiguracją.
 - **Postęp:** zdarzenia unikalne są przypisane do zadania i doby. SQLite zatwierdza marker, licznik COMBO i licznik zadania razem; cache zmienia się dopiero po commicie. Historia wcześniejszych instalacji jest migrowana bez resetu.
 - **Naliczanie:** osobne listenery dla alchemii, craftingu/kowadła i archeologii sprawdzają rzeczywiste działania. Ruch pomija teleporty i rozdziela ułamki pomiędzy tryby, światy i doby. Postęp jest naliczany w Survival.
 - **Nagrody:** dzienne/weekly/set ze streakiem, Michaił, Gerwant i Snaf łączą odpowiednie SQL z odwracalną dostawą. Normalny błąd inventory/XP/drop/commit nie zużywa claimu. Nieudany rollback nie włącza autoCommit, a cleanup po commicie nie cofa przedmiotów. Pełne pojemniki nie są przyjmowane jako dostawa pustych pudełek.
 - **Skrzynki/magazyn/mapy:** `dq_crate_pending` utrwala opłacony wynik podczas animacji/restartu; miejsce jest sprawdzane przed RNG. Filip używa ID i treści widocznego stosu oraz transakcyjnych transferów. Ochrona skarbów obejmuje DoubleChest i lejki; zakup mapy ma rollback SQL/ekwipunku/bloku.
 - **Kalendarz i weekly:** wspólny `QuestCalendar` dla wszystkich NPC i main. `weekly_challenge_progress` zachowuje postęp różnych wariantów po Nether off/on, z jednym claimem na tydzień. Ukryte dzienne zadania rezerwują swoje sloty.
 - **NPC/GUI:** własne holdery i deferred click z kontrolą tożsamości okna. Wspólny strict/atomic `NpcStateFiles`, zachowana nazwa przy przeniesieniu i poprzedni NPC przy błędzie zapisu/anulowaniu spawnu; ładowana zapisana kotwica.
-- **Ochrona wydobycia:** pochodzenie postawionych bloków jest zachowywane przy zmianie materiału, tłokach oraz przenoszeniu przez spadający blok i Endermana. Wykluczone uprawy można normalnie zbierać.
-- **Walidacja:** lokalny `clean package` przeszedł: 272 testy w 29 zestawach, 0 failures/errors/skips. Testy obejmują SQLite i kontrolowane zdarzenia na mockach API; zakres i pozostałe próby serwerowe są w `VALIDATION.md`. Historyczne wstrzymanie kompilacji dotyczyło 1.1.13, nie bieżącego kandydata.
+- **Wydobycie od 1.1.23:** na wyraźne życzenie właściciela liczymy również postawione bloki. Usunięto `PlacedBlockTracker` i jego filtr; istniejąca tabela `placed_wood_blocks` jest ignorowana i pozostaje nietknięta. Nadal obowiązują Survival, anulowanie, wymiar i dojrzałość upraw. Unikalne miejsca PLACE/PLANT to odrębna, zachowana reguła.
+- **Teksty i Gerwant od 1.1.23:** polskie opisy bez surowych ID i ozdobnych separatorów. Migracja tekstów v19 porównuje każde pole osobno. `gerwant_guaranteed_books` utrwala dodatkową księgę tylko wtedy, gdy dzienny zestaw żadnej dostępnej księgi nie ma; odebrana księga spełnia gwarancję, więc nie dodajemy kolejnej.
+- **Walidacja:** lokalny `clean package` wersji 1.1.23 przeszedł: 293 testy w 31 zestawach, 0 failures/errors/skips. Testy obejmują SQLite i kontrolowane zdarzenia na mockach API; zakres i pozostałe próby serwerowe są w `VALIDATION.md`. Historyczne wstrzymanie kompilacji dotyczyło 1.1.13, nie bieżącego kandydata.
 - **Dystrybucja:** `develop` jest kandydatem; brak scalenia do `main`, publicznego wydania i wdrożenia na serwer.
 
 ## Stan projektu
 
 - **Projekt:** DailyQuests — plugin Minecraft.
 - **Repozytorium:** [xdanibananii/DailyQuests](https://github.com/xdanibananii/DailyQuests)
-- **Wersja kodu:** 1.1.22.
+- **Wersja kodu:** 1.1.23.
 - **Główna technologia:** Java + Paper API.
 - **Wersja API:** Paper 26.3 (`26.3.build.242-stable`).
 - **Wymagana Java:** 25.
@@ -49,10 +50,10 @@ Pakiet główny: `pl.dailyquests`.
 | `DailyQuestsPlugin.java` | Główna klasa pluginu: inicjalizacja, SQLite, dzienne zadania, losowanie i postęp, komendy, GUI, wyzwania tygodniowe, serie, ranking, wskazówki map i obsługa eventów Bukkit/Paper. |
 | `QuestProgressStore.java` / `QuestRewardStore.java` | Transakcyjne zapisy postępu, unikalnych zdarzeń i nagród. |
 | `QuestCalendar.java` / `WeeklyProgressStore.java` | Wspólna doba/tydzień i trwały postęp poszczególnych wariantów weekly. |
-| `TaskPoolMigration.java` / `QuestUniqueEventMigration.java` | Bezpieczna aktualizacja definicji YAML i historii SQLite. |
+| `TaskPoolMigration.java` / `TaskTextMigration.java` / `QuestUniqueEventMigration.java` | Bezpieczna aktualizacja definicji YAML i historii SQLite. |
 | `LegacyTaskPoolDefaults.java` / `ContractPoolMigration.java` | Pełne historyczne fingerprinty i ochrona własnych pul przed dawnymi migracjami. |
 | `BrewingQuestListener.java` / `InventoryQuestListener.java` / `ArchaeologyQuestListener.java` | Potwierdzanie rzeczywistych działań gracza. |
-| `MovementProgress.java` / `PlacedBlockTracker.java` / `SleepQuestListener.java` | Ułamki dystansu, pochodzenie przenoszonych bloków oraz ukończenie nocy. |
+| `MovementProgress.java` / `SleepQuestListener.java` | Ułamki dystansu oraz ukończenie nocy. |
 | `CrateSystem.java` | Gwiazdki, saldo graczy, skrzynka, losowanie i wydawanie nagród. |
 | `CratePurchaseStore.java` | Trwała opłata i wynik skrzynki oczekujący na odbiór. |
 | `QuestNpcSystem.java` | NPC Michaił Łomonosow i dzienne kontrakty. |
@@ -91,6 +92,9 @@ Domyślnie Nether i End są wyłączone w `config.yml`. Nie zmieniaj tego bez wy
 - Saldo gwiazdek i postępy są przechowywane trwale w bazie.
 - Przy zmianach puli zadań zachowuj kompatybilność istniejących plików YAML graczy i nie nadpisuj ich własnych wpisów.
 - Nie kasuj ani nie resetuj bazy danych graczy jako ubocznego efektu aktualizacji.
+- Postawione bloki mają liczyć się w zadaniach BREAK. Nie przywracaj dawnego filtra pochodzenia.
+- Gerwant ma co najmniej jedną zaklętą księgę w dziennym zestawie, bez ponawiania gwarancji po odbiorze.
+- Teksty dla gracza pisz naturalnie po polsku, bez surowych ID materiałów i ozdobnych separatorów.
 
 ## Komendy — stan potwierdzony w kodzie
 
@@ -116,7 +120,7 @@ Przy niejasnościach zawsze sprawdź `showHelp()` i `onCommand()` w aktualnym `D
 
 ## Baza danych i bezpieczeństwo danych
 
-W kodzie główna klasa tworzy tabele m.in. `player_tasks`, `player_stats`, `weekly_tasks`, `task_history` i `placed_wood_blocks`. Przed każdą aktualizacją wykonuj kopię całego katalogu `plugins/DailyQuests/`, w szczególności `dailyquests.db`.
+W kodzie główna klasa tworzy tabele m.in. `player_tasks`, `player_stats`, `weekly_tasks` i `task_history`. Gerwant tworzy `gerwant_guaranteed_books` do trwałego przypisania dodatkowej księgi. Historyczna tabela `placed_wood_blocks` nie jest już tworzona ani odczytywana, ale istniejące dane pozostają. Przed każdą aktualizacją wykonuj kopię całego katalogu `plugins/DailyQuests/`, w szczególności `dailyquests.db`.
 
 **Naprawione w 1.1.11:** wcześniejszy testowy mechanizm `test-reset-v2.done` wykonywał `DELETE FROM player_tasks`, jeśli brakowało pliku znacznika. Został usunięty z uruchamiania pluginu; istniejące rekordy i sam plik bazy nie są czyszczone. Historyczny marker może pozostać w katalogu danych i jest ignorowany.
 

@@ -2,7 +2,13 @@
 
 Data: **13 grudnia 2026**. Gałąź: `develop`. Punkt odniesienia: `91d127f4bb2787974946d924fdc4c8d82aadc935`.
 
-## Wynik i znaczenie audytu
+## Uzupełnienie po próbach użytkownika: 1.1.23
+
+Zgłoszenie z serwera wykazało, że dotychczasowa blokada postawionych bloków uniemożliwiała zadanie rozbijania wytworzonych bloków diamentu. Na prośbę właściciela usunięto cały mechanizm filtrowania pochodzenia. Dawne zapisy bloków nie są odczytywane ani usuwane. Dodano regresje rzeczywistego handlera `onBreak`, dostarczonej definicji zadania, SQLite i cache, obejmujące też COMBO oraz ponowne wczytanie postępu. Poprzednie testy trackera sprawdzały odrzuconą teraz regułę, więc zostały usunięte.
+
+Poprawiono również polskie teksty i dodano niezależną migrację v19 dla istniejących plików. Gerwant ma co najmniej jedną księgę w dziennym zestawie, z trwałym zapisem dodatkowej nagrody i zachowaniem odbioru. Poniższy audyt opisuje historyczny stan 1.1.22; fragmenty o ochronie pochodzenia bloków nie opisują już aktywnego zachowania. Aktualny zakres testów jest w `VALIDATION.md`.
+
+## Wynik i znaczenie audytu wersji 1.1.22
 
 Przejrzano **wszystkie 28 klas produkcyjnych** obecnego kandydata, zasoby YAML i fingerprinty migracji, schemat SQLite, komendy, uprawnienia, cykl życia pluginu oraz build Maven/GitHub Actions. Obejmuje to starsze moduły skarbca, magazynu, map i wszystkich NPC, a także nowe mechaniki naliczania. Przegląd dotyczył całych klas i współpracy modułów; nie ograniczał się do ostatniego diffu.
 

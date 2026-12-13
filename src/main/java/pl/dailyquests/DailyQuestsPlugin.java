@@ -42,8 +42,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private QuestProgressStore questProgressStore;
     private QuestRewardStore questRewardStore;
     private WeeklyProgressStore weeklyProgressStore;
-    private PlacedBlockTracker placedBlockTracker;
-    private final Set<Material> protectedQuestBlocks = EnumSet.noneOf(Material.class);
     private QuestCalendar questCalendar;
     private final Map<UUID, List<Task>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, String> cacheDay = new ConcurrentHashMap<>();
@@ -150,6 +148,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().info("Usunięto nieużywaną opcję reset-data-on-next-start z konfiguracji.");
         }
         TaskPoolMigration.migrate(this);
+        TaskTextMigration.migrate(this);
         reloadTaskPool();
         questCalendar = new QuestCalendar(Clock.systemUTC(), getLogger()::warning);
         questCalendar.configure(getConfig().getString("timezone", "Europe/Warsaw"));
@@ -177,7 +176,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TRIGGER IF NOT EXISTS task_history_update AFTER UPDATE OF task_id ON player_tasks BEGIN INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) VALUES(OLD.uuid,OLD.task_id,OLD.day); INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) VALUES(NEW.uuid,NEW.task_id,NEW.day); END");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
-                s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
+                // Legacy placed_wood_blocks data is left untouched and no longer affects mining progress.
                 // Never clear player progress during plugin startup or upgrades.
                 // Legacy test-reset-v2.done markers are intentionally ignored.
             }
@@ -186,7 +185,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             questProgressStore = new QuestProgressStore(db, getLogger());
             questRewardStore = new QuestRewardStore(db, getLogger());
             weeklyProgressStore = new WeeklyProgressStore(db, getLogger());
-            placedBlockTracker = new PlacedBlockTracker(db, getLogger(), this::isProtectedMiningBlock);
         } catch (SQLException e) { getLogger().severe("Nie mozna otworzyc SQLite: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         Objects.requireNonNull(getCommand("zadania")).setExecutor(this);
         Objects.requireNonNull(getCommand("zadania")).setTabCompleter(this);
@@ -204,7 +202,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         getServer().getPluginManager().registerEvents(snafNpcSystem, this);
         getServer().getPluginManager().registerEvents(gerwantNpcSystem, this);
         getServer().getPluginManager().registerEvents(this, this);
-        getServer().getPluginManager().registerEvents(placedBlockTracker, this);
         getServer().getPluginManager().registerEvents(new BrewingQuestListener(this, this::today,
                 player -> trackQuestEvent(player, "BREW", "ANY", 1)), this);
         getServer().getPluginManager().registerEvents(new ArchaeologyQuestListener(
@@ -497,26 +494,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             loaded.load(file);
             if (loaded.getConfigurationSection("tasks") == null) throw new IllegalArgumentException("Brak sekcji tasks");
             tasksConfig = loaded;
-            protectedQuestBlocks.clear();
-            ConfigurationSection tasks = loaded.getConfigurationSection("tasks");
-            for (String id : tasks.getKeys(false)) {
-                ConfigurationSection task = tasks.getConfigurationSection(id);
-                if (task == null) continue;
-                addProtectedMiningTarget(task);
-                ConfigurationSection combo = task.getConfigurationSection("combo");
-                if (combo != null) for (String part : combo.getKeys(false)) addProtectedMiningTarget(combo.getConfigurationSection(part));
-            }
             return true;
         } catch (Exception ex) {
             getLogger().severe("Nie wczytano tasks.yml; zachowano ostatnią poprawną pulę: " + ex.getMessage());
             return false;
         }
-    }
-
-    private void addProtectedMiningTarget(ConfigurationSection objective) {
-        if (objective == null || !"BREAK".equalsIgnoreCase(objective.getString("type", ""))) return;
-        Material target = material(objective.getString("target", "").toUpperCase(Locale.ROOT));
-        if (target != null && target.isBlock()) protectedQuestBlocks.add(target);
     }
 
     private ConfigurationSection pool() {
@@ -924,14 +906,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private void showHelp(CommandSender sender) {
-        sender.sendMessage(ChatColor.GOLD + "━━ DAILYQUESTS — POMOC ━━");
-        sender.sendMessage(ChatColor.YELLOW + "/dailyquest" + ChatColor.GRAY + " — wyświetla tę listę komend");
-        sender.sendMessage(ChatColor.YELLOW + "/zadania" + ChatColor.GRAY + " — otwiera codzienne zadania");
-        sender.sendMessage(ChatColor.YELLOW + "/dq weekly" + ChatColor.GRAY + " — pokazuje wyzwanie tygodnia i postęp");
-        sender.sendMessage(ChatColor.YELLOW + "/dq top" + ChatColor.GRAY + " — wyświetla ranking graczy");
-        sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki" + ChatColor.GRAY + " — sprawdza własne saldo gwiazdek");
-        sender.sendMessage(ChatColor.YELLOW + "/dq mapa pomoc" + ChatColor.GRAY + " — prosi Krzusława o wskazówkę do najbliższej skrzyni (5 poziomów XP)");
-        sender.sendMessage(ChatColor.YELLOW + "/dq mapa potwierdz" + ChatColor.GRAY + " — potwierdza zakup wskazówki");
+        sender.sendMessage(ChatColor.GOLD + "━━ DAILYQUESTS: POMOC ━━");
+        sender.sendMessage(ChatColor.YELLOW + "/dailyquest" + ChatColor.GRAY + ": wyświetla tę listę komend");
+        sender.sendMessage(ChatColor.YELLOW + "/zadania" + ChatColor.GRAY + ": otwiera codzienne zadania");
+        sender.sendMessage(ChatColor.YELLOW + "/dq weekly" + ChatColor.GRAY + ": pokazuje wyzwanie tygodnia i postęp");
+        sender.sendMessage(ChatColor.YELLOW + "/dq top" + ChatColor.GRAY + ": wyświetla ranking graczy");
+        sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki" + ChatColor.GRAY + ": sprawdza własne saldo gwiazdek");
+        sender.sendMessage(ChatColor.YELLOW + "/dq mapa pomoc" + ChatColor.GRAY + ": prosi Krzusława o wskazówkę do najbliższej skrzyni (5 poziomów XP)");
+        sender.sendMessage(ChatColor.YELLOW + "/dq mapa potwierdz" + ChatColor.GRAY + ": potwierdza zakup wskazówki");
         sender.sendMessage(ChatColor.GRAY + "Kontrakty dzienne znajdziesz u Michaiła Łomonosowa.");
         sender.sendMessage(ChatColor.GRAY + "Losowanie nagród za gwiazdki znajdziesz u Strażnika Skarbca.");
         sender.sendMessage(ChatColor.GRAY + "Mapy skarbów i wyprawy znajdziesz u Krzusława Wędrownego.");
@@ -939,20 +921,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         sender.sendMessage(ChatColor.GRAY + "Dzienną porcję zupy odbierzesz u Snafa.");
         if (sender.hasPermission("dailyquests.admin")) {
             sender.sendMessage(ChatColor.DARK_AQUA + "━━ KOMENDY ADMINISTRATORA ━━");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc quest [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Michaiłem");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc skarbiec [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Strażnikiem Skarbca");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc kartograf [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Krzusławem Wędrownym");
-            sender.sendMessage(ChatColor.YELLOW + "/dq kartograf list" + ChatColor.GRAY + " — lista aktywnych map; kliknij współrzędne, aby się teleportować");
-            sender.sendMessage(ChatColor.YELLOW + "/dq kartograf wyczysc" + ChatColor.GRAY + " — czyści wpisy aktywnych map (wymaga potwierdzenia)");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc filip [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Filipem Sznupaczem");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc snaf [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Snafem");
-            sender.sendMessage(ChatColor.YELLOW + "/dq npc gerwant [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + " — zarządzanie Gerwantem z Rudy");
-            sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki <dodaj|usun|ustaw> <gracz> <ilość>" + ChatColor.GRAY + " — zarządzanie saldem");
-            sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki sprawdz <gracz>" + ChatColor.GRAY + " — sprawdza saldo gracza");
-            sender.sendMessage(ChatColor.YELLOW + "/dq roll" + ChatColor.GRAY + " — losuje ponownie zadania wszystkim graczom");
-            sender.sendMessage(ChatColor.YELLOW + "/dq nether <on|off>" + ChatColor.GRAY + " — włącza lub wyłącza zadania z Netheru");
-            sender.sendMessage(ChatColor.YELLOW + "/dq end <on|off>" + ChatColor.GRAY + " — włącza lub wyłącza zadania z Endu");
-            sender.sendMessage(ChatColor.YELLOW + "/dq reload" + ChatColor.GRAY + " — przeładowuje konfigurację i pulę zadań");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc quest [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Michaiłem");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc skarbiec [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Strażnikiem Skarbca");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc kartograf [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Krzusławem Wędrownym");
+            sender.sendMessage(ChatColor.YELLOW + "/dq kartograf list" + ChatColor.GRAY + ": lista aktywnych map; kliknij współrzędne, aby się teleportować");
+            sender.sendMessage(ChatColor.YELLOW + "/dq kartograf wyczysc" + ChatColor.GRAY + ": czyści wpisy aktywnych map (wymaga potwierdzenia)");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc filip [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Filipem Sznupaczem");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc snaf [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Snafem");
+            sender.sendMessage(ChatColor.YELLOW + "/dq npc gerwant [postaw|usun|tp|rename <nazwa>]" + ChatColor.GRAY + ": zarządzanie Gerwantem z Rudy");
+            sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki <dodaj|usun|ustaw> <gracz> <ilość>" + ChatColor.GRAY + ": zarządzanie saldem");
+            sender.sendMessage(ChatColor.YELLOW + "/dq gwiazdki sprawdz <gracz>" + ChatColor.GRAY + ": sprawdza saldo gracza");
+            sender.sendMessage(ChatColor.YELLOW + "/dq roll" + ChatColor.GRAY + ": losuje ponownie zadania wszystkim graczom");
+            sender.sendMessage(ChatColor.YELLOW + "/dq nether <on|off>" + ChatColor.GRAY + ": włącza lub wyłącza zadania z Netheru");
+            sender.sendMessage(ChatColor.YELLOW + "/dq end <on|off>" + ChatColor.GRAY + ": włącza lub wyłącza zadania z Endu");
+            sender.sendMessage(ChatColor.YELLOW + "/dq reload" + ChatColor.GRAY + ": przeładowuje konfigurację i pulę zadań");
         }
     }
 
@@ -1025,7 +1007,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         long expires=System.currentTimeMillis()+30_000L;
         pendingMapHints.put(uuid,new PendingMapHint(selectedId,expires));
-        player.sendMessage(ChatColor.GOLD+"✦ KRZUSŁAW WĘDROWNY — WSKAZÓWKA ✦");
+        player.sendMessage(ChatColor.GOLD+"✦ KRZUSŁAW WĘDROWNY: WSKAZÓWKA ✦");
         player.sendMessage(ChatColor.YELLOW+"Mogę wskazać kierunek do najbliższej Twojej skrzyni.");
         player.sendMessage(ChatColor.GRAY+"Koszt: "+ChatColor.GOLD+"5 poziomów doświadczenia");
         player.sendMessage(ChatColor.GRAY+"Aby potwierdzić, wpisz "+ChatColor.YELLOW+"/dq mapa potwierdz");
@@ -1075,7 +1057,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 "południe","południowy zachód","zachód","północny zachód"};
         String direction=directions[(int)Math.floor((bearing+22.5)/45.0)%8];
         int distance=(int)Math.round(Math.hypot(dx,dz));
-        player.sendMessage(ChatColor.GOLD+"✦ KRZUSŁAW WĘDROWNY — WSKAZÓWKA ✦");
+        player.sendMessage(ChatColor.GOLD+"✦ KRZUSŁAW WĘDROWNY: WSKAZÓWKA ✦");
         player.sendMessage(ChatColor.YELLOW+"Skarb znajduje się na "+ChatColor.GOLD+direction
                 +ChatColor.YELLOW+" od Ciebie.");
         player.sendMessage(ChatColor.YELLOW+"Do skrzyni pozostało około "+ChatColor.GOLD+distance
@@ -1576,7 +1558,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
-    private void showLeaderboard(CommandSender sender){sender.sendMessage(ChatColor.GOLD+"━━ RANKING DAILY QUESTS ━━");try(Statement s=db.createStatement();ResultSet r=s.executeQuery("SELECT uuid,total_completed,streak FROM player_stats ORDER BY total_completed DESC LIMIT 10")){int i=1;while(r.next()){OfflinePlayer op=Bukkit.getOfflinePlayer(UUID.fromString(r.getString(1)));sender.sendMessage(ChatColor.YELLOW+"#"+i+" "+ChatColor.WHITE+(op.getName()==null?"Gracz":op.getName())+ChatColor.GRAY+" — "+ChatColor.GREEN+r.getInt(2)+" zadań "+ChatColor.DARK_GRAY+"(seria: "+r.getInt(3)+")");i++;}if(i==1)sender.sendMessage(ChatColor.GRAY+"Brak wyników.");}catch(SQLException e){sender.sendMessage(ChatColor.RED+"Błąd rankingu.");}}
+    private void showLeaderboard(CommandSender sender){sender.sendMessage(ChatColor.GOLD+"━━ RANKING DAILY QUESTS ━━");try(Statement s=db.createStatement();ResultSet r=s.executeQuery("SELECT uuid,total_completed,streak FROM player_stats ORDER BY total_completed DESC LIMIT 10")){int i=1;while(r.next()){OfflinePlayer op=Bukkit.getOfflinePlayer(UUID.fromString(r.getString(1)));sender.sendMessage(ChatColor.YELLOW+"#"+i+" "+ChatColor.WHITE+(op.getName()==null?"Gracz":op.getName())+ChatColor.GRAY+": "+ChatColor.GREEN+r.getInt(2)+" zadań "+ChatColor.DARK_GRAY+"(seria: "+r.getInt(3)+")");i++;}if(i==1)sender.sendMessage(ChatColor.GRAY+"Brak wyników.");}catch(SQLException e){sender.sendMessage(ChatColor.RED+"Błąd rankingu.");}}
 
     private void open(Player p) {
         List<Task> tasks=ensureTasks(p);
@@ -1651,7 +1633,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             int slot=taskSlot(tasks,i);
             if(slot<0) continue;
             Material icon=taskIcon(t);
-            String status=t.claimed?ChatColor.GREEN+"✔ NAGRODA ODEBRANA":t.progress>=t.amount?ChatColor.GOLD+"★ UKOŃCZONE - ODBIERZ!":ChatColor.AQUA+"◷ W TRAKCIE";
+            String status=t.claimed?ChatColor.GREEN+"✔ NAGRODA ODEBRANA":t.progress>=t.amount?ChatColor.GOLD+"★ UKOŃCZONE! ODBIERZ NAGRODĘ":ChatColor.AQUA+"◷ W TRAKCIE";
             List<String> lore=new ArrayList<>();
             lore.add(ChatColor.GRAY+t.description);
             ChatColor tier=t.difficulty.equals("HARD")?ChatColor.RED:t.difficulty.equals("EASY")?ChatColor.GREEN:ChatColor.YELLOW;
@@ -1855,26 +1837,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return type.equals("KELP_PLANT") ? "KELP" : type;
     }
 
-    private boolean isWoodLog(Material material) {
-        String name = material.name();
-        return name.endsWith("_LOG") || name.endsWith("_WOOD")
-                || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
-    }
-
-    private boolean isProtectedMiningBlock(Material material) {
-        String name = material.name();
-        if (Set.of("WHEAT", "CARROTS", "POTATOES", "BEETROOTS", "NETHER_WART", "SUGAR_CANE", "KELP", "KELP_PLANT",
-                "BAMBOO", "BAMBOO_SAPLING", "CACTUS", "PUMPKIN_STEM", "MELON_STEM", "ATTACHED_PUMPKIN_STEM", "ATTACHED_MELON_STEM").contains(name)) return false;
-        return protectedQuestBlocks.contains(material) || isWoodLog(material) || name.endsWith("_ORE")
-                || name.equals("ANCIENT_DEBRIS") || name.equals("STONE")
-                || name.equals("DEEPSLATE") || name.equals("NETHERRACK")
-                || name.equals("END_STONE") || name.equals("OBSIDIAN")
-                || name.equals("CRYING_OBSIDIAN") || name.equals("COBBLESTONE")
-                || name.equals("COBBLED_DEEPSLATE") || name.equals("BLACKSTONE")
-                || name.equals("BASALT") || name.equals("TUFF")
-                || name.equals("GRANITE") || name.equals("DIORITE") || name.equals("ANDESITE");
-    }
-
     private int countKelpSegments(Block brokenBlock) {
         int count = 0;
         int maxY = brokenBlock.getWorld().getMaxHeight();
@@ -1940,8 +1902,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBreak(BlockBreakEvent e){
         if(e.isCancelled())return;
-        boolean playerPlaced = placedBlockTracker.consume(e.getBlock().getLocation());
-        if (playerPlaced || e.getPlayer().getGameMode() != GameMode.SURVIVAL) return;
+        if (e.getPlayer().getGameMode() != GameMode.SURVIVAL) return;
+        // Player-placed blocks count too, including crafted blocks required by BREAK quests.
         Material brokenType = e.getBlock().getType();
         // Harvest quests explicitly ask for mature crops; immature plants do not count.
         if (!isMatureHarvestCrop(e.getBlock())) return;

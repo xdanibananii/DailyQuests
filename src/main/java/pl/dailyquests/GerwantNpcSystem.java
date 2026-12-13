@@ -28,7 +28,7 @@ import java.sql.*;
 import java.util.*;
 
 public final class GerwantNpcSystem implements Listener {
-    private static final String TITLE = ChatColor.DARK_GRAY + "✦ GERWANT Z RUDY — KONTRAKTY ✦";
+    private static final String TITLE = ChatColor.DARK_GRAY + "✦ GERWANT Z RUDY: KONTRAKTY ✦";
     private static final long AMBIENT_COOLDOWN_MS = 20_000L;
     private static final int CONTRACT_COUNT = 3;
 
@@ -45,7 +45,7 @@ public final class GerwantNpcSystem implements Listener {
     private record Template(String id, EntityType mob, int amount, int stars, int xp,
                             String name, String description) { }
 
-    private record BookReward(String enchantment, int level, int amount) { }
+    record BookReward(String enchantment, int level, int amount) { }
 
     private static final List<BookReward> COMMON_BOOKS = List.of(
             new BookReward("protection", 1, 1), new BookReward("sharpness", 1, 1),
@@ -114,6 +114,7 @@ public final class GerwantNpcSystem implements Listener {
         try (Statement statement = db.createStatement()) {
             statement.executeUpdate("CREATE TABLE IF NOT EXISTS gerwant_contracts (uuid TEXT NOT NULL, day TEXT NOT NULL, slot INTEGER NOT NULL, contract_id TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,slot), UNIQUE(uuid,day,contract_id))");
             statement.executeUpdate("CREATE INDEX IF NOT EXISTS gerwant_contracts_history ON gerwant_contracts(uuid,day)");
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS gerwant_guaranteed_books (uuid TEXT NOT NULL, day TEXT NOT NULL, slot INTEGER NOT NULL, contract_id TEXT NOT NULL, enchantment TEXT NOT NULL, level INTEGER NOT NULL, amount INTEGER NOT NULL, PRIMARY KEY(uuid,day,slot,contract_id))");
         } catch (SQLException ex) {
             plugin.getLogger().severe("Nie można utworzyć tabeli kontraktów Gerwanta: " + ex.getMessage());
         }
@@ -434,11 +435,15 @@ public final class GerwantNpcSystem implements Listener {
         return null;
     }
 
-    private boolean available(Template template) {
+    private static boolean requiresNether(Template template) {
         return switch (template.mob()) {
-            case BLAZE, PIGLIN, HOGLIN -> plugin.isDimensionEnabled("NETHER");
-            default -> true;
+            case BLAZE, PIGLIN, HOGLIN -> true;
+            default -> false;
         };
+    }
+
+    private boolean available(Template template) {
+        return !requiresNether(template) || plugin.isDimensionEnabled("NETHER");
     }
 
     private List<Contract> getContracts(Player player, String day) {
@@ -474,7 +479,7 @@ public final class GerwantNpcSystem implements Listener {
             }
         } catch (SQLException ex) {
             plugin.getLogger().warning("Nie udało się odczytać historii kontraktów Gerwanta: " + ex.getMessage());
-            return new ArrayList<>(assigned.values());
+            return applyBookGuarantee(uuid, day, assigned.values());
         }
 
         Set<String> used = new HashSet<>();
@@ -502,7 +507,58 @@ public final class GerwantNpcSystem implements Listener {
                 plugin.getLogger().warning("Nie udało się przydzielić kontraktu Gerwanta: " + ex.getMessage());
             }
         }
-        return new ArrayList<>(assigned.values());
+        return applyBookGuarantee(uuid, day, assigned.values());
+    }
+
+    private List<Contract> applyBookGuarantee(UUID player, String day, Collection<Contract> assigned) {
+        List<Contract> contracts = new ArrayList<>(assigned);
+        try {
+            restoreGuaranteedBooks(player, day, contracts);
+            // A book already earned today fulfils the guarantee even after a dimension is disabled.
+            if (contracts.stream().anyMatch(contract -> contract.bookReward != null
+                    && (contract.claimed || available(contract.template)))) return contracts;
+            Contract selected = contracts.stream().filter(contract -> !contract.claimed && available(contract.template))
+                    .min(Comparator.comparing((Contract contract) -> requiresNether(contract.template))
+                            .thenComparingInt(contract -> contract.slot))
+                    .orElse(null);
+            if (selected == null) return contracts;
+            if (!db.getAutoCommit()) throw new SQLException("Księga Gerwanta wymaga zakończenia poprzedniej transakcji");
+            BookReward book = selected.guaranteedBook;
+            try (PreparedStatement insert = db.prepareStatement(
+                    "INSERT OR IGNORE INTO gerwant_guaranteed_books(uuid,day,slot,contract_id,enchantment,level,amount) "
+                            + "SELECT uuid,day,slot,contract_id,?,?,? FROM gerwant_contracts WHERE uuid=? AND day=? AND slot=? AND contract_id=? AND claimed=0")) {
+                insert.setString(1, book.enchantment()); insert.setInt(2, book.level()); insert.setInt(3, book.amount());
+                insert.setString(4, player.toString()); insert.setString(5, day); insert.setInt(6, selected.slot);
+                insert.setString(7, selected.template.id());
+                insert.executeUpdate();
+            }
+            // Read back committed data so both the menu and the claim use the same persistent reward.
+            restoreGuaranteedBooks(player, day, contracts);
+            if (selected.bookReward == null) throw new SQLException("Nie zapisano gwarantowanej księgi Gerwanta");
+            return contracts;
+        } catch (SQLException ex) {
+            plugin.getLogger().warning("Nie udało się odczytać lub zapisać gwarantowanej księgi Gerwanta: " + ex.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    private void restoreGuaranteedBooks(UUID player, String day, List<Contract> contracts) throws SQLException {
+        try (PreparedStatement query = db.prepareStatement(
+                "SELECT slot,contract_id,enchantment,level,amount FROM gerwant_guaranteed_books WHERE uuid=? AND day=?")) {
+            query.setString(1, player.toString()); query.setString(2, day);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    int slot = rows.getInt("slot");
+                    String id = rows.getString("contract_id");
+                    for (Contract contract : contracts) {
+                        if (contract.slot == slot && contract.template.id().equals(id) && contract.bookReward == null) {
+                            contract.bookReward = new BookReward(rows.getString("enchantment"), rows.getInt("level"), rows.getInt("amount"));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private static final class Contract {
@@ -512,7 +568,8 @@ public final class GerwantNpcSystem implements Listener {
         boolean claimed;
         final int amount;
         final int xp;
-        final BookReward bookReward;
+        BookReward bookReward;
+        final BookReward guaranteedBook;
 
         Contract(Template template, int slot, UUID playerId, String day) {
             this.template = template;
@@ -541,11 +598,10 @@ public final class GerwantNpcSystem implements Listener {
             this.xp = Math.max(80, (int) Math.round(amount * perMob * rewardVariance));
             int chance = switch (tier) { case 1 -> 12; case 2 -> 22; case 3 -> 38; case 4 -> 55; default -> 72; };
             chance = Math.min(85, chance + Math.max(0, amount - min) * 2);
-            if (roll.nextInt(100) >= chance) this.bookReward = null;
-            else {
-                List<BookReward> pool = tier <= 2 ? COMMON_BOOKS : tier == 3 ? UNCOMMON_BOOKS : RARE_BOOKS;
-                this.bookReward = pool.get(roll.nextInt(pool.size()));
-            }
+            boolean hasBook = roll.nextInt(100) < chance;
+            List<BookReward> pool = tier <= 2 ? COMMON_BOOKS : tier == 3 ? UNCOMMON_BOOKS : RARE_BOOKS;
+            this.guaranteedBook = pool.get(roll.nextInt(pool.size()));
+            this.bookReward = hasBook ? guaranteedBook : null;
         }
     }
 
@@ -553,6 +609,7 @@ public final class GerwantNpcSystem implements Listener {
         final UUID owner;
         final String day;
         final Map<Integer, String> ids = new HashMap<>();
+        final Map<Integer, BookReward> books = new HashMap<>();
         Inventory inventory;
         ContractMenu(UUID owner, String day) { this.owner = owner; this.day = day; }
         @Override public Inventory getInventory() { return inventory; }
@@ -581,6 +638,7 @@ public final class GerwantNpcSystem implements Listener {
             Template template = contract.template;
             int index = contract.slot;
             menu.ids.put(index, template.id());
+            menu.books.put(index, contract.bookReward);
             Material icon = Material.matchMaterial(template.mob().name() + "_SPAWN_EGG");
             if (icon == null) icon = Material.PAPER;
             List<String> lore = new ArrayList<>();
@@ -642,6 +700,11 @@ public final class GerwantNpcSystem implements Listener {
         Contract contract = contracts.stream().filter(value -> value.slot == contractSlot).findFirst().orElse(null);
         if (contract == null || !Objects.equals(menu.ids.get(contractSlot), contract.template.id())) {
             say(player, "Niy mom teraz dlo ciebie tego zlecenia. Sprōbuj za chwila.");
+            open(player);
+            return;
+        }
+        if (!Objects.equals(menu.books.get(contractSlot), contract.bookReward)) {
+            say(player, "Sprawdź jeszcze roz nagroda tego zlecenia. Pokazuja aktualny zestaw.");
             open(player);
             return;
         }
@@ -730,7 +793,7 @@ public final class GerwantNpcSystem implements Listener {
         return stack;
     }
 
-    private ItemStack enchantedBook(BookReward reward) {
+    ItemStack enchantedBook(BookReward reward) {
         org.bukkit.enchantments.Enchantment enchantment = org.bukkit.enchantments.Enchantment.getByKey(
                 NamespacedKey.minecraft(reward.enchantment()));
         if (enchantment == null) {

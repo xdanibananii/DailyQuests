@@ -32,7 +32,7 @@ contracts:
     reward-xp: 180
   lumber_contract:
     name: "&6Drewno na budowę"
-    description: "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale — i to na wczoraj."
+    description: "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale i potrzebuje ich natychmiast."
     item: OAK_LOG
     amount: 24
     reward-stars: 6

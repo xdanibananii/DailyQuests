@@ -29,7 +29,6 @@ class FailedRollbackTest {
         sql("CREATE TABLE dq_wallet(uuid TEXT PRIMARY KEY,stars INTEGER)");
         sql("CREATE TABLE weekly_tasks(uuid TEXT,week TEXT,progress INTEGER,claimed INTEGER,challenge_id TEXT,PRIMARY KEY(uuid,week))");
         sql("CREATE TABLE quest_data_migrations(version TEXT PRIMARY KEY)");
-        sql("CREATE TABLE placed_wood_blocks(world TEXT,x INTEGER,y INTEGER,z INTEGER,material TEXT,PRIMARY KEY(world,x,y,z))");
         sql("INSERT INTO player_tasks VALUES('" + player + "','" + DAY + "','task',10,0)");
         WeeklyProgressStore.initialize(db);
         broken = (Connection) Proxy.newProxyInstance(Connection.class.getClassLoader(), new Class<?>[]{Connection.class}, (proxy, method, args) -> {
@@ -64,17 +63,6 @@ class FailedRollbackTest {
         assertThrows(SQLException.class, () -> QuestUniqueEventMigration.migrate(broken, Map.of()));
         finishManually();
         assertEquals(0, scalar("SELECT COUNT(*) FROM quest_data_migrations"));
-    }
-
-    @Test void pistonMoveKeepsPersistedOriginAndFailsClosedAfterRollbackFailure() throws Exception {
-        sql("INSERT INTO placed_wood_blocks VALUES('world',1,2,3,'OAK_LOG')");
-        var tracker = new PlacedBlockTracker(broken, logger, ignored -> true);
-        var origin = new PlacedBlockTracker.Position("world", 1, 2, 3);
-        assertFalse(tracker.move(List.of(origin), 1, 0, 0));
-        finishManually();
-        assertEquals(1, scalar("SELECT COUNT(*) FROM placed_wood_blocks WHERE x=1"));
-        assertEquals(0, scalar("SELECT COUNT(*) FROM placed_wood_blocks WHERE x=2"));
-        assertTrue(tracker.consume(origin.shift(1, 0, 0))); // Conservative in-memory fallback.
     }
 
     private void finishManually() throws Exception {

@@ -15,6 +15,10 @@ import java.util.Set;
 
 /** Preserves administrator definitions while adding new contracts and retiring known old defaults. */
 final class ContractPoolMigration {
+    private static final String OLD_LUMBER_DESCRIPTION =
+            "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale — i to na wczoraj.";
+    private static final String LUMBER_DESCRIPTION =
+            "&7Cieśla naprawia most przy starym trakcie. Zamówił dębowe bale i potrzebuje ich natychmiast.";
     // Complete definitions shipped before removals in a7cb5b1 and 498d0c1, including older aliases/dimensions.
     // Fingerprints include all scalar fields, so a custom amount, name, reward or extra field prevents removal.
     private static final Map<String, Set<String>> RETIRED_DEFAULTS = Map.ofEntries(
@@ -71,6 +75,11 @@ final class ContractPoolMigration {
         for (String id : existing.getKeys(false)) {
             ConfigurationSection definition = existing.getConfigurationSection(id);
             if (definition == null) continue;
+            if ("lumber_contract".equals(id)
+                    && OLD_LUMBER_DESCRIPTION.equals(definition.getString("description"))) {
+                definition.set("description", LUMBER_DESCRIPTION);
+                metadataUpdated++;
+            }
             String item = definition.getString("item", "");
             if ("SCUTE".equalsIgnoreCase(item)) {
                 definition.set("item", "TURTLE_SCUTE");
