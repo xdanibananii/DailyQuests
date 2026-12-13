@@ -1887,7 +1887,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Material original = block.getType();
         String key = block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
         UUID owner = player.getUniqueId();
-        UUID previous = pendingArchaeology.put(key, owner);
+        UUID previous = pendingArchaeology.putIfAbsent(key, owner);
         if (previous != null) return;
         String day = today();
         new org.bukkit.scheduler.BukkitRunnable() {
@@ -2211,17 +2211,27 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onQuestTravel(PlayerMoveEvent event) {
         Player player = event.getPlayer();
+        if (event instanceof PlayerTeleportEvent || !player.isGliding()) return;
+        trackQuestTravel(player, event.getFrom(), event.getTo(), "GLIDE");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestBoatTravel(org.bukkit.event.vehicle.VehicleMoveEvent event) {
+        if (!(event.getVehicle() instanceof org.bukkit.entity.Boat)) return;
+        for (org.bukkit.entity.Entity passenger : event.getVehicle().getPassengers()) {
+            if (passenger instanceof Player player) trackQuestTravel(player, event.getFrom(), event.getTo(), "BOAT");
+        }
+    }
+
+    private void trackQuestTravel(Player player, Location from, Location to, String mode) {
         UUID uuid = player.getUniqueId();
-        Location from = event.getFrom(), to = event.getTo();
-        String mode = player.isGliding() ? "GLIDE" : player.getVehicle() instanceof org.bukkit.entity.Boat ? "BOAT" : "";
-        if (to == null || from.getWorld() != to.getWorld() || event instanceof PlayerTeleportEvent
-                || player.getGameMode() != org.bukkit.GameMode.SURVIVAL || mode.isEmpty()) {
+        if (to == null || from.getWorld() != to.getWorld() || player.getGameMode() != org.bukkit.GameMode.SURVIVAL) {
             travelQuestRemainder.remove(uuid);
             travelQuestMode.remove(uuid);
             return;
         }
         if (!mode.equals(travelQuestMode.put(uuid, mode))) travelQuestRemainder.remove(uuid);
-        double segment = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+        double segment = mode.equals("GLIDE") ? from.distance(to) : Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
         if (segment <= 0 || segment > 32) return;
         double total = travelQuestRemainder.getOrDefault(uuid, 0.0) + segment;
         int blocks = (int) total;
