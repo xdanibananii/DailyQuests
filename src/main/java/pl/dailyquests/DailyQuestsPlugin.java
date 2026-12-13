@@ -130,6 +130,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS player_stats (uuid TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, last_streak_day TEXT NOT NULL DEFAULT '', total_completed INTEGER NOT NULL DEFAULT 0)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS weekly_tasks (uuid TEXT NOT NULL, week TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, challenge_id TEXT NOT NULL DEFAULT '', PRIMARY KEY(uuid,week))");
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_music_plays (uuid TEXT NOT NULL, day TEXT NOT NULL, disc TEXT NOT NULL, PRIMARY KEY(uuid,day,disc))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
@@ -1590,6 +1591,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BIOME" -> "Odwiedź różne biomy";
             case "BREW" -> "Odbierz uwarzone mikstury";
             case "BRUSH" -> "Odkryj znaleziska pędzlem";
+            case "MUSIC" -> "Odtwórz różne płyty";
             case "GLIDE" -> "Przeleć elytrą";
             case "PLACE" -> "Postaw";
             case "PLANT" -> "Posadź";
@@ -1629,6 +1631,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BIOME" -> Material.COMPASS;
             case "BREW" -> Material.BREWING_STAND;
             case "BRUSH" -> Material.BRUSH;
+            case "MUSIC" -> Material.JUKEBOX;
             case "GLIDE" -> Material.ELYTRA;
             case "PLACE" -> Material.BRICKS;
             case "PLANT" -> Material.WHEAT_SEEDS;
@@ -1756,6 +1759,38 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 && type != Material.NETHER_WART) return true;
         if (!(block.getBlockData() instanceof Ageable crop)) return false;
         return crop.getAge() >= crop.getMaximumAge();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestMusic(PlayerInteractEvent event) {
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                || event.useInteractedBlock() == Event.Result.DENY
+                || event.useItemInHand() == Event.Result.DENY
+                || event.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
+        Block block = event.getClickedBlock();
+        ItemStack item = event.getItem();
+        if (block == null || item == null || !item.getType().name().startsWith("MUSIC_DISC_")
+                || !(block.getState() instanceof org.bukkit.block.Jukebox jukebox)
+                || !jukebox.getRecord().getType().isAir()) return;
+        Player player = event.getPlayer();
+        Material disc = item.getType();
+        String day = today();
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (!player.isOnline() || !block.getChunk().isLoaded() || !day.equals(today())
+                    || player.getWorld() != block.getWorld()
+                    || !(block.getState() instanceof org.bukkit.block.Jukebox current)
+                    || current.getRecord().getType() != disc || !current.isPlaying()) return;
+            try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_music_plays(uuid,day,disc) VALUES(?,?,?)")) {
+                insert.setString(1, player.getUniqueId().toString());
+                insert.setString(2, day);
+                insert.setString(3, disc.name());
+                if (insert.executeUpdate() == 1) {
+                    for (Task task : ensureTasks(player)) updateEvent(player, task, "MUSIC", "ANY", 1);
+                }
+            } catch (SQLException ex) {
+                getLogger().warning("Nie udało się zapisać odtworzonej płyty: " + ex.getMessage());
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
