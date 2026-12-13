@@ -2,6 +2,14 @@
 
 Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz wersję/commit.
 
+## 1.1.22 — weryfikacja przed wydaniem
+
+- [x] Rozbudowa domyślnych pul, historia, kategorie i nowe mechaniki.
+- [ ] Potwierdzić build i artefakt 1.1.22.
+- [ ] Test migracji SQLite i zachowania własnych konfiguracji.
+- [ ] Test wszystkich nowych zdarzeń, szczególnie łodzi, archeologii i alchemii.
+- [ ] Sprawdzić materiały, receptury, nagrody oraz ochronę przed tłokami i przenoszeniem bloków.
+
 ## Przygotowanie 1.1.13 — audyt puli zadań
 
 - [x] Rozszerzono pulę do 256 zadań; End ma 28 zadań, w tym 2 combo.
