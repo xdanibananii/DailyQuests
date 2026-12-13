@@ -39,13 +39,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class DailyQuestsPlugin extends JavaPlugin implements Listener, CommandExecutor {
     private Connection db;
+    private QuestProgressStore questProgressStore;
+    private QuestRewardStore questRewardStore;
+    private PlacedBlockTracker placedBlockTracker;
+    private final Set<Material> protectedQuestBlocks = EnumSet.noneOf(Material.class);
     private ZoneId zone;
     private final Map<UUID, List<Task>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, String> cacheDay = new ConcurrentHashMap<>();
-    private final Map<UUID, Double> movementRemainder = new ConcurrentHashMap<>();
-    private final Map<UUID, Double> pigRideRemainder = new ConcurrentHashMap<>();
+    private final MovementProgress movementProgress = new MovementProgress();
     private org.bukkit.configuration.file.YamlConfiguration tasksConfig;
-    private final Map<UUID, Location> lastWalk = new ConcurrentHashMap<>();
     private final Random random = new Random();
     private final Set<UUID> rerollMode = ConcurrentHashMap.newKeySet();
     private final Map<UUID, PendingMapHint> pendingMapHints = new ConcurrentHashMap<>();
@@ -60,14 +62,26 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     private record TaskSlot(int slot, String taskId) { }
     private static final class ComboPart { String type,target,label; int amount,progress; }
-    private record CampfireFood(Material result, int amount) { }
     private record PendingMapHint(String mapId, long expiresAt) { }
 
+    private static final class QuestMenu implements InventoryHolder {
+        final UUID playerId;
+        final String period;
+        final List<String> objectives;
+        Inventory inventory;
+
+        QuestMenu(UUID playerId, String period, List<String> objectives) {
+            this.playerId = playerId; this.period = period; this.objectives = List.copyOf(objectives);
+        }
+
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
     private static final class Task {
-        String id, name, description, type, target, rewardItem, rewardPotionType, rewardPotionName, dimension, difficulty;
+        String id, name, description, type, target, rewardItem, rewardPotionType, rewardPotionName, dimension, difficulty, category;
         List<ComboPart> comboParts=new ArrayList<>();
         int amount, xp, itemAmount, progress;
-        boolean claimed, requiresNether;
+        boolean claimed, requiresNether, available = true;
     }
 
     @Override public void onEnable() {
@@ -75,12 +89,23 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         File originalPoolFile = new File(getDataFolder(), "tasks.yml");
         if (originalPoolFile.exists()) {
             org.bukkit.configuration.file.YamlConfiguration originalPool =
-                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(originalPoolFile);
+                    new org.bukkit.configuration.file.YamlConfiguration();
+            try { originalPool.load(originalPoolFile); }
+            catch (Exception ex) {
+                getLogger().severe("Nieprawidłowy tasks.yml; zachowano plik i dane graczy: " + ex.getMessage());
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
             ConfigurationSection originalTasks = originalPool.getConfigurationSection("tasks");
-            if (originalTasks != null) originalTaskIds.addAll(originalTasks.getKeys(false));
+            if (originalTasks == null) {
+                getLogger().severe("Brak sekcji tasks w tasks.yml; nie uruchomiono migracji.");
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
+            originalTaskIds.addAll(originalTasks.getKeys(false));
         }
         saveDefaultConfig();
-        saveResource("tasks.yml", false);
+        if (!originalPoolFile.exists()) saveResource("tasks.yml", false);
         File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
         if (!poolMarker.exists()) {
             mergeDefaultTasks();
@@ -114,6 +139,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             saveConfig();
             getLogger().info("Usunięto nieużywaną opcję reset-data-on-next-start z konfiguracji.");
         }
+        TaskPoolMigration.migrate(this);
         reloadTaskPool();
         try { zone = ZoneId.of(getConfig().getString("timezone", "Europe/Warsaw")); }
         catch (Exception ex) { zone = ZoneId.systemDefault(); getLogger().warning("Nieprawidlowa strefa czasowa; uzywam strefy serwera."); }
@@ -130,6 +156,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS player_stats (uuid TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, last_streak_day TEXT NOT NULL DEFAULT '', total_completed INTEGER NOT NULL DEFAULT 0)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS weekly_tasks (uuid TEXT NOT NULL, week TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, challenge_id TEXT NOT NULL DEFAULT '', PRIMARY KEY(uuid,week))");
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_unique_events (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, event_type TEXT NOT NULL, event_key TEXT NOT NULL, PRIMARY KEY(uuid,day,task_id,event_type,event_key))");
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_data_migrations (version TEXT PRIMARY KEY)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_placements (uuid TEXT NOT NULL, day TEXT NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, PRIMARY KEY(uuid,day,world,x,y,z))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_music_plays (uuid TEXT NOT NULL, day TEXT NOT NULL, disc TEXT NOT NULL, PRIMARY KEY(uuid,day,disc))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
@@ -143,6 +171,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 // Never clear player progress during plugin startup or upgrades.
                 // Legacy test-reset-v2.done markers are intentionally ignored.
             }
+            migrateUniqueEvents();
+            questProgressStore = new QuestProgressStore(db, getLogger());
+            questRewardStore = new QuestRewardStore(db, getLogger());
+            placedBlockTracker = new PlacedBlockTracker(db, getLogger(), this::isProtectedMiningBlock);
         } catch (SQLException e) { getLogger().severe("Nie mozna otworzyc SQLite: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         Objects.requireNonNull(getCommand("zadania")).setExecutor(this);
         Objects.requireNonNull(getCommand("zadania")).setTabCompleter(this);
@@ -160,6 +192,15 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         getServer().getPluginManager().registerEvents(snafNpcSystem, this);
         getServer().getPluginManager().registerEvents(gerwantNpcSystem, this);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(placedBlockTracker, this);
+        getServer().getPluginManager().registerEvents(new BrewingQuestListener(this, this::today,
+                player -> trackQuestEvent(player, "BREW", "ANY", 1)), this);
+        getServer().getPluginManager().registerEvents(new ArchaeologyQuestListener(
+                player -> trackQuestEvent(player, "BRUSH", "ANY", 1)), this);
+        getServer().getPluginManager().registerEvents(new InventoryQuestListener(this, this::today,
+                this::updateCraftProgress, player -> trackQuestEvent(player, "ANVIL", "ANY", 1)), this);
+        getServer().getPluginManager().registerEvents(new SleepQuestListener(Bukkit::getOnlinePlayers,
+                (player, night) -> { for (Task task : ensureTasks(player)) updateEvent(player, task, "SLEEP", "ANY", 1, night); }), this);
         getServer().getPluginManager().registerEvents(crateSystem, this);
         for (Player p : Bukkit.getOnlinePlayers()) ensureTasks(p);
         getLogger().info("DailyQuests wlaczony.");
@@ -366,66 +407,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
      * pola usuniętych zadań. Nie dotyka postępów graczy zapisanych w bazie.
      */
     private boolean migrateTaskPoolV16(Set<String> existingTaskIds) {
-        File poolFile = new File(getDataFolder(), "tasks.yml");
-        org.bukkit.configuration.file.YamlConfiguration current =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
-        org.bukkit.configuration.file.YamlConfiguration defaults;
-        try (InputStreamReader reader = new InputStreamReader(
-                Objects.requireNonNull(getResource("tasks.yml")), StandardCharsets.UTF_8)) {
-            defaults = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(reader);
-        } catch (Exception ex) {
-            getLogger().warning("Migracja puli v16: nie udało się wczytać domyślnej puli: " + ex.getMessage());
-            return false;
-        }
-        ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
-        ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
-        if (currentTasks == null || defaultTasks == null) return false;
-
-        List<String> repairIds = List.of(
-                "walk_1000", "anvil_repairs", "break_lapis", "break_clay", "break_cobweb",
-                "kill_magma_cube", "break_cherry", "kill_zombie_villager", "eat_suspicious_stew",
-                "kill_bee", "craft_crossbow", "craft_chest_minecart", "eat_pumpkin_pie",
-                "breed_bees", "easy_harvest_wheat"
-        );
-        int repaired = 0;
-        for (String id : repairIds) {
-            ConfigurationSection source = defaultTasks.getConfigurationSection(id);
-            if (source == null) {
-                getLogger().warning("Migracja puli v16: brak wzorcowego zadania " + id + " w zasobach pluginu.");
-                return false;
-            }
-            ConfigurationSection destination = currentTasks.getConfigurationSection(id);
-            if (destination == null) destination = currentTasks.createSection(id);
-            for (String key : new HashSet<>(destination.getKeys(false))) destination.set(key, null);
-            for (String key : source.getKeys(false)) destination.set(key, source.get(key));
-
-            // Zachowaj balans nagród wprowadzony migracją v15 na istniejących serwerach.
-            if (existingTaskIds.contains(id)) {
-                if (source.contains("reward-xp")) {
-                    int xp = Math.max(0, source.getInt("reward-xp"));
-                    destination.set("reward-xp", (int) (Math.round((xp * 1.10) / 10.0) * 10));
-                }
-                if (source.contains("reward-item-amount")) {
-                    int amount = Math.max(1, source.getInt("reward-item-amount"));
-                    destination.set("reward-item-amount", Math.max(amount, (int) Math.round(amount * 1.15)));
-                }
-            }
-            repaired++;
-        }
-        try {
-            current.save(poolFile);
-            return true;
-        } catch (java.io.IOException ex) {
-            getLogger().warning("Nie udało się zapisać migracji puli v16: " + ex.getMessage());
-            return false;
-        }
+        return TaskPoolMigration.repairLegacyV16(this);
     }
 
-
-        /**
-     * Naprawia błędny identyfikator materiału w domyślnym zadaniu komparatorów.
-     * Zmienia wyłącznie znaną, błędną wartość; nie nadpisuje własnych konfiguracji.
-     */
+    /** Repairs only the known obsolete comparator name, preserving custom objectives. */
     private boolean migrateComparatorTaskV17() {
         File poolFile = new File(getDataFolder(), "tasks.yml");
         org.bukkit.configuration.file.YamlConfiguration current =
@@ -446,15 +431,53 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     Connection database() { return db; }
 
+    private void migrateUniqueEvents() throws SQLException {
+        Map<String, Map<String, List<Integer>>> types = new HashMap<>();
+        ConfigurationSection section = pool();
+        if (section == null) throw new SQLException("Brak poprawnej puli podczas migracji historii zdarzeń");
+        for (String id : section.getKeys(false)) {
+            Task task = loadTask(id);
+            if (task == null) continue;
+            Map<String, List<Integer>> eventTypes = new HashMap<>();
+            if (task.comboParts.isEmpty()) eventTypes.put(task.type, List.of());
+            for (int i = 0; i < task.comboParts.size(); i++)
+                eventTypes.computeIfAbsent(task.comboParts.get(i).type, ignored -> new ArrayList<>()).add(i);
+            types.put(id, eventTypes);
+        }
+        QuestUniqueEventMigration.migrate(db, types);
+    }
+
     private String today() { return LocalDate.now(zone).toString(); }
     private void reloadTaskPool() {
         File file = new File(getDataFolder(), "tasks.yml");
-        tasksConfig = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        org.bukkit.configuration.file.YamlConfiguration loaded = new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            loaded.load(file);
+            if (loaded.getConfigurationSection("tasks") == null) throw new IllegalArgumentException("Brak sekcji tasks");
+            tasksConfig = loaded;
+            protectedQuestBlocks.clear();
+            ConfigurationSection tasks = loaded.getConfigurationSection("tasks");
+            for (String id : tasks.getKeys(false)) {
+                ConfigurationSection task = tasks.getConfigurationSection(id);
+                if (task == null) continue;
+                addProtectedMiningTarget(task);
+                ConfigurationSection combo = task.getConfigurationSection("combo");
+                if (combo != null) for (String part : combo.getKeys(false)) addProtectedMiningTarget(combo.getConfigurationSection(part));
+            }
+        } catch (Exception ex) {
+            getLogger().severe("Nie wczytano tasks.yml; zachowano ostatnią poprawną pulę: " + ex.getMessage());
+        }
+    }
+
+    private void addProtectedMiningTarget(ConfigurationSection objective) {
+        if (objective == null || !"BREAK".equalsIgnoreCase(objective.getString("type", ""))) return;
+        Material target = material(objective.getString("target", "").toUpperCase(Locale.ROOT));
+        if (target != null && target.isBlock()) protectedQuestBlocks.add(target);
     }
 
     private ConfigurationSection pool() {
         if (tasksConfig == null) reloadTaskPool();
-        return tasksConfig.getConfigurationSection("tasks");
+        return tasksConfig == null ? null : tasksConfig.getConfigurationSection("tasks");
     }
 
     private int requiredTaskCount() {
@@ -473,7 +496,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         int requiredTotal = requiredBase + requiredNether + requiredEnd;
 
         List<Task> cached = cache.get(uuid);
-        if (cached != null && cached.size() == requiredTotal && day.equals(cacheDay.get(uuid))
+        if (cached != null && cached.size() <= requiredTotal && day.equals(cacheDay.get(uuid))
                 && cached.stream().allMatch(this::isTaskEnabled)) return cached;
 
         List<Task> base = new ArrayList<>();
@@ -535,7 +558,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         for (String id : section.getKeys(false)) {
             if (assignedToday.contains(id)) continue;
             Task candidate = loadTask(id);
-            if (candidate == null || !isTaskEnabled(candidate) || recentObjectives.contains(objectiveKey(candidate))) continue;
+            if (candidate == null || !candidate.available || !isTaskEnabled(candidate) || recentObjectives.contains(objectiveKey(candidate))) continue;
             if (candidate.dimension.equals("NETHER")) {
                 if (netherEnabled) netherCandidates.add(candidate);
             } else if (candidate.dimension.equals("THE_END")) {
@@ -601,6 +624,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private String questCategory(Task task) {
+        if (task.category != null && !task.category.isBlank()) return task.category;
         return switch (task.type) {
             case "BREAK" -> "gathering";
             case "KILL" -> "combat";
@@ -670,6 +694,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ConfigurationSection c=s.getConfigurationSection(id); Task t=new Task();
         t.id=id;t.name=color(c.getString("name",id));t.description=color(c.getString("description",""));
         t.type=c.getString("type","").toUpperCase(Locale.ROOT);t.target=c.getString("target","ANY").toUpperCase(Locale.ROOT);t.dimension=c.getString("dimension","OVERWORLD").toUpperCase(Locale.ROOT);t.difficulty=c.getString("difficulty","MEDIUM").toUpperCase(Locale.ROOT);
+        if (t.dimension.equals("END")) t.dimension = "THE_END";
+        t.available=c.getBoolean("enabled",true);t.category=c.getString("category","");
         t.amount=Math.max(1,c.getInt("amount",1));t.xp=Math.max(0,c.getInt("reward-xp",0));
         t.rewardItem=c.getString("reward-item","").toUpperCase(Locale.ROOT);
         t.rewardPotionType=c.getString("reward-potion","SWIFTNESS").toUpperCase(Locale.ROOT);
@@ -689,12 +715,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private String color(String s){return ChatColor.translateAlternateColorCodes('&',s==null?"":s);}
-    private boolean save(UUID uuid,int slot,Task t) {
-        try(PreparedStatement p=db.prepareStatement("UPDATE player_tasks SET progress=?,claimed=? WHERE uuid=? AND day=? AND task_id=?")){
-            p.setInt(1,t.progress);p.setInt(2,t.claimed?1:0);p.setString(3,uuid.toString());p.setString(4,today());p.setString(5,t.id);
-            return p.executeUpdate()==1;
-        }catch(SQLException e){getLogger().warning("Blad zapisu zadania: "+e.getMessage());return false;}
-    }
     private Set<String> tasksAssignedRecently(UUID uuid) {
         Set<String> assigned = new HashSet<>();
         try (PreparedStatement query = db.prepareStatement(
@@ -723,60 +743,66 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
-    private void loadComboProgress(UUID uuid,Task task) {
+    private void loadComboProgress(UUID uuid,Task task) throws SQLException {
         if(task.comboParts.isEmpty())return;
         try(PreparedStatement q=db.prepareStatement("SELECT part,progress FROM combo_progress WHERE uuid=? AND day=? AND task_id=?")) {
             q.setString(1,uuid.toString());q.setString(2,today());q.setString(3,task.id);
             try(ResultSet rs=q.executeQuery()) { while(rs.next()) { int idx=rs.getInt(1); if(idx>=0&&idx<task.comboParts.size())task.comboParts.get(idx).progress=rs.getInt(2); } }
-        } catch(SQLException ex){getLogger().warning("Nie udało się odczytać postępu combo: "+ex.getMessage());}
+        }
         task.progress=(int)task.comboParts.stream().filter(part->part.progress>=part.amount).count();
     }
-    private void saveComboProgress(UUID uuid,Task task,int partIndex) {
-        ComboPart part=task.comboParts.get(partIndex);
-        try(PreparedStatement p=db.prepareStatement("INSERT OR REPLACE INTO combo_progress(uuid,day,task_id,part,progress) VALUES(?,?,?,?,?)")) {
-            p.setString(1,uuid.toString());p.setString(2,today());p.setString(3,task.id);p.setInt(4,partIndex);p.setInt(5,part.progress);p.executeUpdate();
-        } catch(SQLException ex){getLogger().warning("Nie udało się zapisać postępu combo: "+ex.getMessage());}
-    }
-    private boolean needsQuestEvent(Player player, Task task, String type, String target) {
-        if (task.claimed || task.progress >= task.amount || !dimensionMatches(task, player.getWorld())) return false;
-        if ("COMBO".equals(task.type)) return task.comboParts.stream().anyMatch(part ->
-                part.progress < part.amount && part.type.equals(type) && (part.target.equals("ANY") || part.target.equals(target)));
-        return task.type.equals(type) && (task.target.equals("ANY") || task.target.equals(target));
+    private boolean targetMatches(String required, String actual) {
+        return required.equals("ANY") || required.equals(actual)
+                || (required.equals("KELP_PLANT") && actual.equals("KELP"));
     }
 
-    private void updateEvent(Player p,Task t,String type,String target,int delta) {
-        if(t.type.equals("COMBO")) { updateCombo(p,t,type,target,delta); return; }
-        if(t.type.equals(type)&&(t.target.equals("ANY")||t.target.equals(target)||(t.target.equals("KELP_PLANT")&&target.equals("KELP")))) update(p,t,delta);
+    private boolean needsQuestEvent(Player player, Task task, String type, String target) {
+        if (player.getGameMode() != GameMode.SURVIVAL || task.claimed || task.progress >= task.amount
+                || !dimensionMatches(task, player.getWorld())
+                || !movementDimensionMatches(task, player.getWorld(), type)) return false;
+        if ("COMBO".equals(task.type)) return task.comboParts.stream().anyMatch(part ->
+                part.progress < part.amount && part.type.equals(type) && targetMatches(part.target, target));
+        return task.type.equals(type) && targetMatches(task.target, target);
     }
-    private void updateCombo(Player p,Task t,String type,String target,int delta) {
-        if(delta<=0||t.claimed||t.progress>=t.amount||!dimensionMatches(t,p.getWorld()))return;
-        List<Task> list=cache.get(p.getUniqueId()); if(list==null)list=ensureTasks(p);
-        for(int i=0;i<list.size();i++)if(list.get(i).id.equals(t.id)) {
-            Task actual=list.get(i);int before=actual.progress;
-            for(int k=0;k<actual.comboParts.size();k++) {
-                ComboPart part=actual.comboParts.get(k);
-                if(part.type.equals(type)&&(part.target.equals("ANY")||part.target.equals(target))&&part.progress<part.amount) {
-                    part.progress=Math.min(part.amount,part.progress+delta);saveComboProgress(p.getUniqueId(),actual,k);
+
+    private void trackQuestEvent(Player player, String type, String target, int amount) {
+        if (amount <= 0 || player.getGameMode() != GameMode.SURVIVAL) return;
+        updateWeekly(player, type, target, amount);
+        for (Task task : ensureTasks(player)) updateEvent(player, task, type, target, amount);
+    }
+
+    private boolean updateEvent(Player player, Task task, String type, String target, int delta) {
+        return updateEvent(player, task, type, target, delta, null);
+    }
+
+    private boolean updateEvent(Player player, Task task, String type, String target, int delta, String uniqueKey) {
+        if (delta <= 0 || !needsQuestEvent(player, task, type, target)) return false;
+        String day = today();
+        if (!day.equals(cacheDay.get(player.getUniqueId()))) return false;
+        List<QuestProgressStore.PartProgress> changed = new ArrayList<>();
+        int nextProgress;
+        if (task.type.equals("COMBO")) {
+            nextProgress = 0;
+            for (int i = 0; i < task.comboParts.size(); i++) {
+                ComboPart part = task.comboParts.get(i);
+                int next = part.progress;
+                if (part.type.equals(type) && targetMatches(part.target, target) && next < part.amount) {
+                    next = (int) Math.min(part.amount, (long) next + delta);
+                    changed.add(new QuestProgressStore.PartProgress(i, next));
                 }
+                if (next >= part.amount) nextProgress++;
             }
-            actual.progress=(int)actual.comboParts.stream().filter(part->part.progress>=part.amount).count();
-            save(p.getUniqueId(),i,actual);
-            if(before<actual.amount&&actual.progress>=actual.amount)announceCompleted(p,actual);
-            break;
+            if (changed.isEmpty()) return false;
+        } else {
+            nextProgress = (int) Math.min(task.amount, (long) task.progress + delta);
         }
-    }
-    private void update(Player p,Task t,int delta) {
-        if(delta<=0 || !dimensionMatches(t,p.getWorld()))return;
-        List<Task> list=cache.get(p.getUniqueId());
-        if(list==null) list=ensureTasks(p);
-        for(int i=0;i<list.size();i++) if(list.get(i).id.equals(t.id)){
-            Task actual=list.get(i); if(actual.claimed || actual.progress>=actual.amount)return;
-            int before=actual.progress;
-            actual.progress=Math.min(actual.amount,actual.progress+delta);
-            save(p.getUniqueId(),i,actual);
-            if(before<actual.amount && actual.progress>=actual.amount)announceCompleted(p,actual);
-            break;
-        }
+        if (!questProgressStore.advance(player.getUniqueId(), day, task.id, nextProgress, changed, type, uniqueKey)) return false;
+        // Never announce completion or change cached progress before SQLite commits.
+        int before = task.progress;
+        task.progress = nextProgress;
+        for (QuestProgressStore.PartProgress part : changed) task.comboParts.get(part.index()).progress = part.progress();
+        if (before < task.amount && task.progress >= task.amount) announceCompleted(player, task);
+        return true;
     }
 
     private void announceCompleted(Player p,Task actual) {
@@ -1252,20 +1278,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return required.equals("OVERWORLD") ? actual.equals("NORMAL") : required.equals(actual);
     }
     private String weekKey(){java.time.temporal.WeekFields wf=java.time.temporal.WeekFields.ISO;LocalDate d=LocalDate.now(zone);return d.get(wf.weekBasedYear())+"-W"+String.format(Locale.ROOT,"%02d",d.get(wf.weekOfWeekBasedYear()));}
-    private boolean claimDailySetBonus(Player player,String dimension) {
-        try(PreparedStatement statement=db.prepareStatement(
-                "INSERT OR IGNORE INTO daily_set_rewards(uuid,day,dimension) VALUES(?,?,?)")) {
-            statement.setString(1,player.getUniqueId().toString());
-            statement.setString(2,today());
-            statement.setString(3,dimension);
-            return statement.executeUpdate()==1;
-        } catch(SQLException ex) {
-            getLogger().warning("Nie udało się zapisać bonusu za komplet "+dimension+": "+ex.getMessage());
-            return false;
-        }
-    }
-
-    private void incrementCompleted(UUID uuid){try(PreparedStatement p=db.prepareStatement("INSERT INTO player_stats(uuid,total_completed) VALUES(?,1) ON CONFLICT(uuid) DO UPDATE SET total_completed=total_completed+1")){p.setString(1,uuid.toString());p.executeUpdate();}catch(SQLException e){getLogger().warning(e.getMessage());}}
     private void updateStreak(Player p) {
         String day = today();
         try (PreparedStatement q = db.prepareStatement("SELECT streak,last_streak_day FROM player_stats WHERE uuid=?")) {
@@ -1329,32 +1341,34 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         try(PreparedStatement query=db.prepareStatement("SELECT progress,claimed,challenge_id FROM weekly_tasks WHERE uuid=? AND week=?")) {
             query.setString(1,uuid.toString()); query.setString(2,weekKey());
             try(ResultSet result=query.executeQuery()) {
-                if(result.next() && weeklyChallengeId(challenge).equals(result.getString(3)))
-                    return new int[]{result.getInt(1),result.getInt(2)};
+                if(result.next())
+                    return new int[]{weeklyChallengeId(challenge).equals(result.getString(3)) ? result.getInt(1) : 0,result.getInt(2)};
             }
         }
         return new int[]{0,0};
     }
     private void updateWeekly(Player p,String type,String target,int amount) {
-        if(amount<=0) return;
+        if(amount<=0 || p.getGameMode()!=GameMode.SURVIVAL) return;
         WeeklyChallenge c=weeklyChallenge();
         if(!isDimensionEnabled(c.dimension()) || !c.type().equals(type)||(!c.target().equals("ANY")&&!c.target().equals(target))) return;
         String week = weekKey();
         int previous = 0;
         try {
             int[] before = weeklyProgress(p.getUniqueId(), c);
+            if (before[1] == 1 || before[0] >= c.amount()) return;
             previous = before[0];
         } catch (SQLException ex) {
             getLogger().warning("Błąd odczytu postępu weekly: " + ex.getMessage());
+            return;
         }
         try(PreparedStatement q=db.prepareStatement(
                 "INSERT INTO weekly_tasks(uuid,week,progress,claimed,challenge_id) VALUES(?,?,?,0,?) " +
                 "ON CONFLICT(uuid,week) DO UPDATE SET " +
                 "progress=CASE WHEN weekly_tasks.challenge_id=excluded.challenge_id THEN MIN("+c.amount()+",weekly_tasks.progress+excluded.progress) ELSE MIN("+c.amount()+",excluded.progress) END, " +
-                "claimed=CASE WHEN weekly_tasks.challenge_id=excluded.challenge_id THEN weekly_tasks.claimed ELSE 0 END, " +
+                "claimed=weekly_tasks.claimed, " +
                 "challenge_id=excluded.challenge_id " +
-                "WHERE weekly_tasks.claimed=0 OR weekly_tasks.challenge_id<>excluded.challenge_id")) {
-            q.setString(1,p.getUniqueId().toString());q.setString(2,week);q.setInt(3,amount);q.setString(4,weeklyChallengeId(c));q.executeUpdate();
+                "WHERE weekly_tasks.claimed=0")) {
+            q.setString(1,p.getUniqueId().toString());q.setString(2,week);q.setInt(3,Math.min(c.amount(),amount));q.setString(4,weeklyChallengeId(c));q.executeUpdate();
             int[] after = weeklyProgress(p.getUniqueId(), c);
             if (previous < c.amount() && after[0] >= c.amount() && after[1] == 0) {
                 Bukkit.broadcastMessage(ChatColor.GOLD + "✦ " + ChatColor.YELLOW + p.getName()
@@ -1376,7 +1390,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
 
         String title = ChatColor.DARK_GRAY + "✦ WYZWANIE TYGODNIA ✦";
-        Inventory inventory = Bukkit.createInventory(null, 27, title);
+        QuestMenu menu = new QuestMenu(player.getUniqueId(), week, List.of(weeklyChallengeId(challenge)));
+        Inventory inventory = Bukkit.createInventory(menu, 27, title);
+        menu.inventory = inventory;
         ItemStack filler = make(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 0; slot < 27; slot++) inventory.setItem(slot, filler);
         inventory.setItem(4, make(Material.CLOCK, ChatColor.GOLD + "✦ WYZWANIE TYGODNIA ✦",
@@ -1409,6 +1425,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (!(ChatColor.DARK_GRAY + "✦ WYZWANIE TYGODNIA ✦").equals(event.getView().getTitle())) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getInventory().getHolder() instanceof QuestMenu menu)
+                || !menu.playerId.equals(player.getUniqueId()) || !menu.period.equals(weekKey())
+                || !menu.objectives.equals(List.of(weeklyChallengeId(weeklyChallenge())))) {
+            openWeeklyPreview(player);
+            return;
+        }
         if (event.getRawSlot() == 22) {
             player.closeInventory();
             return;
@@ -1442,19 +1464,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             return;
         }
 
-        try (PreparedStatement claim = db.prepareStatement(
-                "UPDATE weekly_tasks SET claimed=1 WHERE uuid=? AND week=? AND challenge_id=? AND progress>=? AND claimed=0")) {
-            claim.setString(1, player.getUniqueId().toString());
-            claim.setString(2, week);
-            claim.setString(3, weeklyChallengeId(challenge));
-            claim.setInt(4, challenge.amount());
-            if (claim.executeUpdate() != 1) {
-                player.sendMessage(ChatColor.RED + "Nie udało się odebrać nagrody. Otwórz wyzwanie ponownie.");
-                return;
-            }
-        } catch (SQLException ex) {
-            player.sendMessage(ChatColor.RED + "Wystąpił błąd podczas odbierania nagrody.");
-            getLogger().warning("Błąd zapisu odbioru nagrody tygodniowej: " + ex.getMessage());
+        if (!questRewardStore.claimWeekly(player.getUniqueId(), week, weeklyChallengeId(challenge), challenge.amount(), 10)) {
+            player.sendMessage(ChatColor.RED + "Nie udało się zapisać odbioru nagrody. Spróbuj ponownie.");
             return;
         }
 
@@ -1462,7 +1473,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Map<Integer, ItemStack> overflow = player.getInventory().addItem(
                 new ItemStack(Material.EMERALD, challenge.emeralds()));
         overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
-        crateSystem.awardStars(player, 10);
         player.sendMessage(ChatColor.GREEN + "Odebrano nagrodę za wyzwanie tygodnia: "
                 + challenge.xp() + " XP, " + challenge.emeralds() + " szmaragdów i 10 ★.");
     }
@@ -1503,7 +1513,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     private void open(Player p) {
         List<Task> tasks=ensureTasks(p);
-        Inventory inv=Bukkit.createInventory(null,54,TITLE);
+        grantCompletedSetBonuses(p, tasks);
+        QuestMenu menu = new QuestMenu(p.getUniqueId(), today(), tasks.stream().map(task -> task.id).toList());
+        Inventory inv=Bukkit.createInventory(menu,54,TITLE);
+        menu.inventory = inv;
         ItemStack dark=make(Material.BLUE_STAINED_GLASS_PANE," ",List.of());
         ItemStack accent=make(Material.LIGHT_BLUE_STAINED_GLASS_PANE," ",List.of());
         for(int i=0;i<54;i++) inv.setItem(i,dark);
@@ -1746,8 +1759,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
     private Material material(String name){try{return Material.valueOf(name);}catch(Exception e){return null;}}
 
-    @EventHandler public void onJoin(PlayerJoinEvent e){ensureTasks(e.getPlayer());lastWalk.put(e.getPlayer().getUniqueId(),e.getPlayer().getLocation());}
-    @EventHandler public void onQuit(PlayerQuitEvent e){UUID uuid=e.getPlayer().getUniqueId();lastWalk.remove(uuid);movementRemainder.remove(uuid);pigRideRemainder.remove(uuid);cache.remove(uuid);cacheDay.remove(uuid);rerollMode.remove(uuid);}
+    @EventHandler public void onJoin(PlayerJoinEvent event) { ensureTasks(event.getPlayer()); }
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        movementProgress.reset(uuid);
+        cache.remove(uuid); cacheDay.remove(uuid); rerollMode.remove(uuid); pendingMapHints.remove(uuid);
+        if (questProgressStore != null) questProgressStore.forgetPlayer(uuid);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onQuestTeleport(PlayerTeleportEvent event) { movementProgress.reset(event.getPlayer().getUniqueId()); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestGameMode(PlayerGameModeChangeEvent event) { movementProgress.reset(event.getPlayer().getUniqueId()); }
+
     private String normalizedBlockType(Material material) {
         String type = material.name();
 
@@ -1771,7 +1796,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     private boolean isProtectedMiningBlock(Material material) {
         String name = material.name();
-        return isWoodLog(material) || name.endsWith("_ORE")
+        if (Set.of("WHEAT", "CARROTS", "POTATOES", "BEETROOTS", "NETHER_WART", "SUGAR_CANE", "KELP", "KELP_PLANT",
+                "BAMBOO", "BAMBOO_SAPLING", "CACTUS", "PUMPKIN_STEM", "MELON_STEM", "ATTACHED_PUMPKIN_STEM", "ATTACHED_MELON_STEM").contains(name)) return false;
+        return protectedQuestBlocks.contains(material) || isWoodLog(material) || name.endsWith("_ORE")
                 || name.equals("ANCIENT_DEBRIS") || name.equals("STONE")
                 || name.equals("DEEPSLATE") || name.equals("NETHERRACK")
                 || name.equals("END_STONE") || name.equals("OBSIDIAN")
@@ -1779,53 +1806,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 || name.equals("COBBLED_DEEPSLATE") || name.equals("BLACKSTONE")
                 || name.equals("BASALT") || name.equals("TUFF")
                 || name.equals("GRANITE") || name.equals("DIORITE") || name.equals("ANDESITE");
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onWoodPlace(BlockPlaceEvent event) {
-        if (event.isCancelled() || !isProtectedMiningBlock(event.getBlockPlaced().getType())) return;
-        Location location = event.getBlockPlaced().getLocation();
-        try (PreparedStatement statement = db.prepareStatement(
-                "INSERT OR REPLACE INTO placed_wood_blocks(world,x,y,z,material) VALUES(?,?,?,?,?)")) {
-            statement.setString(1, location.getWorld().getUID().toString());
-            statement.setInt(2, location.getBlockX());
-            statement.setInt(3, location.getBlockY());
-            statement.setInt(4, location.getBlockZ());
-            statement.setString(5, event.getBlockPlaced().getType().name());
-            statement.executeUpdate();
-        } catch (SQLException ex) {
-            getLogger().warning("Nie udało się zapisać postawionego bloku: " + ex.getMessage());
-        }
-    }
-
-    private boolean consumePlacedWoodMarker(Location location, Material brokenType) {
-        String worldId = location.getWorld().getUID().toString();
-        String storedMaterial = null;
-        try (PreparedStatement query = db.prepareStatement(
-                "SELECT material FROM placed_wood_blocks WHERE world=? AND x=? AND y=? AND z=?")) {
-            query.setString(1, worldId);
-            query.setInt(2, location.getBlockX());
-            query.setInt(3, location.getBlockY());
-            query.setInt(4, location.getBlockZ());
-            try (ResultSet result = query.executeQuery()) {
-                if (result.next()) storedMaterial = result.getString(1);
-            }
-            if (storedMaterial == null) return false;
-
-            try (PreparedStatement delete = db.prepareStatement(
-                    "DELETE FROM placed_wood_blocks WHERE world=? AND x=? AND y=? AND z=?")) {
-                delete.setString(1, worldId);
-                delete.setInt(2, location.getBlockX());
-                delete.setInt(3, location.getBlockY());
-                delete.setInt(4, location.getBlockZ());
-                delete.executeUpdate();
-            }
-            return storedMaterial.equals(brokenType.name());
-        } catch (SQLException ex) {
-            getLogger().warning("Nie udało się sprawdzić postawionego bloku: " + ex.getMessage());
-            // Fail closed: do not award progress when the anti-exploit check fails.
-            return true;
-        }
     }
 
     private int countKelpSegments(Block brokenBlock) {
@@ -1864,66 +1844,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Material disc = item.getType();
         String day = today();
         Bukkit.getScheduler().runTask(this, () -> {
-            if (!player.isOnline() || !block.getChunk().isLoaded() || !day.equals(today())
+            if (event.isCancelled() || player.getGameMode() != GameMode.SURVIVAL || !player.isOnline() || !block.getWorld().isChunkLoaded(block.getX() >> 4, block.getZ() >> 4) || !day.equals(today())
                     || player.getWorld() != block.getWorld()
                     || !(block.getState() instanceof org.bukkit.block.Jukebox current)
                     || current.getRecord().getType() != disc || !current.isPlaying()) return;
-            List<Task> active = ensureTasks(player);
-            if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "MUSIC", "ANY"))) return;
-            try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_music_plays(uuid,day,disc) VALUES(?,?,?)")) {
-                insert.setString(1, player.getUniqueId().toString());
-                insert.setString(2, day);
-                insert.setString(3, disc.name());
-                if (insert.executeUpdate() == 1) {
-                    for (Task task : active) updateEvent(player, task, "MUSIC", "ANY", 1);
-                }
-            } catch (SQLException ex) {
-                getLogger().warning("Nie udało się zapisać odtworzonej płyty: " + ex.getMessage());
-            }
+            for (Task task : ensureTasks(player)) updateEvent(player, task, "MUSIC", disc.name(), 1, disc.name());
         });
     }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onQuestArchaeology(PlayerInteractEvent event) {
-        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
-                || event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND
-                || event.getItem() == null || event.getItem().getType() != Material.BRUSH
-                || event.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
-        Block block = event.getClickedBlock();
-        if (block == null || (block.getType() != Material.SUSPICIOUS_SAND
-                && block.getType() != Material.SUSPICIOUS_GRAVEL)) return;
-        Player player = event.getPlayer();
-        Material original = block.getType();
-        String key = block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
-        UUID owner = player.getUniqueId();
-        UUID previous = pendingArchaeology.putIfAbsent(key, owner);
-        if (previous != null) return;
-        String day = today();
-        new org.bukkit.scheduler.BukkitRunnable() {
-            private int checks;
-            @Override public void run() {
-                UUID currentOwner = pendingArchaeology.get(key);
-                Player active = currentOwner == null ? null : Bukkit.getPlayer(currentOwner);
-                if (++checks > 60 || !day.equals(today()) || active == null
-                        || !block.getChunk().isLoaded() || active.getWorld() != block.getWorld()
-                        || active.getGameMode() != org.bukkit.GameMode.SURVIVAL
-                        || active.getLocation().distanceSquared(block.getLocation()) > 36
-                        || active.getInventory().getItemInMainHand().getType() != Material.BRUSH) {
-                    pendingArchaeology.remove(key);
-                    cancel();
-                    return;
-                }
-                if (block.getType() == original) return;
-                pendingArchaeology.remove(key);
-                cancel();
-                Material expected = original == Material.SUSPICIOUS_SAND ? Material.SAND : Material.GRAVEL;
-                if (block.getType() != expected) return;
-                for (Task task : ensureTasks(active)) updateEvent(active, task, "BRUSH", "ANY", 1);
-            }
-        }.runTaskTimer(this, 2L, 2L);
-    }
-
-    private final Map<String, UUID> pendingArchaeology = new HashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onQuestBlockPlace(BlockPlaceEvent event) {
@@ -1934,31 +1861,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "PLACE", material)
                 || needsQuestEvent(player, task, "PLANT", material))) return;
         Location location = event.getBlockPlaced().getLocation();
-        try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_placements(uuid,day,world,x,y,z) VALUES(?,?,?,?,?,?)")) {
-            insert.setString(1, player.getUniqueId().toString());
-            insert.setString(2, today());
-            insert.setString(3, location.getWorld().getUID().toString());
-            insert.setInt(4, location.getBlockX());
-            insert.setInt(5, location.getBlockY());
-            insert.setInt(6, location.getBlockZ());
-            if (insert.executeUpdate() == 0) return;
-        } catch (SQLException ex) {
-            getLogger().warning("Nie udało się zapisać postawienia bloku: " + ex.getMessage());
-            return;
-        }
+        String key = location.getWorld().getUID() + ":" + location.getBlockX() + ":" + location.getBlockY() + ":" + location.getBlockZ();
         for (Task task : active) {
-            updateEvent(player, task, "PLACE", material, 1);
+            updateEvent(player, task, "PLACE", material, 1, key);
             if (material.equals("WHEAT") || material.equals("CARROTS") || material.equals("POTATOES")
                     || material.equals("BEETROOTS") || material.equals("NETHER_WART")) {
-                updateEvent(player, task, "PLANT", material, 1);
+                updateEvent(player, task, "PLANT", material, 1, key);
             }
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBreak(BlockBreakEvent e){
-        if(e.isCancelled() || e.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL)return;
+        if(e.isCancelled())return;
+        boolean playerPlaced = placedBlockTracker.consume(e.getBlock().getLocation());
+        if (playerPlaced || e.getPlayer().getGameMode() != GameMode.SURVIVAL) return;
         Material brokenType = e.getBlock().getType();
-        if (isProtectedMiningBlock(brokenType) && consumePlacedWoodMarker(e.getBlock().getLocation(), brokenType)) return;
         // Harvest quests explicitly ask for mature crops; immature plants do not count.
         if (!isMatureHarvestCrop(e.getBlock())) return;
         String type=normalizedBlockType(brokenType);
@@ -1977,104 +1894,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         updateWeekly(p,"KILL",type,1);
         for(Task t:ensureTasks(p))if(dimensionMatches(t,e.getEntity().getWorld()))updateEvent(p,t,"KILL",type,1);
     }
-    private long countCraftedItems(Player player, Material material) {
-        long total = 0;
-        for (ItemStack item : player.getInventory().getStorageContents()) {
-            if (item != null && item.getType() == material) total += item.getAmount();
-        }
-        ItemStack cursor = player.getItemOnCursor();
-        if (cursor != null && cursor.getType() == material) total += cursor.getAmount();
-        return total;
-    }
-
-    @EventHandler public void onCraft(CraftItemEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p) || e.isCancelled()) return;
-
-        // CraftItemEvent is fired before Minecraft has completed the click.
-        // Measure the real result on the next tick: this includes every item
-        // produced by shift-click crafting, including ingredients pulled from
-        // the player's inventory to refill the crafting grid.
-        Material resultType = e.getRecipe().getResult().getType();
-        long before = countCraftedItems(p, resultType);
-
-        Bukkit.getScheduler().runTask(this, () -> {
-            if (!p.isOnline() || e.isCancelled()) return;
-
-            long after = countCraftedItems(p, resultType);
-            long crafted = Math.max(0L, after - before);
-            if (crafted <= 0) return;
-
-            int count = (int) Math.min(Integer.MAX_VALUE, crafted);
-            updateCraftProgress(p, resultType, count);
-        });
-    }
-
-
     private void updateCraftProgress(Player player, Material result, int amount) {
-        if (amount <= 0) return;
+        if (amount <= 0 || player.getGameMode() != GameMode.SURVIVAL) return;
         String type = result.name();
         updateWeekly(player, "CRAFT", type, amount);
         for (Task task : ensureTasks(player)) {
             updateEvent(player,task,"CRAFT",type,amount);
         }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onQuestBrewExtract(org.bukkit.event.inventory.BrewEvent event) {
-        var results = event.getResults();
-        for (int slot = 0; slot < results.size(); slot++) {
-            ItemStack item = results.get(slot);
-            ItemStack input = event.getContents().getItem(slot);
-            if (item == null || item.equals(input)
-                    || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) continue;
-            meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey(this, "quest_brewed"),
-                    org.bukkit.persistence.PersistentDataType.STRING, UUID.randomUUID().toString());
-            item.setItemMeta(meta);
-            results.set(slot, item);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onQuestPotionTake(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)
-                || player.getGameMode() != org.bukkit.GameMode.SURVIVAL
-                || !(event.getClickedInventory() instanceof org.bukkit.inventory.BrewerInventory)
-                || event.getSlot() < 0 || event.getSlot() > 2) return;
-        ItemStack item = event.getCurrentItem();
-        if (item == null || !item.hasItemMeta()) return;
-        org.bukkit.NamespacedKey key = new org.bukkit.NamespacedKey(this, "quest_brewed");
-        String token = item.getItemMeta().getPersistentDataContainer().get(key, org.bukkit.persistence.PersistentDataType.STRING);
-        if (token == null) return;
-        if (event.getAction() != InventoryAction.PICKUP_ALL
-                && event.getAction() != InventoryAction.MOVE_TO_OTHER_INVENTORY) return;
-        String day = today();
-        Bukkit.getScheduler().runTask(this, () -> {
-            if (!player.isOnline() || !day.equals(today())) return;
-            ItemStack cursor = player.getItemOnCursor();
-            if (consumeBrewToken(cursor, key, token)) {
-                player.setItemOnCursor(cursor);
-            } else {
-                boolean found = false;
-                for (int slot = 0; slot < player.getInventory().getSize(); slot++) {
-                    ItemStack stored = player.getInventory().getItem(slot);
-                    if (!consumeBrewToken(stored, key, token)) continue;
-                    player.getInventory().setItem(slot, stored);
-                    found = true;
-                    break;
-                }
-                if (!found) return;
-            }
-            for (Task task : ensureTasks(player)) updateEvent(player, task, "BREW", "ANY", 1);
-        });
-    }
-
-    private boolean consumeBrewToken(ItemStack item, org.bukkit.NamespacedKey key, String token) {
-        if (item == null || !item.hasItemMeta()) return false;
-        var meta = item.getItemMeta();
-        if (!token.equals(meta.getPersistentDataContainer().get(key, org.bukkit.persistence.PersistentDataType.STRING))) return false;
-        meta.getPersistentDataContainer().remove(key);
-        item.setItemMeta(meta);
-        return true;
     }
 
     @EventHandler
@@ -2085,53 +1911,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
-    @EventHandler
-    public void onCampfireTake(PlayerInteractEvent event) {
-        if (event.isCancelled() || event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
-        Material blockType = event.getClickedBlock().getType();
-        if (blockType != Material.CAMPFIRE && blockType != Material.SOUL_CAMPFIRE) return;
-        if (!(event.getClickedBlock().getState() instanceof org.bukkit.block.Campfire campfire)) return;
-
-        Map<Integer, CampfireFood> readyFood = new HashMap<>();
-        for (int slot = 0; slot < 4; slot++) {
-            ItemStack input = campfire.getItem(slot);
-            if (input == null || input.getType().isAir()) continue;
-            if (campfire.getCookTime(slot) < campfire.getCookTimeTotal(slot)) continue;
-            Material result = campfireResult(input.getType());
-            if (result != null) readyFood.put(slot, new CampfireFood(result, input.getAmount()));
-        }
-        if (readyFood.isEmpty()) return;
-
-        Player player = event.getPlayer();
-        org.bukkit.block.Block campfireBlock = event.getClickedBlock();
-        Bukkit.getScheduler().runTask(this, () -> {
-            if (!player.isOnline() || !campfireBlock.getType().equals(blockType)) return;
-            if (!(campfireBlock.getState() instanceof org.bukkit.block.Campfire after)) return;
-            for (Map.Entry<Integer, CampfireFood> entry : readyFood.entrySet()) {
-                int slot = entry.getKey(); CampfireFood food = entry.getValue();
-                ItemStack remaining = after.getItem(slot);
-                int remainingAmount = remaining != null && remaining.getType() != Material.AIR ? remaining.getAmount() : 0;
-                int removed = Math.max(0, food.amount() - remainingAmount);
-                if (removed > 0) updateCraftProgress(player, food.result(), removed);
-            }
-        });
-    }
-
-    private Material campfireResult(Material input) {
-        return switch (input) {
-            case BEEF -> Material.COOKED_BEEF;
-            case PORKCHOP -> Material.COOKED_PORKCHOP;
-            case CHICKEN -> Material.COOKED_CHICKEN;
-            case MUTTON -> Material.COOKED_MUTTON;
-            case RABBIT -> Material.COOKED_RABBIT;
-            case COD -> Material.COOKED_COD;
-            case SALMON -> Material.COOKED_SALMON;
-            case POTATO -> Material.BAKED_POTATO;
-            case KELP -> Material.DRIED_KELP;
-            default -> null;
-        };
-    }
-    @EventHandler public void onFish(PlayerFishEvent e){
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onFish(PlayerFishEvent e){
         if(e.getState()!=PlayerFishEvent.State.CAUGHT_FISH)return;
         if (!(e.getCaught() instanceof org.bukkit.entity.Item caught)) return;
         String caughtType = caught.getItemStack().getType().name();
@@ -2140,20 +1920,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(dimensionMatches(t,e.getPlayer().getWorld())) updateEvent(e.getPlayer(),t,"FISH",caughtType,1);
     }
     
-    @EventHandler
-    public void onSleep(org.bukkit.event.player.PlayerBedEnterEvent event) {
-        if (event.isCancelled()
-                || event.getBedEnterResult() != org.bukkit.event.player.PlayerBedEnterEvent.BedEnterResult.OK) return;
-        Player player = event.getPlayer();
-        for (Task task : ensureTasks(player)) {
-            if (dimensionMatches(task, player.getWorld())) updateEvent(player, task, "SLEEP", "ANY", 1);
-        }
-    }
-
-    @EventHandler public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))updateEvent(e.getPlayer(),t,"EAT",e.getItem().getType().name(),1);}
-    @EventHandler public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
-    @EventHandler public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
-    @EventHandler public void onShear(org.bukkit.event.player.PlayerShearEntityEvent e) {
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onConsume(PlayerItemConsumeEvent e){updateWeekly(e.getPlayer(),"EAT",e.getItem().getType().name(),1);for(Task t:ensureTasks(e.getPlayer()))updateEvent(e.getPlayer(),t,"EAT",e.getItem().getType().name(),1);}
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onEnchant(org.bukkit.event.enchantment.EnchantItemEvent e){updateWeekly(e.getEnchanter(),"ENCHANT","ANY",1);for(Task t:ensureTasks(e.getEnchanter()))updateEvent(e.getEnchanter(),t,"ENCHANT","ANY",1);}
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBreed(org.bukkit.event.entity.EntityBreedEvent e){if(e.getBreeder() instanceof Player p){updateWeekly(p,"BREED",e.getEntity().getType().name(),1);for(Task t:ensureTasks(p))updateEvent(p,t,"BREED",e.getEntity().getType().name(),1);}}
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onShear(org.bukkit.event.player.PlayerShearEntityEvent e) {
         if (e.isCancelled()) return;
         int wool = e.getDrops().stream()
                 .filter(drop -> drop.getType() == Material.WHITE_WOOL)
@@ -2164,14 +1934,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             updateEvent(e.getPlayer(), task, "SHEAR", Material.WHITE_WOOL.name(), wool);
         }
     }
-    @EventHandler
-    public void onAnvilResult(InventoryClickEvent event) {
-        if (event.isCancelled() || !(event.getWhoClicked() instanceof Player player)
-                || event.getRawSlot() != 2 || event.getView().getType() != InventoryType.ANVIL) return;
-        updateWeekly(player, "ANVIL", "ANY", 1);
-        for (Task task : ensureTasks(player)) updateEvent(player, task, "ANVIL", "ANY", 1);
-    }
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerTrade(PlayerTradeEvent event) {
         if (event.isCancelled()) return;
@@ -2186,7 +1948,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private boolean movementDimensionMatches(Task task, World world, String movementType) {
         if (!"NETHER".equals(task.dimension)) return true;
         if (!"WALK".equals(movementType) && !"SWIM".equals(movementType)
-                && !"RIDE".equals(movementType)) return true;
+                && !"RIDE".equals(movementType) && !"BOAT".equals(movementType)
+                && !"GLIDE".equals(movementType) && !"BIOME".equals(movementType)) return true;
         return world.getEnvironment() == World.Environment.NETHER;
     }
 
@@ -2201,32 +1964,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "BIOME", "ANY"))) return;
         String biome = to.getBlock().getBiome().getKey().toString();
         String dimension = to.getWorld().getEnvironment().name();
-        String key = today() + ":" + dimension + ":" + biome;
-        if (key.equals(lastQuestBiome.put(player.getUniqueId(), key))) return;
-        try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_biome_visits(uuid,day,dimension,biome) VALUES(?,?,?,?)")) {
-            insert.setString(1, player.getUniqueId().toString());
-            insert.setString(2, today());
-            insert.setString(3, dimension);
-            insert.setString(4, biome);
-            if (insert.executeUpdate() == 1) {
-                for (Task task : active) updateEvent(player, task, "BIOME", "ANY", 1);
-            }
-        } catch (SQLException ex) {
-            lastQuestBiome.remove(player.getUniqueId());
-            getLogger().warning("Nie udało się zapisać odwiedzonego biomu: " + ex.getMessage());
-        }
-    }
-
-    private final Map<UUID, String> lastQuestBiome = new HashMap<>();
-
-    private final Map<UUID, Double> travelQuestRemainder = new HashMap<>();
-    private final Map<UUID, String> travelQuestMode = new HashMap<>();
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onQuestTravel(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
-        if (event instanceof PlayerTeleportEvent || !player.isGliding()) return;
-        trackQuestTravel(player, event.getFrom(), event.getTo(), "GLIDE");
+        String key = dimension + ":" + biome;
+        for (Task task : active) updateEvent(player, task, "BIOME", "ANY", 1, key);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -2239,79 +1978,46 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     private void trackQuestTravel(Player player, Location from, Location to, String mode) {
         UUID uuid = player.getUniqueId();
-        if (to == null || from.getWorld() != to.getWorld() || player.getGameMode() != org.bukkit.GameMode.SURVIVAL) {
-            travelQuestRemainder.remove(uuid);
-            travelQuestMode.remove(uuid);
+        if (to == null || from.getWorld() != to.getWorld() || player.getGameMode() != GameMode.SURVIVAL) {
+            movementProgress.reset(uuid);
             return;
         }
-        if (!mode.equals(travelQuestMode.put(uuid, mode))) travelQuestRemainder.remove(uuid);
-        double segment = mode.equals("GLIDE") ? from.distance(to) : Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
-        if (segment <= 0 || segment > 32) return;
-        double total = travelQuestRemainder.getOrDefault(uuid, 0.0) + segment;
-        int blocks = (int) total;
-        travelQuestRemainder.put(uuid, total - blocks);
-        if (blocks > 0) for (Task task : ensureTasks(player)) updateEvent(player, task, mode, "ANY", blocks);
+        double segment = mode.equals("GLIDE") ? from.distance(to)
+                : Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+        String scope = today() + ":" + to.getWorld().getUID() + ":" + mode;
+        int blocks = movementProgress.add(uuid, scope, segment);
+        if (blocks > 0) trackQuestEvent(player, mode, mode.equals("RIDE") ? "PIG" : "ANY", blocks);
     }
 
-    @EventHandler public void onQuestTravelQuit(PlayerQuitEvent event) {
-        travelQuestRemainder.remove(event.getPlayer().getUniqueId());
-        travelQuestMode.remove(event.getPlayer().getUniqueId());
-        lastQuestBiome.remove(event.getPlayer().getUniqueId());
-    }
-
-    @EventHandler public void onMove(PlayerMoveEvent e){
-        if(e.getTo()==null)return;
-        Player player=e.getPlayer();
-        Location from=e.getFrom(),to=e.getTo();
-        UUID uuid=player.getUniqueId();
-        if(from.getWorld()!=to.getWorld()) {
-            lastWalk.put(uuid,to.clone());
-            movementRemainder.remove(uuid);
-            pigRideRemainder.remove(uuid);
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (event.isCancelled() || event instanceof PlayerTeleportEvent || event.getTo() == null
+                || event.getFrom().getWorld() != event.getTo().getWorld()
+                || player.getGameMode() != GameMode.SURVIVAL || player.isFlying()) {
+            movementProgress.reset(player.getUniqueId());
             return;
         }
         if (player.getVehicle() instanceof org.bukkit.entity.Pig) {
-            double distance = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
-            double accumulated = pigRideRemainder.getOrDefault(uuid, 0.0) + distance;
-            int blocks = (int) Math.floor(accumulated);
-            pigRideRemainder.put(uuid, accumulated - blocks);
-            if (blocks > 0) {
-                for (Task task : ensureTasks(player)) {
-                    if (dimensionMatches(task, to.getWorld())
-                            && movementDimensionMatches(task, to.getWorld(), "RIDE")) {
-                        updateEvent(player, task, "RIDE", "PIG", blocks);
-                    }
-                }
-            }
+            trackQuestTravel(player, event.getFrom(), event.getTo(), "RIDE");
+        } else if (player.isInsideVehicle()) {
+            // Boats are measured by their vehicle event, once for each passenger.
+            if (!(player.getVehicle() instanceof org.bukkit.entity.Boat)) movementProgress.reset(player.getUniqueId());
         } else {
-            pigRideRemainder.remove(uuid);
-        }
-        if(player.isInsideVehicle()||player.isFlying()||player.isGliding()) {
-            lastWalk.put(uuid,to.clone());
-            movementRemainder.remove(uuid);
-            return;
-        }
-        Location previous=lastWalk.put(uuid,to.clone());
-        if(previous==null||previous.getWorld()!=to.getWorld())return;
-        double segment=Math.hypot(to.getX()-previous.getX(),to.getZ()-previous.getZ());
-        if(segment<0.0001)return;
-        double accumulated=movementRemainder.getOrDefault(uuid,0.0)+segment;
-        int blocks=(int)Math.floor(accumulated);
-        movementRemainder.put(uuid,accumulated-blocks);
-        if(blocks<=0)return;
-        boolean swimming=player.isSwimming();
-        String movementType=swimming?"SWIM":"WALK";
-        updateWeekly(player,movementType,"ANY",blocks);
-        for(Task task:ensureTasks(player)) {
-            if(dimensionMatches(task,to.getWorld())
-                    && movementDimensionMatches(task,to.getWorld(),movementType)) {
-                updateEvent(player,task,movementType,"ANY",blocks);
-            }
+            String mode = player.isGliding() ? "GLIDE" : player.isSwimming() ? "SWIM" : "WALK";
+            trackQuestTravel(player, event.getFrom(), event.getTo(), mode);
         }
     }
     @EventHandler public void onInventoryClick(InventoryClickEvent e){
         if(!TITLE.equals(e.getView().getTitle()))return;
         e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player p))return;
+        List<Task> tasks=ensureTasks(p);
+        if (!(e.getInventory().getHolder() instanceof QuestMenu menu)
+                || !menu.playerId.equals(p.getUniqueId()) || !menu.period.equals(today())
+                || !menu.objectives.equals(tasks.stream().map(task -> task.id).toList())) {
+            open(p);
+            return;
+        }
         int slot=e.getRawSlot();
         if (slot == 1) {
             WeeklyChallenge challenge = weeklyChallenge();
@@ -2336,7 +2042,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             open(p);
             return;
         }
-        List<Task> tasks=ensureTasks(p);
         int index=taskIndexForSlot(tasks,slot);
         if(index<0 || index>=tasks.size()) return;
         Task t=tasks.get(index);
@@ -2365,7 +2070,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             if(available!=null) for(String id:available.getKeys(false)) {
                 if(assignedToday.contains(id)) continue;
                 Task candidate=loadTask(id);
-                if(candidate!=null && isTaskEnabled(candidate)
+                if(candidate!=null && candidate.available && isTaskEnabled(candidate)
                         && !recentObjectives.contains(objectiveKey(candidate))
                         && candidate.dimension.equals(replacingDimension)) candidates.add(candidate);
             }
@@ -2395,11 +2100,15 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             open(p);
             return;
         }
-        if(t.claimed){p.sendMessage(ChatColor.GRAY+"Ta nagroda zostala juz odebrana.");return;}
+        if(t.claimed){grantCompletedSetBonuses(p,tasks);p.sendMessage(ChatColor.GRAY+"Ta nagroda zostala juz odebrana.");return;}
         if(t.progress<t.amount){p.sendMessage(ChatColor.RED+"To zadanie nie jest jeszcze ukonczone.");return;}
-        t.claimed=true;if(!save(p.getUniqueId(),index,t)){t.claimed=false;return;}
+        int taskStars=t.dimension.equals("THE_END")?3:t.dimension.equals("NETHER")?2:1;
+        if (!questRewardStore.claimTask(p.getUniqueId(), today(), t.id, t.amount, taskStars)) {
+            p.sendMessage(ChatColor.RED + "Nie udało się zapisać odbioru nagrody. Spróbuj ponownie.");
+            return;
+        }
+        t.claimed=true;
         if(t.xp>0)p.giveExp(t.xp);
-        incrementCompleted(p.getUniqueId());
         Material reward=material(t.rewardItem);
         if(reward!=null){
             ItemStack item=new ItemStack(reward,t.itemAmount);
@@ -2415,25 +2124,29 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             overflow.values().forEach(it->p.getWorld().dropItemNaturally(p.getLocation(),it));
         }
         p.sendMessage(ChatColor.GREEN+"Odebrano nagrodę za: "+ChatColor.RESET+t.name);
-        int taskStars=t.dimension.equals("THE_END")?3:t.dimension.equals("NETHER")?2:1;
-        crateSystem.awardStars(p,taskStars);
+        p.playSound(p.getLocation(),Sound.ENTITY_PLAYER_LEVELUP,0.7f,1.4f);
         p.sendMessage(ChatColor.GOLD+"Za zadanie otrzymujesz "+taskStars+" ★");
+        grantCompletedSetBonuses(p, tasks);
+        open(p);
+    }
+    private void grantCompletedSetBonuses(Player player, List<Task> tasks) {
         for(String setDimension : List.of("OVERWORLD","NETHER","THE_END")) {
             List<Task> setTasks=tasks.stream().filter(x->x.dimension.equals(setDimension)).toList();
-            if(setTasks.isEmpty() || setTasks.stream().anyMatch(x->!x.claimed)) continue;
-            if(claimDailySetBonus(p,setDimension)) {
-                crateSystem.awardStars(p,5);
-                if(setDimension.equals("OVERWORLD")) { p.giveExp(250); updateStreak(p); }
+            if(setTasks.size() < (setDimension.equals("OVERWORLD") ? 5 : 3) || setTasks.stream().anyMatch(x->!x.claimed)) continue;
+            if(questRewardStore.claimSet(player.getUniqueId(),today(),setDimension)) {
+                if(setDimension.equals("OVERWORLD")) { player.giveExp(250); updateStreak(player); }
                 String label=switch(setDimension) {
                     case "NETHER" -> "kompletu Netheru";
                     case "THE_END" -> "kompletu Endu";
                     default -> "kompletu zadań dziennych";
                 };
-                p.sendMessage(ChatColor.GOLD+"Ukończyłeś "+label+"! Bonus: +5 ★"
+                player.sendMessage(ChatColor.GOLD+"Ukończyłeś "+label+"! Bonus: +5 ★"
                         +(setDimension.equals("OVERWORLD")?" i 250 XP.":"."));
             }
         }
-        open(p);
     }
-    @EventHandler public void onDrag(InventoryDragEvent e){if(TITLE.equals(e.getView().getTitle()))e.setCancelled(true);}
+
+    @EventHandler public void onDrag(InventoryDragEvent e){
+        if(TITLE.equals(e.getView().getTitle()) || (ChatColor.DARK_GRAY + "✦ WYZWANIE TYGODNIA ✦").equals(e.getView().getTitle())) e.setCancelled(true);
+    }
 }

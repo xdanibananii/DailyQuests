@@ -1,4 +1,5 @@
-# Pula zadań. Typy: BREAK, KILL, CRAFT, FISH, WALK, SWIM, EAT, ENCHANT, BREED, TRADE, ANVIL.
+# Pula zadań; enabled: false wyłącza nowe losowania, zachowując istniejące przydziały.
+# category: opcjonalna kategoria używana do różnicowania dziennego zestawu.
 # target: materiał / typ encji / materiał wyniku craftingu / ANY dla dowolnego
 # reward-xp: punkty doświadczenia Minecrafta
 # reward-item: opcjonalny przedmiot, np. EMERALD
@@ -300,15 +301,15 @@ tasks:
     reward-item: SLIME_BALL
     reward-item-amount: 9
   mid_turtle_helmet:
-    name: "&3Żółwi rycerz"
-    description: "&7Wytwórz żółwią skorupę"
+    name: '&3Żółwi rycerz'
+    description: '&7Wytwórz żółwią skorupę'
     difficulty: HARD
     type: CRAFT
     dimension: OVERWORLD
     target: TURTLE_HELMET
     amount: 1
     reward-xp: 590
-    reward-item: SCUTE
+    reward-item: TURTLE_SCUTE
     reward-item-amount: 2
   mid_fish_enchanted_book:
     name: "&dWiedza z dna"
@@ -1595,14 +1596,14 @@ tasks:
     reward-item-amount: 28
 
   break_turtle_egg:
-    name: "&cŻółwie gniazdo"
-    description: "&7Zniszcz 4 jaja żółwi"
+    name: '&cŻółwie gniazdo'
+    description: '&7Zniszcz 4 jaja żółwi'
     difficulty: HARD
     type: BREAK
     target: TURTLE_EGG
     amount: 4
     reward-xp: 560
-    reward-item: SCUTE
+    reward-item: TURTLE_SCUTE
     reward-item-amount: 2
   break_sponge:
     name: "&cGąbki oceanu"
@@ -1736,14 +1737,14 @@ tasks:
     reward-item: COD
     reward-item-amount: 9
   kill_turtle:
-    name: "&cŻółwi patrol"
-    description: "&7Pokonaj 3 żółwie"
+    name: '&cŻółwi patrol'
+    description: '&7Pokonaj 3 żółwie'
     difficulty: HARD
     type: KILL
     target: TURTLE
     amount: 3
     reward-xp: 530
-    reward-item: SCUTE
+    reward-item: TURTLE_SCUTE
     reward-item-amount: 1
   kill_panda:
     name: "&cBambusowy olbrzym"
@@ -2828,8 +2829,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_break_prismarine:
-    name: "&bWydobądź: pryzmaryn"
-    description: "&7Wydobądź 32 — pryzmaryn"
+    name: '&bWydobądź: pryzmaryn'
+    description: '&7Wydobądź 32 — pryzmaryn'
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2838,10 +2839,10 @@ tasks:
     reward-xp: 240
     reward-item: BREAD
     reward-item-amount: 6
-
+    enabled: false
   diversity_overworld_break_dark_prismarine:
-    name: "&bWydobądź: ciemny pryzmaryn"
-    description: "&7Wydobądź 32 — ciemny pryzmaryn"
+    name: '&bWydobądź: ciemny pryzmaryn'
+    description: '&7Wydobądź 32 — ciemny pryzmaryn'
     difficulty: EASY
     type: BREAK
     dimension: OVERWORLD
@@ -2850,7 +2851,7 @@ tasks:
     reward-xp: 240
     reward-item: BREAD
     reward-item-amount: 6
-
+    enabled: false
   diversity_overworld_break_sea_lantern:
     name: "&bWydobądź: latarnie morskie"
     description: "&7Wydobądź 32 — latarnie morskie"
@@ -3145,7 +3146,7 @@ tasks:
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
-    target: CHAIN
+    target: IRON_CHAIN
     amount: 16
     reward-xp: 240
     reward-item: BREAD
@@ -3224,8 +3225,8 @@ tasks:
     reward-item-amount: 6
 
   diversity_overworld_craft_deepslate_tiles:
-    name: "&bWytwórz: płytki łupkowe"
-    description: "&7Wytwórz 16 — płytki łupkowe"
+    name: '&bWytwórz: płytki łupkowe'
+    description: '&7Wytwórz 16 — płytki łupkowe'
     difficulty: EASY
     type: CRAFT
     dimension: OVERWORLD
@@ -3234,7 +3235,7 @@ tasks:
     reward-xp: 240
     reward-item: BREAD
     reward-item-amount: 6
-
+    enabled: false
   diversity_overworld_craft_polished_granite:
     name: "&bWytwórz: polerowany granit"
     description: "&7Wytwórz 16 — polerowany granit"
@@ -4464,1746 +4465,1746 @@ tasks:
     reward-item: EMERALD
     reward-item-amount: 3
   thematic_combo_overworld_break_oak_log_craft_oak_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • dąb'
+    description: '&7Zbierz 24 kłody dębu i wytwórz 48 dębowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - oak log"
+        label: '&7Zbierz 24 kłody dębu'
         type: BREAK
         target: OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - oak planks"
+        label: '&7Wytwórz 48 dębowych desek'
         type: CRAFT
         target: OAK_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • dąb'
+    description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - oak log"
+        label: '&7Zbierz 24 kłody dębu'
         type: BREAK
         target: OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak fence"
+        label: '&7Wytwórz 24 dębowe płotki'
         type: CRAFT
         target: OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • dąb'
+    description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - oak log"
+        label: '&7Zbierz 24 kłody dębu'
         type: BREAK
         target: OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak stairs"
+        label: '&7Wytwórz 24 dębowe schody'
         type: CRAFT
         target: OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_oak_log_craft_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • dąb'
+    description: '&7Zbierz 24 kłody dębu i wytwórz 24 dębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - oak log"
+        label: '&7Zbierz 24 kłody dębu'
         type: BREAK
         target: OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak slab"
+        label: '&7Wytwórz 24 dębowe półbloki'
         type: CRAFT
         target: OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • dąb'
+    description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - oak planks"
+        label: '&7Wytwórz 48 dębowych desek'
         type: CRAFT
         target: OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - oak fence"
+        label: '&7Wytwórz 24 dębowe płotki'
         type: CRAFT
         target: OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • dąb'
+    description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - oak planks"
+        label: '&7Wytwórz 48 dębowych desek'
         type: CRAFT
         target: OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - oak stairs"
+        label: '&7Wytwórz 24 dębowe schody'
         type: CRAFT
         target: OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_planks_craft_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • dąb'
+    description: '&7Wytwórz 48 dębowych desek i wytwórz 24 dębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - oak planks"
+        label: '&7Wytwórz 48 dębowych desek'
         type: CRAFT
         target: OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - oak slab"
+        label: '&7Wytwórz 24 dębowe półbloki'
         type: CRAFT
         target: OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_fence_craft_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • dąb'
+    description: '&7Wytwórz 24 dębowe płotki i wytwórz 24 dębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - oak fence"
+        label: '&7Wytwórz 24 dębowe płotki'
         type: CRAFT
         target: OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak stairs"
+        label: '&7Wytwórz 24 dębowe schody'
         type: CRAFT
         target: OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_fence_craft_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • dąb'
+    description: '&7Wytwórz 24 dębowe płotki i wytwórz 24 dębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - oak fence"
+        label: '&7Wytwórz 24 dębowe płotki'
         type: CRAFT
         target: OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak slab"
+        label: '&7Wytwórz 24 dębowe półbloki'
         type: CRAFT
         target: OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_oak_stairs_craft_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • dąb'
+    description: '&7Wytwórz 24 dębowe schody i wytwórz 24 dębowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - oak stairs"
+        label: '&7Wytwórz 24 dębowe schody'
         type: CRAFT
         target: OAK_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - oak slab"
+        label: '&7Wytwórz 24 dębowe półbloki'
         type: CRAFT
         target: OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • świerk'
+    description: '&7Zbierz 24 kłody świerku i wytwórz 48 świerkowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - spruce log"
+        label: '&7Zbierz 24 kłody świerku'
         type: BREAK
         target: SPRUCE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - spruce planks"
+        label: '&7Wytwórz 48 świerkowych desek'
         type: CRAFT
         target: SPRUCE_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • świerk'
+    description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - spruce log"
+        label: '&7Zbierz 24 kłody świerku'
         type: BREAK
         target: SPRUCE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce fence"
+        label: '&7Wytwórz 24 świerkowe płotki'
         type: CRAFT
         target: SPRUCE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • świerk'
+    description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - spruce log"
+        label: '&7Zbierz 24 kłody świerku'
         type: BREAK
         target: SPRUCE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce stairs"
+        label: '&7Wytwórz 24 świerkowe schody'
         type: CRAFT
         target: SPRUCE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_spruce_log_craft_spruce_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • świerk'
+    description: '&7Zbierz 24 kłody świerku i wytwórz 24 świerkowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - spruce log"
+        label: '&7Zbierz 24 kłody świerku'
         type: BREAK
         target: SPRUCE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce slab"
+        label: '&7Wytwórz 24 świerkowe półbloki'
         type: CRAFT
         target: SPRUCE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • świerk'
+    description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - spruce planks"
+        label: '&7Wytwórz 48 świerkowych desek'
         type: CRAFT
         target: SPRUCE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - spruce fence"
+        label: '&7Wytwórz 24 świerkowe płotki'
         type: CRAFT
         target: SPRUCE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • świerk'
+    description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - spruce planks"
+        label: '&7Wytwórz 48 świerkowych desek'
         type: CRAFT
         target: SPRUCE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - spruce stairs"
+        label: '&7Wytwórz 24 świerkowe schody'
         type: CRAFT
         target: SPRUCE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_planks_craft_spruce_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • świerk'
+    description: '&7Wytwórz 48 świerkowych desek i wytwórz 24 świerkowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - spruce planks"
+        label: '&7Wytwórz 48 świerkowych desek'
         type: CRAFT
         target: SPRUCE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - spruce slab"
+        label: '&7Wytwórz 24 świerkowe półbloki'
         type: CRAFT
         target: SPRUCE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_fence_craft_spruce_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • świerk'
+    description: '&7Wytwórz 24 świerkowe płotki i wytwórz 24 świerkowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - spruce fence"
+        label: '&7Wytwórz 24 świerkowe płotki'
         type: CRAFT
         target: SPRUCE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce stairs"
+        label: '&7Wytwórz 24 świerkowe schody'
         type: CRAFT
         target: SPRUCE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_fence_craft_spruce_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • świerk'
+    description: '&7Wytwórz 24 świerkowe płotki i wytwórz 24 świerkowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - spruce fence"
+        label: '&7Wytwórz 24 świerkowe płotki'
         type: CRAFT
         target: SPRUCE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce slab"
+        label: '&7Wytwórz 24 świerkowe półbloki'
         type: CRAFT
         target: SPRUCE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_spruce_stairs_craft_spruce_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • świerk'
+    description: '&7Wytwórz 24 świerkowe schody i wytwórz 24 świerkowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - spruce stairs"
+        label: '&7Wytwórz 24 świerkowe schody'
         type: CRAFT
         target: SPRUCE_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - spruce slab"
+        label: '&7Wytwórz 24 świerkowe półbloki'
         type: CRAFT
         target: SPRUCE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • brzoza'
+    description: '&7Zbierz 24 kłody brzozy i wytwórz 48 brzozowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - birch log"
+        label: '&7Zbierz 24 kłody brzozy'
         type: BREAK
         target: BIRCH_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - birch planks"
+        label: '&7Wytwórz 48 brzozowych desek'
         type: CRAFT
         target: BIRCH_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • brzoza'
+    description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - birch log"
+        label: '&7Zbierz 24 kłody brzozy'
         type: BREAK
         target: BIRCH_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch fence"
+        label: '&7Wytwórz 24 brzozowe płotki'
         type: CRAFT
         target: BIRCH_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • brzoza'
+    description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - birch log"
+        label: '&7Zbierz 24 kłody brzozy'
         type: BREAK
         target: BIRCH_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch stairs"
+        label: '&7Wytwórz 24 brzozowe schody'
         type: CRAFT
         target: BIRCH_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_birch_log_craft_birch_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • brzoza'
+    description: '&7Zbierz 24 kłody brzozy i wytwórz 24 brzozowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - birch log"
+        label: '&7Zbierz 24 kłody brzozy'
         type: BREAK
         target: BIRCH_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch slab"
+        label: '&7Wytwórz 24 brzozowe półbloki'
         type: CRAFT
         target: BIRCH_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_nether_break_crimson_stem_craft_crimson_planks:
-    name: "&dKarmazynowy warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dKarmazynowy warsztat'
+    description: '&7Zbierz 24 szkarłatne trzony i wytwórz 48 szkarłatnych desek'
+    difficulty: MEDIUM
     type: COMBO
     dimension: NETHER
     amount: 2
-    reward-xp: 750
+    reward-xp: 420
     reward-item: GOLD_INGOT
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Wydobądź 24 - crimson stem"
+        label: '&7Zbierz 24 szkarłatne trzony'
         type: BREAK
         target: CRIMSON_STEM
         amount: 24
       second:
-        label: "&7Wytwórz 48 - crimson planks"
+        label: '&7Wytwórz 48 szkarłatnych desek'
         type: CRAFT
         target: CRIMSON_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • brzoza'
+    description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - birch planks"
+        label: '&7Wytwórz 48 brzozowych desek'
         type: CRAFT
         target: BIRCH_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - birch fence"
+        label: '&7Wytwórz 24 brzozowe płotki'
         type: CRAFT
         target: BIRCH_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • brzoza'
+    description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - birch planks"
+        label: '&7Wytwórz 48 brzozowych desek'
         type: CRAFT
         target: BIRCH_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - birch stairs"
+        label: '&7Wytwórz 24 brzozowe schody'
         type: CRAFT
         target: BIRCH_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_birch_planks_craft_birch_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • brzoza'
+    description: '&7Wytwórz 48 brzozowych desek i wytwórz 24 brzozowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - birch planks"
+        label: '&7Wytwórz 48 brzozowych desek'
         type: CRAFT
         target: BIRCH_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - birch slab"
+        label: '&7Wytwórz 24 brzozowe półbloki'
         type: CRAFT
         target: BIRCH_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_birch_fence_craft_birch_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • brzoza'
+    description: '&7Wytwórz 24 brzozowe płotki i wytwórz 24 brzozowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - birch fence"
+        label: '&7Wytwórz 24 brzozowe płotki'
         type: CRAFT
         target: BIRCH_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch stairs"
+        label: '&7Wytwórz 24 brzozowe schody'
         type: CRAFT
         target: BIRCH_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_birch_fence_craft_birch_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • brzoza'
+    description: '&7Wytwórz 24 brzozowe płotki i wytwórz 24 brzozowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - birch fence"
+        label: '&7Wytwórz 24 brzozowe płotki'
         type: CRAFT
         target: BIRCH_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch slab"
+        label: '&7Wytwórz 24 brzozowe półbloki'
         type: CRAFT
         target: BIRCH_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_birch_stairs_craft_birch_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • brzoza'
+    description: '&7Wytwórz 24 brzozowe schody i wytwórz 24 brzozowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - birch stairs"
+        label: '&7Wytwórz 24 brzozowe schody'
         type: CRAFT
         target: BIRCH_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - birch slab"
+        label: '&7Wytwórz 24 brzozowe półbloki'
         type: CRAFT
         target: BIRCH_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • dżungla'
+    description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 48 dżunglowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - jungle log"
+        label: '&7Zbierz 24 kłody dżunglowego drzewa'
         type: BREAK
         target: JUNGLE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - jungle planks"
+        label: '&7Wytwórz 48 dżunglowych desek'
         type: CRAFT
         target: JUNGLE_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • dżungla'
+    description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - jungle log"
+        label: '&7Zbierz 24 kłody dżunglowego drzewa'
         type: BREAK
         target: JUNGLE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle fence"
+        label: '&7Wytwórz 24 dżunglowe płotki'
         type: CRAFT
         target: JUNGLE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • dżungla'
+    description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - jungle log"
+        label: '&7Zbierz 24 kłody dżunglowego drzewa'
         type: BREAK
         target: JUNGLE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle stairs"
+        label: '&7Wytwórz 24 dżunglowe schody'
         type: CRAFT
         target: JUNGLE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_jungle_log_craft_jungle_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • dżungla'
+    description: '&7Zbierz 24 kłody dżunglowego drzewa i wytwórz 24 dżunglowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - jungle log"
+        label: '&7Zbierz 24 kłody dżunglowego drzewa'
         type: BREAK
         target: JUNGLE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle slab"
+        label: '&7Wytwórz 24 dżunglowe półbloki'
         type: CRAFT
         target: JUNGLE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • dżungla'
+    description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - jungle planks"
+        label: '&7Wytwórz 48 dżunglowych desek'
         type: CRAFT
         target: JUNGLE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - jungle fence"
+        label: '&7Wytwórz 24 dżunglowe płotki'
         type: CRAFT
         target: JUNGLE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • dżungla'
+    description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - jungle planks"
+        label: '&7Wytwórz 48 dżunglowych desek'
         type: CRAFT
         target: JUNGLE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - jungle stairs"
+        label: '&7Wytwórz 24 dżunglowe schody'
         type: CRAFT
         target: JUNGLE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_planks_craft_jungle_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • dżungla'
+    description: '&7Wytwórz 48 dżunglowych desek i wytwórz 24 dżunglowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - jungle planks"
+        label: '&7Wytwórz 48 dżunglowych desek'
         type: CRAFT
         target: JUNGLE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - jungle slab"
+        label: '&7Wytwórz 24 dżunglowe półbloki'
         type: CRAFT
         target: JUNGLE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_fence_craft_jungle_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • dżungla'
+    description: '&7Wytwórz 24 dżunglowe płotki i wytwórz 24 dżunglowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - jungle fence"
+        label: '&7Wytwórz 24 dżunglowe płotki'
         type: CRAFT
         target: JUNGLE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle stairs"
+        label: '&7Wytwórz 24 dżunglowe schody'
         type: CRAFT
         target: JUNGLE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_fence_craft_jungle_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • dżungla'
+    description: '&7Wytwórz 24 dżunglowe płotki i wytwórz 24 dżunglowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - jungle fence"
+        label: '&7Wytwórz 24 dżunglowe płotki'
         type: CRAFT
         target: JUNGLE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle slab"
+        label: '&7Wytwórz 24 dżunglowe półbloki'
         type: CRAFT
         target: JUNGLE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_jungle_stairs_craft_jungle_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • dżungla'
+    description: '&7Wytwórz 24 dżunglowe schody i wytwórz 24 dżunglowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - jungle stairs"
+        label: '&7Wytwórz 24 dżunglowe schody'
         type: CRAFT
         target: JUNGLE_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - jungle slab"
+        label: '&7Wytwórz 24 dżunglowe półbloki'
         type: CRAFT
         target: JUNGLE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • akacja'
+    description: '&7Zbierz 24 kłody akacji i wytwórz 48 akacjowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - acacia log"
+        label: '&7Zbierz 24 kłody akacji'
         type: BREAK
         target: ACACIA_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - acacia planks"
+        label: '&7Wytwórz 48 akacjowych desek'
         type: CRAFT
         target: ACACIA_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • akacja'
+    description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - acacia log"
+        label: '&7Zbierz 24 kłody akacji'
         type: BREAK
         target: ACACIA_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia fence"
+        label: '&7Wytwórz 24 akacjowe płotki'
         type: CRAFT
         target: ACACIA_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • akacja'
+    description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - acacia log"
+        label: '&7Zbierz 24 kłody akacji'
         type: BREAK
         target: ACACIA_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia stairs"
+        label: '&7Wytwórz 24 akacjowe schody'
         type: CRAFT
         target: ACACIA_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_acacia_log_craft_acacia_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • akacja'
+    description: '&7Zbierz 24 kłody akacji i wytwórz 24 akacjowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - acacia log"
+        label: '&7Zbierz 24 kłody akacji'
         type: BREAK
         target: ACACIA_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia slab"
+        label: '&7Wytwórz 24 akacjowe półbloki'
         type: CRAFT
         target: ACACIA_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • akacja'
+    description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - acacia planks"
+        label: '&7Wytwórz 48 akacjowych desek'
         type: CRAFT
         target: ACACIA_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - acacia fence"
+        label: '&7Wytwórz 24 akacjowe płotki'
         type: CRAFT
         target: ACACIA_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • akacja'
+    description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - acacia planks"
+        label: '&7Wytwórz 48 akacjowych desek'
         type: CRAFT
         target: ACACIA_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - acacia stairs"
+        label: '&7Wytwórz 24 akacjowe schody'
         type: CRAFT
         target: ACACIA_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_planks_craft_acacia_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • akacja'
+    description: '&7Wytwórz 48 akacjowych desek i wytwórz 24 akacjowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - acacia planks"
+        label: '&7Wytwórz 48 akacjowych desek'
         type: CRAFT
         target: ACACIA_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - acacia slab"
+        label: '&7Wytwórz 24 akacjowe półbloki'
         type: CRAFT
         target: ACACIA_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_fence_craft_acacia_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • akacja'
+    description: '&7Wytwórz 24 akacjowe płotki i wytwórz 24 akacjowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - acacia fence"
+        label: '&7Wytwórz 24 akacjowe płotki'
         type: CRAFT
         target: ACACIA_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia stairs"
+        label: '&7Wytwórz 24 akacjowe schody'
         type: CRAFT
         target: ACACIA_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_fence_craft_acacia_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • akacja'
+    description: '&7Wytwórz 24 akacjowe płotki i wytwórz 24 akacjowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - acacia fence"
+        label: '&7Wytwórz 24 akacjowe płotki'
         type: CRAFT
         target: ACACIA_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia slab"
+        label: '&7Wytwórz 24 akacjowe półbloki'
         type: CRAFT
         target: ACACIA_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_acacia_stairs_craft_acacia_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • akacja'
+    description: '&7Wytwórz 24 akacjowe schody i wytwórz 24 akacjowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - acacia stairs"
+        label: '&7Wytwórz 24 akacjowe schody'
         type: CRAFT
         target: ACACIA_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - acacia slab"
+        label: '&7Wytwórz 24 akacjowe półbloki'
         type: CRAFT
         target: ACACIA_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • ciemny dąb'
+    description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 48 ciemnodębowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - dark oak log"
+        label: '&7Zbierz 24 kłody ciemnego dębu'
         type: BREAK
         target: DARK_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - dark oak planks"
+        label: '&7Wytwórz 48 ciemnodębowych desek'
         type: CRAFT
         target: DARK_OAK_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • ciemny dąb'
+    description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - dark oak log"
+        label: '&7Zbierz 24 kłody ciemnego dębu'
         type: BREAK
         target: DARK_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak fence"
+        label: '&7Wytwórz 24 ciemnodębowe płotki'
         type: CRAFT
         target: DARK_OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_nether_break_warped_stem_craft_warped_planks:
-    name: "&dSpaczony warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSpaczony warsztat'
+    description: '&7Zbierz 24 spaczone trzony i wytwórz 48 spaczonych desek'
+    difficulty: MEDIUM
     type: COMBO
     dimension: NETHER
     amount: 2
-    reward-xp: 750
+    reward-xp: 420
     reward-item: GOLD_INGOT
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Wydobądź 24 - warped stem"
+        label: '&7Zbierz 24 spaczone trzony'
         type: BREAK
         target: WARPED_STEM
         amount: 24
       second:
-        label: "&7Wytwórz 48 - warped planks"
+        label: '&7Wytwórz 48 spaczonych desek'
         type: CRAFT
         target: WARPED_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • ciemny dąb'
+    description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - dark oak log"
+        label: '&7Zbierz 24 kłody ciemnego dębu'
         type: BREAK
         target: DARK_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak stairs"
+        label: '&7Wytwórz 24 ciemnodębowe schody'
         type: CRAFT
         target: DARK_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_dark_oak_log_craft_dark_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • ciemny dąb'
+    description: '&7Zbierz 24 kłody ciemnego dębu i wytwórz 24 ciemnodębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - dark oak log"
+        label: '&7Zbierz 24 kłody ciemnego dębu'
         type: BREAK
         target: DARK_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak slab"
+        label: '&7Wytwórz 24 ciemnodębowe półbloki'
         type: CRAFT
         target: DARK_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • ciemny dąb'
+    description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - dark oak planks"
+        label: '&7Wytwórz 48 ciemnodębowych desek'
         type: CRAFT
         target: DARK_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - dark oak fence"
+        label: '&7Wytwórz 24 ciemnodębowe płotki'
         type: CRAFT
         target: DARK_OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • ciemny dąb'
+    description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - dark oak planks"
+        label: '&7Wytwórz 48 ciemnodębowych desek'
         type: CRAFT
         target: DARK_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - dark oak stairs"
+        label: '&7Wytwórz 24 ciemnodębowe schody'
         type: CRAFT
         target: DARK_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_planks_craft_dark_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • ciemny dąb'
+    description: '&7Wytwórz 48 ciemnodębowych desek i wytwórz 24 ciemnodębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - dark oak planks"
+        label: '&7Wytwórz 48 ciemnodębowych desek'
         type: CRAFT
         target: DARK_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - dark oak slab"
+        label: '&7Wytwórz 24 ciemnodębowe półbloki'
         type: CRAFT
         target: DARK_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_fence_craft_dark_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • ciemny dąb'
+    description: '&7Wytwórz 24 ciemnodębowe płotki i wytwórz 24 ciemnodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - dark oak fence"
+        label: '&7Wytwórz 24 ciemnodębowe płotki'
         type: CRAFT
         target: DARK_OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak stairs"
+        label: '&7Wytwórz 24 ciemnodębowe schody'
         type: CRAFT
         target: DARK_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_fence_craft_dark_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • ciemny dąb'
+    description: '&7Wytwórz 24 ciemnodębowe płotki i wytwórz 24 ciemnodębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - dark oak fence"
+        label: '&7Wytwórz 24 ciemnodębowe płotki'
         type: CRAFT
         target: DARK_OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak slab"
+        label: '&7Wytwórz 24 ciemnodębowe półbloki'
         type: CRAFT
         target: DARK_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_dark_oak_stairs_craft_dark_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • ciemny dąb'
+    description: '&7Wytwórz 24 ciemnodębowe schody i wytwórz 24 ciemnodębowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - dark oak stairs"
+        label: '&7Wytwórz 24 ciemnodębowe schody'
         type: CRAFT
         target: DARK_OAK_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - dark oak slab"
+        label: '&7Wytwórz 24 ciemnodębowe półbloki'
         type: CRAFT
         target: DARK_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • namorzyn'
+    description: '&7Zbierz 24 kłody namorzynu i wytwórz 48 namorzynowych desek'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - mangrove log"
+        label: '&7Zbierz 24 kłody namorzynu'
         type: BREAK
         target: MANGROVE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - mangrove planks"
+        label: '&7Wytwórz 48 namorzynowych desek'
         type: CRAFT
         target: MANGROVE_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • namorzyn'
+    description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - mangrove log"
+        label: '&7Zbierz 24 kłody namorzynu'
         type: BREAK
         target: MANGROVE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove fence"
+        label: '&7Wytwórz 24 namorzynowe płotki'
         type: CRAFT
         target: MANGROVE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • namorzyn'
+    description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 440
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - mangrove log"
+        label: '&7Zbierz 24 kłody namorzynu'
         type: BREAK
         target: MANGROVE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove stairs"
+        label: '&7Wytwórz 24 namorzynowe schody'
         type: CRAFT
         target: MANGROVE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_mangrove_log_craft_mangrove_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • namorzyn'
+    description: '&7Zbierz 24 kłody namorzynu i wytwórz 24 namorzynowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 340
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - mangrove log"
+        label: '&7Zbierz 24 kłody namorzynu'
         type: BREAK
         target: MANGROVE_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove slab"
+        label: '&7Wytwórz 24 namorzynowe półbloki'
         type: CRAFT
         target: MANGROVE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • namorzyn'
+    description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - mangrove planks"
+        label: '&7Wytwórz 48 namorzynowych desek'
         type: CRAFT
         target: MANGROVE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - mangrove fence"
+        label: '&7Wytwórz 24 namorzynowe płotki'
         type: CRAFT
         target: MANGROVE_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • namorzyn'
+    description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - mangrove planks"
+        label: '&7Wytwórz 48 namorzynowych desek'
         type: CRAFT
         target: MANGROVE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - mangrove stairs"
+        label: '&7Wytwórz 24 namorzynowe schody'
         type: CRAFT
         target: MANGROVE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_planks_craft_mangrove_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • namorzyn'
+    description: '&7Wytwórz 48 namorzynowych desek i wytwórz 24 namorzynowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - mangrove planks"
+        label: '&7Wytwórz 48 namorzynowych desek'
         type: CRAFT
         target: MANGROVE_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - mangrove slab"
+        label: '&7Wytwórz 24 namorzynowe półbloki'
         type: CRAFT
         target: MANGROVE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_fence_craft_mangrove_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • namorzyn'
+    description: '&7Wytwórz 24 namorzynowe płotki i wytwórz 24 namorzynowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - mangrove fence"
+        label: '&7Wytwórz 24 namorzynowe płotki'
         type: CRAFT
         target: MANGROVE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove stairs"
+        label: '&7Wytwórz 24 namorzynowe schody'
         type: CRAFT
         target: MANGROVE_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_fence_craft_mangrove_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • namorzyn'
+    description: '&7Wytwórz 24 namorzynowe płotki i wytwórz 24 namorzynowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - mangrove fence"
+        label: '&7Wytwórz 24 namorzynowe płotki'
         type: CRAFT
         target: MANGROVE_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove slab"
+        label: '&7Wytwórz 24 namorzynowe półbloki'
         type: CRAFT
         target: MANGROVE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_mangrove_stairs_craft_mangrove_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • namorzyn'
+    description: '&7Wytwórz 24 namorzynowe schody i wytwórz 24 namorzynowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - mangrove stairs"
+        label: '&7Wytwórz 24 namorzynowe schody'
         type: CRAFT
         target: MANGROVE_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - mangrove slab"
+        label: '&7Wytwórz 24 namorzynowe półbloki'
         type: CRAFT
         target: MANGROVE_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • wiśnia'
+    description: '&7Zbierz 24 kłody wiśni i wytwórz 48 wiśniowych desek'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - cherry log"
+        label: '&7Zbierz 24 kłody wiśni'
         type: BREAK
         target: CHERRY_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - cherry planks"
+        label: '&7Wytwórz 48 wiśniowych desek'
         type: CRAFT
         target: CHERRY_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • wiśnia'
+    description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 380
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - cherry log"
+        label: '&7Zbierz 24 kłody wiśni'
         type: BREAK
         target: CHERRY_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry fence"
+        label: '&7Wytwórz 24 wiśniowe płotki'
         type: CRAFT
         target: CHERRY_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • wiśnia'
+    description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - cherry log"
+        label: '&7Zbierz 24 kłody wiśni'
         type: BREAK
         target: CHERRY_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry stairs"
+        label: '&7Wytwórz 24 wiśniowe schody'
         type: CRAFT
         target: CHERRY_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_cherry_log_craft_cherry_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • wiśnia'
+    description: '&7Zbierz 24 kłody wiśni i wytwórz 24 wiśniowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 300
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - cherry log"
+        label: '&7Zbierz 24 kłody wiśni'
         type: BREAK
         target: CHERRY_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry slab"
+        label: '&7Wytwórz 24 wiśniowe półbloki'
         type: CRAFT
         target: CHERRY_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • wiśnia'
+    description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - cherry planks"
+        label: '&7Wytwórz 48 wiśniowych desek'
         type: CRAFT
         target: CHERRY_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - cherry fence"
+        label: '&7Wytwórz 24 wiśniowe płotki'
         type: CRAFT
         target: CHERRY_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • wiśnia'
+    description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - cherry planks"
+        label: '&7Wytwórz 48 wiśniowych desek'
         type: CRAFT
         target: CHERRY_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - cherry stairs"
+        label: '&7Wytwórz 24 wiśniowe schody'
         type: CRAFT
         target: CHERRY_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_cherry_planks_craft_cherry_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • wiśnia'
+    description: '&7Wytwórz 48 wiśniowych desek i wytwórz 24 wiśniowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - cherry planks"
+        label: '&7Wytwórz 48 wiśniowych desek'
         type: CRAFT
         target: CHERRY_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - cherry slab"
+        label: '&7Wytwórz 24 wiśniowe półbloki'
         type: CRAFT
         target: CHERRY_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_nether_kill_blaze_kill_wither_skeleton:
-    name: "&dŁowcy twierdzy"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dŁowcy twierdzy'
+    description: '&7Pokonaj 8 płomyków i pokonaj 6 mrocznych szkieletów'
     difficulty: HARD
     type: COMBO
     dimension: NETHER
@@ -6213,371 +6214,371 @@ tasks:
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 8 - blaze"
+        label: '&7Pokonaj 8 płomyków'
         type: KILL
         target: BLAZE
         amount: 8
       second:
-        label: "&7Pokonaj 6 - wither skeleton"
+        label: '&7Pokonaj 6 mrocznych szkieletów'
         type: KILL
         target: WITHER_SKELETON
         amount: 6
-
+    category: combat
   thematic_combo_overworld_craft_cherry_fence_craft_cherry_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • wiśnia'
+    description: '&7Wytwórz 24 wiśniowe płotki i wytwórz 24 wiśniowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - cherry fence"
+        label: '&7Wytwórz 24 wiśniowe płotki'
         type: CRAFT
         target: CHERRY_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry stairs"
+        label: '&7Wytwórz 24 wiśniowe schody'
         type: CRAFT
         target: CHERRY_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_cherry_fence_craft_cherry_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • wiśnia'
+    description: '&7Wytwórz 24 wiśniowe płotki i wytwórz 24 wiśniowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - cherry fence"
+        label: '&7Wytwórz 24 wiśniowe płotki'
         type: CRAFT
         target: CHERRY_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry slab"
+        label: '&7Wytwórz 24 wiśniowe półbloki'
         type: CRAFT
         target: CHERRY_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_cherry_stairs_craft_cherry_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • wiśnia'
+    description: '&7Wytwórz 24 wiśniowe schody i wytwórz 24 wiśniowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - cherry stairs"
+        label: '&7Wytwórz 24 wiśniowe schody'
         type: CRAFT
         target: CHERRY_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - cherry slab"
+        label: '&7Wytwórz 24 wiśniowe półbloki'
         type: CRAFT
         target: CHERRY_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_planks:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTartak • blady dąb'
+    description: '&7Zbierz 24 kłody bladego dębu i wytwórz 48 bladodębowych desek'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - pale oak log"
+        label: '&7Zbierz 24 kłody bladego dębu'
         type: BREAK
         target: PALE_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 48 - pale oak planks"
+        label: '&7Wytwórz 48 bladodębowych desek'
         type: CRAFT
         target: PALE_OAK_PLANKS
         amount: 48
-
+    category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dOgrodzenie z lasu • blady dąb'
+    description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe płotki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - pale oak log"
+        label: '&7Zbierz 24 kłody bladego dębu'
         type: BREAK
         target: PALE_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak fence"
+        label: '&7Wytwórz 24 bladodębowe płotki'
         type: CRAFT
         target: PALE_OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dSchody z lasu • blady dąb'
+    description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 440
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - pale oak log"
+        label: '&7Zbierz 24 kłody bladego dębu'
         type: BREAK
         target: PALE_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak stairs"
+        label: '&7Wytwórz 24 bladodębowe schody'
         type: CRAFT
         target: PALE_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_break_pale_oak_log_craft_pale_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dTaras z lasu • blady dąb'
+    description: '&7Zbierz 24 kłody bladego dębu i wytwórz 24 bladodębowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 340
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wydobądź 24 - pale oak log"
+        label: '&7Zbierz 24 kłody bladego dębu'
         type: BREAK
         target: PALE_OAK_LOG
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak slab"
+        label: '&7Wytwórz 24 bladodębowe półbloki'
         type: CRAFT
         target: PALE_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_fence:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: ogrodzenie • blady dąb'
+    description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe płotki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - pale oak planks"
+        label: '&7Wytwórz 48 bladodębowych desek'
         type: CRAFT
         target: PALE_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - pale oak fence"
+        label: '&7Wytwórz 24 bladodębowe płotki'
         type: CRAFT
         target: PALE_OAK_FENCE
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: schody • blady dąb'
+    description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - pale oak planks"
+        label: '&7Wytwórz 48 bladodębowych desek'
         type: CRAFT
         target: PALE_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - pale oak stairs"
+        label: '&7Wytwórz 24 bladodębowe schody'
         type: CRAFT
         target: PALE_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_planks_craft_pale_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: taras • blady dąb'
+    description: '&7Wytwórz 48 bladodębowych desek i wytwórz 24 bladodębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 280
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 48 - pale oak planks"
+        label: '&7Wytwórz 48 bladodębowych desek'
         type: CRAFT
         target: PALE_OAK_PLANKS
         amount: 48
       second:
-        label: "&7Wytwórz 24 - pale oak slab"
+        label: '&7Wytwórz 24 bladodębowe półbloki'
         type: CRAFT
         target: PALE_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_fence_craft_pale_oak_stairs:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWejście do zagrody • blady dąb'
+    description: '&7Wytwórz 24 bladodębowe płotki i wytwórz 24 bladodębowe schody'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - pale oak fence"
+        label: '&7Wytwórz 24 bladodębowe płotki'
         type: CRAFT
         target: PALE_OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak stairs"
+        label: '&7Wytwórz 24 bladodębowe schody'
         type: CRAFT
         target: PALE_OAK_STAIRS
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_fence_craft_pale_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dBudowa wybiegu • blady dąb'
+    description: '&7Wytwórz 24 bladodębowe płotki i wytwórz 24 bladodębowe półbloki'
+    difficulty: EASY
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 320
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - pale oak fence"
+        label: '&7Wytwórz 24 bladodębowe płotki'
         type: CRAFT
         target: PALE_OAK_FENCE
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak slab"
+        label: '&7Wytwórz 24 bladodębowe półbloki'
         type: CRAFT
         target: PALE_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_craft_pale_oak_stairs_craft_pale_oak_slab:
-    name: "&dLeśny warsztat"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStolarz: weranda • blady dąb'
+    description: '&7Wytwórz 24 bladodębowe schody i wytwórz 24 bladodębowe półbloki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 360
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Wytwórz 24 - pale oak stairs"
+        label: '&7Wytwórz 24 bladodębowe schody'
         type: CRAFT
         target: PALE_OAK_STAIRS
         amount: 24
       second:
-        label: "&7Wytwórz 24 - pale oak slab"
+        label: '&7Wytwórz 24 bladodębowe półbloki'
         type: CRAFT
         target: PALE_OAK_SLAB
         amount: 24
-
+    category: workshop
   thematic_combo_overworld_kill_zombie_kill_skeleton:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dNocny patrol: zombie i szkielety'
+    description: '&7Pokonaj 12 zombie i pokonaj 10 szkieletów'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 480
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Pokonaj 12 - zombie"
+        label: '&7Pokonaj 12 zombie'
         type: KILL
         target: ZOMBIE
         amount: 12
       second:
-        label: "&7Pokonaj 10 - skeleton"
+        label: '&7Pokonaj 10 szkieletów'
         type: KILL
         target: SKELETON
         amount: 10
-
+    category: combat
   thematic_combo_overworld_kill_zombie_kill_spider:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dNocny patrol: zombie i pająki'
+    description: '&7Pokonaj 12 zombie i pokonaj 10 pająków'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 480
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Pokonaj 12 - zombie"
+        label: '&7Pokonaj 12 zombie'
         type: KILL
         target: ZOMBIE
         amount: 12
       second:
-        label: "&7Pokonaj 10 - spider"
+        label: '&7Pokonaj 10 pająków'
         type: KILL
         target: SPIDER
         amount: 10
-
+    category: combat
   thematic_combo_overworld_kill_zombie_kill_creeper:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: zombie i creepery'
+    description: '&7Pokonaj 12 zombie i pokonaj 6 creeperów'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 600
     reward-item: EMERALD
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 12 - zombie"
+        label: '&7Pokonaj 12 zombie'
         type: KILL
         target: ZOMBIE
         amount: 12
       second:
-        label: "&7Pokonaj 6 - creeper"
+        label: '&7Pokonaj 6 creeperów'
         type: KILL
         target: CREEPER
         amount: 6
-
+    category: combat
   thematic_combo_overworld_kill_zombie_kill_phantom:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: zombie i fantomy'
+    description: '&7Pokonaj 12 zombie i pokonaj 4 fantomy'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
@@ -6587,63 +6588,63 @@ tasks:
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 12 - zombie"
+        label: '&7Pokonaj 12 zombie'
         type: KILL
         target: ZOMBIE
         amount: 12
       second:
-        label: "&7Pokonaj 4 - phantom"
+        label: '&7Pokonaj 4 fantomy'
         type: KILL
         target: PHANTOM
         amount: 4
-
+    category: combat
   thematic_combo_overworld_kill_skeleton_kill_spider:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dNocny patrol: szkielety i pająki'
+    description: '&7Pokonaj 10 szkieletów i pokonaj 10 pająków'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 480
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Pokonaj 10 - skeleton"
+        label: '&7Pokonaj 10 szkieletów'
         type: KILL
         target: SKELETON
         amount: 10
       second:
-        label: "&7Pokonaj 10 - spider"
+        label: '&7Pokonaj 10 pająków'
         type: KILL
         target: SPIDER
         amount: 10
-
+    category: combat
   thematic_combo_overworld_kill_skeleton_kill_creeper:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: szkielety i creepery'
+    description: '&7Pokonaj 10 szkieletów i pokonaj 6 creeperów'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 600
     reward-item: EMERALD
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 10 - skeleton"
+        label: '&7Pokonaj 10 szkieletów'
         type: KILL
         target: SKELETON
         amount: 10
       second:
-        label: "&7Pokonaj 6 - creeper"
+        label: '&7Pokonaj 6 creeperów'
         type: KILL
         target: CREEPER
         amount: 6
-
+    category: combat
   thematic_combo_overworld_kill_skeleton_kill_phantom:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: szkielety i fantomy'
+    description: '&7Pokonaj 10 szkieletów i pokonaj 4 fantomy'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
@@ -6653,41 +6654,41 @@ tasks:
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 10 - skeleton"
+        label: '&7Pokonaj 10 szkieletów'
         type: KILL
         target: SKELETON
         amount: 10
       second:
-        label: "&7Pokonaj 4 - phantom"
+        label: '&7Pokonaj 4 fantomy'
         type: KILL
         target: PHANTOM
         amount: 4
-
+    category: combat
   thematic_combo_overworld_kill_spider_kill_creeper:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: pająki i creepery'
+    description: '&7Pokonaj 10 pająków i pokonaj 6 creeperów'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 600
     reward-item: EMERALD
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 10 - spider"
+        label: '&7Pokonaj 10 pająków'
         type: KILL
         target: SPIDER
         amount: 10
       second:
-        label: "&7Pokonaj 6 - creeper"
+        label: '&7Pokonaj 6 creeperów'
         type: KILL
         target: CREEPER
         amount: 6
-
+    category: combat
   thematic_combo_overworld_kill_spider_kill_phantom:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: pająki i fantomy'
+    description: '&7Pokonaj 10 pająków i pokonaj 4 fantomy'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
@@ -6697,19 +6698,19 @@ tasks:
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 10 - spider"
+        label: '&7Pokonaj 10 pająków'
         type: KILL
         target: SPIDER
         amount: 10
       second:
-        label: "&7Pokonaj 4 - phantom"
+        label: '&7Pokonaj 4 fantomy'
         type: KILL
         target: PHANTOM
         amount: 4
-
+    category: combat
   thematic_combo_overworld_kill_creeper_kill_phantom:
-    name: "&dNocna straż"
-    description: "&7Wykonaj oba powiązane cele"
+    name: '&dNocny patrol: creepery i fantomy'
+    description: '&7Pokonaj 6 creeperów i pokonaj 4 fantomy'
     difficulty: HARD
     type: COMBO
     dimension: OVERWORLD
@@ -6719,129 +6720,129 @@ tasks:
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Pokonaj 6 - creeper"
+        label: '&7Pokonaj 6 creeperów'
         type: KILL
         target: CREEPER
         amount: 6
       second:
-        label: "&7Pokonaj 4 - phantom"
+        label: '&7Pokonaj 4 fantomy'
         type: KILL
         target: PHANTOM
         amount: 4
-
+    category: combat
   thematic_combo_overworld_smelt_baked_potato_eat_baked_potato:
-    name: "&dKuchnia"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dKartoflana uczta'
+    description: '&7Upiecz 16 ziemniaków i zjedz 4 pieczone ziemniaki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Upiecz 16 - baked potato"
+        label: '&7Upiecz 16 ziemniaków'
         type: SMELT
         target: BAKED_POTATO
         amount: 16
       second:
-        label: "&7Zjedz 4 - baked potato"
+        label: '&7Zjedz 4 pieczone ziemniaki'
         type: EAT
         target: BAKED_POTATO
         amount: 4
-
+    category: food
   thematic_combo_nether_break_nether_quartz_ore_craft_quartz_block:
-    name: "&dKwarcowa manufaktura"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dKwarcowa manufaktura'
+    description: '&7Wydobądź 24 złoża kwarcu i wytwórz 8 bloków kwarcu'
+    difficulty: MEDIUM
     type: COMBO
     dimension: NETHER
     amount: 2
-    reward-xp: 750
+    reward-xp: 520
     reward-item: GOLD_INGOT
     reward-item-amount: 3
     combo:
       first:
-        label: "&7Wydobądź 24 - nether quartz ore"
+        label: '&7Wydobądź 24 złoża kwarcu'
         type: BREAK
         target: NETHER_QUARTZ_ORE
         amount: 24
       second:
-        label: "&7Wytwórz 8 - quartz block"
+        label: '&7Wytwórz 8 bloków kwarcu'
         type: CRAFT
         target: QUARTZ_BLOCK
         amount: 8
-
+    category: workshop
   thematic_combo_overworld_smelt_cooked_beef_eat_cooked_beef:
-    name: "&dKuchnia"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dStek dla wędrowca'
+    description: '&7Upiecz 16 steków i zjedz 4 steki'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Upiecz 16 - cooked beef"
+        label: '&7Upiecz 16 steków'
         type: SMELT
         target: COOKED_BEEF
         amount: 16
       second:
-        label: "&7Zjedz 4 - cooked beef"
+        label: '&7Zjedz 4 steki'
         type: EAT
         target: COOKED_BEEF
         amount: 4
-
+    category: food
   thematic_combo_overworld_smelt_cooked_chicken_eat_cooked_chicken:
-    name: "&dKuchnia"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dKurczak z pieca'
+    description: '&7Upiecz 16 porcji kurczaka i zjedz 4 porcje pieczonego kurczaka'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Upiecz 16 - cooked chicken"
+        label: '&7Upiecz 16 porcji kurczaka'
         type: SMELT
         target: COOKED_CHICKEN
         amount: 16
       second:
-        label: "&7Zjedz 4 - cooked chicken"
+        label: '&7Zjedz 4 porcje pieczonego kurczaka'
         type: EAT
         target: COOKED_CHICKEN
         amount: 4
-
+    category: food
   thematic_combo_overworld_smelt_cooked_porkchop_eat_cooked_porkchop:
-    name: "&dKuchnia"
-    description: "&7Wykonaj oba powiązane cele"
-    difficulty: HARD
+    name: '&dWieprzowa uczta'
+    description: '&7Upiecz 16 porcji wieprzowiny i zjedz 4 porcje pieczonej wieprzowiny'
+    difficulty: MEDIUM
     type: COMBO
     dimension: OVERWORLD
     amount: 2
-    reward-xp: 650
+    reward-xp: 420
     reward-item: EMERALD
-    reward-item-amount: 3
+    reward-item-amount: 2
     combo:
       first:
-        label: "&7Upiecz 16 - cooked porkchop"
+        label: '&7Upiecz 16 porcji wieprzowiny'
         type: SMELT
         target: COOKED_PORKCHOP
         amount: 16
       second:
-        label: "&7Zjedz 4 - cooked porkchop"
+        label: '&7Zjedz 4 porcje pieczonej wieprzowiny'
         type: EAT
         target: COOKED_PORKCHOP
         amount: 4
-
+    category: food
   end_expansion_place_end_stone:
-    name: "&dFundament na Kresie"
-    description: "&7Postaw 64 end stone w Endzie"
+    name: '&dFundament na Kresie'
+    description: '&7Postaw 64 bloki kamienia Endu w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: END_STONE
@@ -6850,10 +6851,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_end_stone_bricks:
-    name: "&dForteca Kresu"
-    description: "&7Postaw 64 end stone bricks w Endzie"
+    name: '&dForteca Kresu'
+    description: '&7Postaw 64 bloki cegieł Endu w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: END_STONE_BRICKS
@@ -6862,10 +6862,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_purpur_block:
-    name: "&dPurpurowa sala"
-    description: "&7Postaw 48 purpur block w Endzie"
+    name: '&dPurpurowa sala'
+    description: '&7Postaw 48 bloków purpuru w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: PURPUR_BLOCK
@@ -6874,10 +6873,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_purpur_pillar:
-    name: "&dKolumnada"
-    description: "&7Postaw 24 purpur pillar w Endzie"
+    name: '&dKolumnada'
+    description: '&7Postaw 24 purpurowe filary w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: PURPUR_PILLAR
@@ -6886,10 +6884,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_end_rod:
-    name: "&dŚwiatła pustki"
-    description: "&7Postaw 12 end rod w Endzie"
+    name: '&dŚwiatła pustki'
+    description: '&7Postaw 12 prętów Endu w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: END_ROD
@@ -6898,10 +6895,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_glass:
-    name: "&dOkno na pustkę"
-    description: "&7Postaw 48 glass w Endzie"
+    name: '&dOkno na pustkę'
+    description: '&7Postaw 48 bloków szkła w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: GLASS
@@ -6910,10 +6906,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_obsidian:
-    name: "&dCzarna twierdza"
-    description: "&7Postaw 16 obsidian w Endzie"
+    name: '&dCzarna twierdza'
+    description: '&7Postaw 16 bloków obsydianu w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: OBSIDIAN
@@ -6922,10 +6917,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_purpur_stairs:
-    name: "&dSchody do gwiazd"
-    description: "&7Postaw 24 purpur stairs w Endzie"
+    name: '&dSchody do gwiazd'
+    description: '&7Postaw 24 purpurowe schody w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: PURPUR_STAIRS
@@ -6934,10 +6928,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_purpur_slab:
-    name: "&dPurpurowy taras"
-    description: "&7Postaw 32 purpur slab w Endzie"
+    name: '&dPurpurowy taras'
+    description: '&7Postaw 32 purpurowe półbloki w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: PURPUR_SLAB
@@ -6946,10 +6939,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_end_stone_brick_wall:
-    name: "&dMur obronny"
-    description: "&7Postaw 24 end stone brick wall w Endzie"
+    name: '&dMur obronny'
+    description: '&7Postaw 24 murki z cegieł Endu w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: END_STONE_BRICK_WALL
@@ -6958,10 +6950,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_purpur_block:
-    name: "&dPurpurowy warsztat"
-    description: "&7Wytwórz 48 purpur block w Endzie"
+    name: '&dPurpurowy warsztat'
+    description: '&7Wytwórz 48 bloków purpuru w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: PURPUR_BLOCK
@@ -6970,10 +6961,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_item_frame:
-    name: "&dGaleria zdobyczy"
-    description: "&7Wytwórz 8 item frame w Endzie"
+    name: '&dGaleria zdobyczy'
+    description: '&7Wytwórz 8 ramek na przedmioty w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: ITEM_FRAME
@@ -6982,10 +6972,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_smelt_popped_chorus_fruit:
-    name: "&dPiec na Kresie"
-    description: "&7Przetop 24 popped chorus fruit w Endzie"
+    name: '&dPiec na Kresie'
+    description: '&7Upraż 24 owoce refrenusu w Endzie'
     difficulty: MEDIUM
     type: SMELT
     target: POPPED_CHORUS_FRUIT
@@ -6994,10 +6983,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_shulker_box:
-    name: "&dPrzenośny magazyn"
-    description: "&7Wytwórz 1 shulker box w Endzie"
+    name: '&dPrzenośny magazyn'
+    description: '&7Wytwórz 1 shulkerową skrzynię w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: SHULKER_BOX
@@ -7006,10 +6994,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_ender_eye:
-    name: "&dOczy pustki"
-    description: "&7Wytwórz 8 ender eye w Endzie"
+    name: '&dOczy pustki'
+    description: '&7Wytwórz 8 oczu Endu w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: ENDER_EYE
@@ -7018,7 +7005,6 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_glass_pane:
     name: "&dPrzeszklenie obserwatorium"
     description: "&7Wytwórz 16 szyb w Endzie"
@@ -7032,8 +7018,8 @@ tasks:
     reward-item-amount: 2
 
   end_expansion_eat_chorus_fruit:
-    name: "&dSmak pustki"
-    description: "&7Zjedz 8 chorus fruit w Endzie"
+    name: '&dSmak pustki'
+    description: '&7Zjedz 8 owoców refrenusu w Endzie'
     difficulty: MEDIUM
     type: EAT
     target: CHORUS_FRUIT
@@ -7042,7 +7028,6 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_glide_any:
     name: "&dLot nad wyspami"
     description: "&7Przeleć 2000 bloków na elytrze w Endzie"
@@ -7080,8 +7065,8 @@ tasks:
     reward-item-amount: 2
 
   end_expansion_place_ladder:
-    name: "&dDroga na wieżę"
-    description: "&7Postaw 32 ladder w Endzie"
+    name: '&dDroga na wieżę'
+    description: '&7Postaw 32 drabiny w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: LADDER
@@ -7090,10 +7075,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_torch:
-    name: "&dBezpieczna ścieżka"
-    description: "&7Postaw 32 torch w Endzie"
+    name: '&dBezpieczna ścieżka'
+    description: '&7Postaw 32 pochodnie w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: TORCH
@@ -7102,10 +7086,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_cobblestone:
-    name: "&dMost nad pustką"
-    description: "&7Postaw 96 cobblestone w Endzie"
+    name: '&dMost nad pustką'
+    description: '&7Postaw 96 bloków bruku w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: COBBLESTONE
@@ -7114,10 +7097,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_oak_planks:
-    name: "&dPrzystanek podróżnika"
-    description: "&7Postaw 64 oak planks w Endzie"
+    name: '&dPrzystanek podróżnika'
+    description: '&7Postaw 64 dębowe deski w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: OAK_PLANKS
@@ -7126,10 +7108,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_ladder:
-    name: "&dWyposażenie wspinacza"
-    description: "&7Wytwórz 32 ladder w Endzie"
+    name: '&dWyposażenie wspinacza'
+    description: '&7Wytwórz 32 drabiny w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: LADDER
@@ -7138,10 +7119,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_craft_scaffolding:
-    name: "&dRusztowanie odkrywcy"
-    description: "&7Wytwórz 32 scaffolding w Endzie"
+    name: '&dRusztowanie odkrywcy'
+    description: '&7Wytwórz 32 rusztowania w Endzie'
     difficulty: MEDIUM
     type: CRAFT
     target: SCAFFOLDING
@@ -7150,10 +7130,9 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
-
   end_expansion_place_scaffolding:
-    name: "&dWieża obserwacyjna"
-    description: "&7Postaw 32 scaffolding w Endzie"
+    name: '&dWieża obserwacyjna'
+    description: '&7Postaw 32 rusztowania w Endzie'
     difficulty: MEDIUM
     type: PLACE
     target: SCAFFOLDING
@@ -7162,3 +7141,443 @@ tasks:
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
+  journey_combo_wheat_field:
+    name: '&dOd siewu do żniw'
+    description: '&7Posadź 32 sadzonki pszenicy i zbierz 32 dojrzałe rośliny pszenicy'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: farm
+    amount: 2
+    reward-xp: 380
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Posadź 32 sadzonki pszenicy'
+        type: PLANT
+        target: WHEAT
+        amount: 32
+      second:
+        label: '&7Zbierz 32 dojrzałe rośliny pszenicy'
+        type: BREAK
+        target: WHEAT
+        amount: 32
+  journey_combo_carrot_field:
+    name: '&dMarchewkowy ogród'
+    description: '&7Posadź 32 marchewki i zbierz 32 dojrzałe rośliny marchwi'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: farm
+    amount: 2
+    reward-xp: 380
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Posadź 32 marchewki'
+        type: PLANT
+        target: CARROTS
+        amount: 32
+      second:
+        label: '&7Zbierz 32 dojrzałe rośliny marchwi'
+        type: BREAK
+        target: CARROTS
+        amount: 32
+  journey_combo_potato_kitchen:
+    name: '&dProsto z pola do pieca'
+    description: '&7Zbierz 32 dojrzałe rośliny ziemniaków i upiecz 16 ziemniaków'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: food
+    amount: 2
+    reward-xp: 420
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Zbierz 32 dojrzałe rośliny ziemniaków'
+        type: BREAK
+        target: POTATOES
+        amount: 32
+      second:
+        label: '&7Upiecz 16 ziemniaków'
+        type: SMELT
+        target: BAKED_POTATO
+        amount: 16
+  journey_combo_beetroot_soup:
+    name: '&dBarszcz z własnego ogródka'
+    description: '&7Zbierz 24 dojrzałe rośliny buraka i wytwórz 4 zupy buraczane'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: food
+    amount: 2
+    reward-xp: 420
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Zbierz 24 dojrzałe rośliny buraka'
+        type: BREAK
+        target: BEETROOTS
+        amount: 24
+      second:
+        label: '&7Wytwórz 4 zupy buraczane'
+        type: CRAFT
+        target: BEETROOT_SOUP
+        amount: 4
+  journey_combo_bakery:
+    name: '&dPiekarnia przy młynie'
+    description: '&7Zbierz 48 dojrzałych roślin pszenicy i wytwórz 16 chlebów'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: food
+    amount: 2
+    reward-xp: 400
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Zbierz 48 dojrzałych roślin pszenicy'
+        type: BREAK
+        target: WHEAT
+        amount: 48
+      second:
+        label: '&7Wytwórz 16 chlebów'
+        type: CRAFT
+        target: BREAD
+        amount: 16
+  journey_combo_sheep_pen:
+    name: '&dWiększa zagroda'
+    description: '&7Rozmnoż owce 4 razy i postaw 24 dębowe płotki'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: farm
+    amount: 2
+    reward-xp: 440
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Rozmnoż owce 4 razy'
+        type: BREED
+        target: SHEEP
+        amount: 4
+      second:
+        label: '&7Postaw 24 dębowe płotki'
+        type: PLACE
+        target: OAK_FENCE
+        amount: 24
+  journey_combo_cod_supper:
+    name: '&dDorsz na kolację'
+    description: '&7Złów 8 dorszy i upiecz 8 dorszy'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: food
+    amount: 2
+    reward-xp: 420
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Złów 8 dorszy'
+        type: FISH
+        target: COD
+        amount: 8
+      second:
+        label: '&7Upiecz 8 dorszy'
+        type: SMELT
+        target: COOKED_COD
+        amount: 8
+  journey_combo_salmon_supper:
+    name: '&dŁosoś z własnego połowu'
+    description: '&7Złów 6 łososi i upiecz 6 łososi'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: food
+    amount: 2
+    reward-xp: 440
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Złów 6 łososi'
+        type: FISH
+        target: SALMON
+        amount: 6
+      second:
+        label: '&7Upiecz 6 łososi'
+        type: SMELT
+        target: COOKED_SALMON
+        amount: 6
+  journey_combo_river_fisher:
+    name: '&dWyprawa wędkarza'
+    description: '&7Przepłyń łodzią 1000 bloków i złów 6 dorszy'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: travel
+    amount: 2
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Przepłyń łodzią 1000 bloków'
+        type: BOAT
+        target: ANY
+        amount: 1000
+      second:
+        label: '&7Złów 6 dorszy'
+        type: FISH
+        target: COD
+        amount: 6
+  journey_combo_iron_foundry:
+    name: '&dOd rudy do sztabki'
+    description: '&7Wydobądź 16 złóż żelaza i wytop 16 sztabek żelaza'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: workshop
+    amount: 2
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Wydobądź 16 złóż żelaza'
+        type: BREAK
+        target: IRON_ORE
+        amount: 16
+      second:
+        label: '&7Wytop 16 sztabek żelaza'
+        type: SMELT
+        target: IRON_INGOT
+        amount: 16
+  journey_combo_copper_lightning:
+    name: '&dMiedziany piorunochron'
+    description: '&7Wydobądź 24 złoża miedzi i wytwórz 4 piorunochrony'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: workshop
+    amount: 2
+    reward-xp: 420
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Wydobądź 24 złoża miedzi'
+        type: BREAK
+        target: COPPER_ORE
+        amount: 24
+      second:
+        label: '&7Wytwórz 4 piorunochrony'
+        type: CRAFT
+        target: LIGHTNING_ROD
+        amount: 4
+  journey_combo_glasshouse:
+    name: '&dPrzeszklona pracownia'
+    description: '&7Wytop 32 bloki szkła i postaw 32 bloki szkła'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: building
+    amount: 2
+    reward-xp: 380
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Wytop 32 bloki szkła'
+        type: SMELT
+        target: GLASS
+        amount: 32
+      second:
+        label: '&7Postaw 32 bloki szkła'
+        type: PLACE
+        target: GLASS
+        amount: 32
+  journey_combo_brickworks:
+    name: '&dPraca w cegielni'
+    description: '&7Wypal 32 cegły i wytwórz 8 bloków cegieł'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: workshop
+    amount: 2
+    reward-xp: 380
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Wypal 32 cegły'
+        type: SMELT
+        target: BRICK
+        amount: 32
+      second:
+        label: '&7Wytwórz 8 bloków cegieł'
+        type: CRAFT
+        target: BRICKS
+        amount: 8
+  journey_combo_museum:
+    name: '&dPamiątki z wykopalisk'
+    description: '&7Oczyść pędzlem 3 podejrzane bloki i wytwórz 1 zdobiony garniec'
+    difficulty: HARD
+    type: COMBO
+    dimension: OVERWORLD
+    category: activities
+    amount: 2
+    reward-xp: 650
+    reward-item: EMERALD
+    reward-item-amount: 3
+    combo:
+      first:
+        label: '&7Oczyść pędzlem 3 podejrzane bloki'
+        type: BRUSH
+        target: ANY
+        amount: 3
+      second:
+        label: '&7Wytwórz 1 zdobiony garniec'
+        type: CRAFT
+        target: DECORATED_POT
+        amount: 1
+  journey_combo_biome_expedition:
+    name: '&dMapa własnymi krokami'
+    description: '&7Przejdź pieszo 1500 bloków i odwiedź 3 różne biomy'
+    difficulty: MEDIUM
+    type: COMBO
+    dimension: OVERWORLD
+    category: travel
+    amount: 2
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Przejdź pieszo 1500 bloków'
+        type: WALK
+        target: ANY
+        amount: 1500
+      second:
+        label: '&7Odwiedź 3 różne biomy'
+        type: BIOME
+        target: ANY
+        amount: 3
+  journey_combo_melon_garden:
+    name: '&dMelonowe nasiona na jutro'
+    description: '&7Zbierz 16 bloków arbuzów i wytwórz 32 nasiona arbuza'
+    difficulty: EASY
+    type: COMBO
+    dimension: OVERWORLD
+    category: farm
+    amount: 2
+    reward-xp: 300
+    reward-item: EMERALD
+    reward-item-amount: 2
+    combo:
+      first:
+        label: '&7Zbierz 16 bloków arbuzów'
+        type: BREAK
+        target: MELON
+        amount: 16
+      second:
+        label: '&7Wytwórz 32 nasiona arbuza'
+        type: CRAFT
+        target: MELON_SEEDS
+        amount: 32
+  journey_combo_nether_apothecary:
+    name: '&dOgród alchemika'
+    description: '&7Posadź 16 brodawek Netheru i uwarz i odbierz 6 mikstur'
+    difficulty: HARD
+    type: COMBO
+    dimension: NETHER
+    category: workshop
+    amount: 2
+    reward-xp: 650
+    reward-item: GOLD_INGOT
+    reward-item-amount: 3
+    combo:
+      first:
+        label: '&7Posadź 16 brodawek Netheru'
+        type: PLANT
+        target: NETHER_WART
+        amount: 16
+      second:
+        label: '&7Uwarz i odbierz 6 mikstur'
+        type: BREW
+        target: ANY
+        amount: 6
+  journey_combo_nether_brewing_room:
+    name: '&dLaboratorium w twierdzy'
+    description: '&7Pokonaj 8 płomyków i wytwórz 2 statywy alchemiczne'
+    difficulty: HARD
+    type: COMBO
+    dimension: NETHER
+    category: combat
+    amount: 2
+    reward-xp: 680
+    reward-item: GOLD_INGOT
+    reward-item-amount: 3
+    combo:
+      first:
+        label: '&7Pokonaj 8 płomyków'
+        type: KILL
+        target: BLAZE
+        amount: 8
+      second:
+        label: '&7Wytwórz 2 statywy alchemiczne'
+        type: CRAFT
+        target: BREWING_STAND
+        amount: 2
+  journey_combo_end_purpur_workshop:
+    name: '&dPurpur z pieca'
+    description: '&7Upraż 32 owoce refrenusu i wytwórz 32 bloki purpuru w Endzie'
+    difficulty: HARD
+    type: COMBO
+    dimension: THE_END
+    category: workshop
+    amount: 2
+    reward-xp: 750
+    reward-item: EMERALD
+    reward-item-amount: 3
+    combo:
+      first:
+        label: '&7Upraż 32 owoce refrenusu'
+        type: SMELT
+        target: POPPED_CHORUS_FRUIT
+        amount: 32
+      second:
+        label: '&7Wytwórz 32 bloki purpuru'
+        type: CRAFT
+        target: PURPUR_BLOCK
+        amount: 32
+  journey_combo_end_shulker_storage:
+    name: '&dSkrzynie z wyprawy'
+    description: '&7Pokonaj 4 shulkery i wytwórz 2 shulkerowe skrzynie w Endzie'
+    difficulty: HARD
+    type: COMBO
+    dimension: THE_END
+    category: combat
+    amount: 2
+    reward-xp: 800
+    reward-item: EMERALD
+    reward-item-amount: 3
+    combo:
+      first:
+        label: '&7Pokonaj 4 shulkery'
+        type: KILL
+        target: SHULKER
+        amount: 4
+      second:
+        label: '&7Wytwórz 2 shulkerowe skrzynie'
+        type: CRAFT
+        target: SHULKER_BOX
+        amount: 2

@@ -4,22 +4,21 @@
 
 ## Bieżący stan gałęzi develop
 
-- **Wersja kodu:** 1.1.13 (zmiany przygotowane; użytkownik poprosił, aby na tym etapie nie kompilować).
-- **Baza zadań:** 256 wpisów, w tym 28 zadań Endu i 11 zadań combo.
-- **Usunięte zadania łupkowe:** wpisy z celami `DEEPSLATE` i `DEEPSLATE_*_ORE`; migracja v15 usuwa je również z istniejących serwerowych `tasks.yml`. Migracja usuwa także nieprawidłowe cele `BREAK PIGLIN`; pigliny są liczone jako `KILL`.
-- **Naprawione cele:** opisy zbiorów i niszczenia bloków dopasowane do faktycznego celu; poprawiono m.in. kwiaty refrenusu, ametystowe skupiska, arbuzy, smoczą głowę i zadanie kowalskie w Netherze. Usunięto niewykonalne zadanie craftowania oddechu smoka.
-- **Uprawy:** zadania zbiorów marchwi, ziemniaków, buraków, pszenicy i brodawek Netheru zaliczają wyłącznie dojrzałe rośliny.
-- **Mikstury:** nagrody `POTION`, `SPLASH_POTION` i `LINGERING_POTION` otrzymują jawny efekt z `reward-potion`; domyślne mikstury Netheru to szybkość i odporność na ogień.
-- **Zestawy dzienne:** 5 Overworld, 3 Nether i 3 End (jeśli włączone). Gwiazdki: 1 / 2 / 3 za zadanie, bonus +5 ★ za komplet każdej sekcji; Overworld zachowuje +250 XP i streak.
-- **GUI:** osobne sekcje Overworld / Nether / End, osobne rzędy zadań, etykiety celu wskazują czynność (np. „Pokonaj: Piglin”) oraz lepsze ikony dla upraw i bloków bez przedmiotu w ekwipunku.
-- **Migracja puli v15:** dopisuje nowe zadania do istniejących konfiguracji, usuwa cele łupkowe, poprawia znane błędne definicje i odblokowuje zadania Endu niezależnie od przełącznika Netheru.
-- **Nadal wymagane:** build i test funkcjonalny na serwerze Paper 26.3. Nie uruchamiać kompilacji, dopóki użytkownik nie poprosi.
+- **Wersja kodu:** kandydat 1.1.22, Java 25 i Paper API `26.3.build.242-stable`.
+- **Pula:** 547 definicji / 544 aktywne zadania, 139 COMBO, 52 zadania Endu; 250 kontraktów Michaiła. Wyłączone definicje pozostają czytelne dla wcześniejszych przydziałów.
+- **Migracje:** v16 naprawia wyłącznie rozpoznane uszkodzone definicje; v18 dodaje nowe zadania i rozpoznaje pełne fingerprinty wcześniejszych defaultów. Niestandardowe wpisy są zachowywane. Niepoprawny YAML zatrzymuje migrację przed zapisem.
+- **Postęp:** zdarzenia unikalne są przypisane do zadania i doby. SQLite zatwierdza marker, licznik COMBO i licznik zadania razem; cache zmienia się dopiero po commicie. Historia wcześniejszych instalacji jest migrowana bez resetu.
+- **Naliczanie:** osobne listenery dla alchemii, craftingu/kowadła i archeologii sprawdzają rzeczywiste działania. Ruch pomija teleporty i rozdziela ułamki pomiędzy tryby, światy i doby. Postęp jest naliczany w Survival.
+- **Nagrody:** dzienne, tygodniowe i bonusy zestawów zapisują odebranie oraz gwiazdki razem. Michaił atomowo zapisuje odebranie i gwiazdki, a przy błędzie odtwarza dokładny stan oddawanych przedmiotów. Pełne pojemniki nie są przyjmowane jako dostawa pustych pudełek.
+- **Ochrona wydobycia:** pochodzenie postawionych bloków jest zachowywane przy zmianie materiału, tłokach oraz przenoszeniu przez spadający blok i Endermana. Wykluczone uprawy można normalnie zbierać.
+- **Walidacja:** testy Maven obejmują SQLite i zdarzenia na mockach API; aktualny zakres i pozostałe próby na serwerze są w `VALIDATION.md`. Historyczne wstrzymanie kompilacji dotyczyło 1.1.13, nie bieżącego kandydata.
+- **Dystrybucja:** `develop` jest kandydatem; brak scalenia do `main`, publicznego wydania i wdrożenia na serwer.
 
 ## Stan projektu
 
 - **Projekt:** DailyQuests — plugin Minecraft.
 - **Repozytorium:** [xdanibananii/DailyQuests](https://github.com/xdanibananii/DailyQuests)
-- **Wersja kodu:** 1.1.13.
+- **Wersja kodu:** 1.1.22.
 - **Główna technologia:** Java + Paper API.
 - **Wersja API:** Paper 26.3 (`26.3.build.242-stable`).
 - **Wymagana Java:** 25.
@@ -44,6 +43,10 @@ Pakiet główny: `pl.dailyquests`.
 | Klasa | Odpowiedzialność |
 |---|---|
 | `DailyQuestsPlugin.java` | Główna klasa pluginu: inicjalizacja, SQLite, dzienne zadania, losowanie i postęp, komendy, GUI, wyzwania tygodniowe, serie, ranking, wskazówki map i obsługa eventów Bukkit/Paper. |
+| `QuestProgressStore.java` / `QuestRewardStore.java` | Transakcyjne zapisy postępu, unikalnych zdarzeń i nagród. |
+| `TaskPoolMigration.java` / `QuestUniqueEventMigration.java` | Bezpieczna aktualizacja definicji YAML i historii SQLite. |
+| `BrewingQuestListener.java` / `InventoryQuestListener.java` / `ArchaeologyQuestListener.java` | Potwierdzanie rzeczywistych działań gracza. |
+| `MovementProgress.java` / `PlacedBlockTracker.java` / `SleepQuestListener.java` | Ułamki dystansu, pochodzenie przenoszonych bloków oraz ukończenie nocy. |
 | `CrateSystem.java` | Gwiazdki, saldo graczy, skrzynka, losowanie i wydawanie nagród. |
 | `QuestNpcSystem.java` | NPC Michaił Łomonosow i dzienne kontrakty. |
 | `CrateNpcSystem.java` | NPC Strażnik Skarbca i interakcje ze skrzynką. |
@@ -58,8 +61,8 @@ Aktualnie główna logika jest mocno skupiona w `DailyQuestsPlugin.java`. Nie wy
 Pliki domyślne znajdują się w `src/main/resources/`; po instalacji użytkownik edytuje ich kopie w `plugins/DailyQuests/`.
 
 - `config.yml` — strefa czasowa, liczba zadań, wygląd GUI, przełączniki Nether/End.
-- `tasks.yml` — pula 256 zadań dziennych, w tym 28 End i 11 combo.
-- `npc_quests.yml` — pula 79 kontraktów Michaiła.
+- `tasks.yml` — 547 definicji zadań dziennych, w tym 52 End i 139 COMBO; 544 definicje aktywne.
+- `npc_quests.yml` — pula 250 kontraktów Michaiła.
 - `rewards.yml` — nagrody skrzynki i ich wagi.
 - `plugin.yml` — wersja, główna klasa, komenda i uprawnienia.
 

@@ -5,10 +5,18 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 ## 1.1.22 — weryfikacja przed wydaniem
 
 - [x] Rozbudowa domyślnych pul, historia, kategorie i nowe mechaniki.
-- [ ] Potwierdzić build i artefakt 1.1.22.
-- [ ] Test migracji SQLite i zachowania własnych konfiguracji.
-- [ ] Test wszystkich nowych zdarzeń, szczególnie łodzi, archeologii i alchemii.
-- [ ] Sprawdzić materiały, receptury, nagrody oraz ochronę przed tłokami i przenoszeniem bloków.
+- [x] Lokalny `clean package` na Java 25: 120 testów bez błędów, JAR 1.1.22. Build GitHub Actions należy oceniać dla konkretnego commita po push.
+- [x] Testy automatyczne migracji SQLite, zachowania własnych konfiguracji, rollbacku i powtórnego wykonania.
+- [ ] Próba aktualizacji pełnej istniejącej instalacji na kopii serwera Paper.
+- [x] Regresje listenerów alchemii, craftingu/kowadła, archeologii, snu i licznika dystansu.
+- [ ] Rzeczywiste zdarzenia na serwerze, szczególnie łódź/świnia, region protection i interakcje innych pluginów.
+- [x] Nazwy materiałów/encji względem API 26.3, transakcyjny odbiór nagród, testy tłoków i pochodzenia bloków.
+- [ ] Dostępność receptur i końcowy balans czasu/nagród w świecie graczy.
+- [ ] Wydajność/TPS na działającym serwerze; testy jednostkowe nie są pomiarem obciążenia.
+- [ ] Ewentualne przypisywanie autorstwa potraw z ogniska; usunięto zawodny licznik prawoklików.
+- [ ] Trwała kolejka nagród XP/przedmiotów odporna na przerwanie procesu między zapisem a wydaniem.
+
+Scenariusze i granice obecnej walidacji: `VALIDATION.md`.
 
 ## Przygotowanie 1.1.13 — audyt puli zadań
 
@@ -36,7 +44,8 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 - [x] Zwykły postęp zadań i combo korzysta z tej samej kontroli wymiaru.
 - [x] Audyt statyczny `tasks.yml`: 250 zadań, 9 combo, wszystkie wpisy mają wymagane pola, a wartości wymiarów są poprawne.
 - [ ] Test funkcjonalny na serwerze Paper 26.3: aktualizacja istniejącej instalacji bez utraty postępu, combo pasterza, restart i odbiór nagród.
-- [ ] Testy jednostkowe losowania, filtrów wymiarów, nagród i migracji SQLite.
+- [x] Testy transakcyjnych nagród i migracji SQLite.
+- [ ] Rozbudowane testy samego losowania i filtrów wymiarów na działającym serwerze.
 
 ## Priorytet 1 — stabilność i testy
 

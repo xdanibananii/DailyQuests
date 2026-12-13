@@ -1,0 +1,170 @@
+# Observed damaged defaults only; never use these as new task definitions.
+# Source commits 63dab4b..2c3d93e; the orphaned fields were removed by dc0a78d.
+broken:
+  walk_1000:
+    63dab4b:
+      name: '&dForrest Gump'
+      description: '&7Przejdź 500 bloków'
+      difficulty: EASY
+      type: WALK
+      target: ANY
+      amount: 500
+      reward-xp: 180
+      reward-item: BREAD
+      reward-item-amount: 4
+  anvil_repairs:
+    63dab4b:
+      name: '&7Jeszcze będzie jak nowe'
+      description: '&7Wydobądź 32 bloki andezytu'
+      type: BREAK
+      difficulty: EASY
+      target: ANDESITE
+      amount: 32
+      reward-xp: 210
+      reward-item: IRON_INGOT
+      reward-item-amount: 6
+  break_lapis:
+    63dab4b:
+      name: '&eBłękit kopalni'
+      description: '&7Zbierz 64 bloki piasku'
+      difficulty: EASY
+      type: BREAK
+      target: SAND
+      amount: 64
+      reward-xp: 200
+      reward-item: GLASS
+      reward-item-amount: 16
+  break_clay:
+    63dab4b:
+      name: '&aGlina na warsztat'
+      description: '&7Zbierz 48 bloków śniegu'
+      difficulty: EASY
+      type: BREAK
+      target: SNOW_BLOCK
+      amount: 48
+      reward-xp: 220
+      reward-item: SNOWBALL
+      reward-item-amount: 32
+  break_cobweb:
+    63dab4b:
+      name: '&ePajęcza kryjówka'
+      description: '&7Zbierz 32 bloki mchu'
+      difficulty: EASY
+      type: BREAK
+      target: MOSS_BLOCK
+      amount: 32
+      reward-xp: 220
+      reward-item: BONE_MEAL
+      reward-item-amount: 24
+  kill_magma_cube:
+    63dab4b:
+      dimension: NETHER
+      name: '&cGorąca przeszkoda'
+      description: '&7Pokonaj 10 kurczaków'
+      difficulty: EASY
+      type: KILL
+      target: CHICKEN
+      amount: 10
+      reward-xp: 210
+      reward-item: CHICKEN
+      reward-item-amount: 16
+  break_cherry:
+    63dab4b:
+      name: '&eRóżowy sad'
+      description: '&7Zbierz 48 wodorostów kelp'
+      difficulty: EASY
+      type: BREAK
+      target: KELP
+      amount: 48
+      reward-xp: 220
+      reward-item: DRIED_KELP
+      reward-item-amount: 16
+  kill_zombie_villager:
+    63dab4b:
+      name: '&eUwolnij osadę'
+      description: '&7Spotkaj i pokonaj 5 nietoperzy'
+      difficulty: EASY
+      type: KILL
+      target: BAT
+      amount: 5
+      reward-xp: 200
+      reward-item: LEATHER
+      reward-item-amount: 4
+  eat_suspicious_stew:
+    63dab4b:
+      name: '&cTajemniczy posiłek'
+      description: '&7Zjedz 24 suszone wodorosty'
+      difficulty: EASY
+      type: EAT
+      target: DRIED_KELP
+      amount: 24
+      reward-xp: 220
+      reward-item: KELP
+      reward-item-amount: 32
+  kill_bee:
+    63dab4b:
+      name: '&eNie drażnij ula'
+      description: '&7Wytwórz 4 kompostowniki'
+      difficulty: EASY
+      type: CRAFT
+      target: COMPOSTER
+      amount: 4
+      reward-xp: 230
+      reward-item: BONE_MEAL
+      reward-item-amount: 16
+  craft_crossbow:
+    63dab4b:
+      name: '&cŁowca z kuszą'
+      description: '&7Wytwórz 8 obrazów'
+      difficulty: EASY
+      type: CRAFT
+      target: PAINTING
+      amount: 8
+      reward-xp: 230
+      reward-item: ITEM_FRAME
+      reward-item-amount: 4
+  craft_chest_minecart:
+    63dab4b:
+      name: '&6Kolejowy magazyn'
+      description: '&7Zjedz 16 ciastek'
+      difficulty: EASY
+      type: EAT
+      target: COOKIE
+      amount: 16
+      reward-xp: 230
+      reward-item: WHEAT
+      reward-item-amount: 16
+  eat_pumpkin_pie:
+    63dab4b:
+      name: '&6Jesienny deser'
+      description: '&7Zjedz 16 kawałków arbuza'
+      difficulty: EASY
+      type: EAT
+      target: MELON_SLICE
+      amount: 16
+      reward-xp: 220
+      reward-item: MELON
+      reward-item-amount: 4
+  breed_bees:
+    63dab4b:
+      name: '&ePszczela rodzina'
+      description: '&7Przejdź 750 bloków'
+      difficulty: EASY
+      type: WALK
+      target: ANY
+      amount: 750
+      reward-xp: 220
+      reward-item: BAKED_POTATO
+      reward-item-amount: 8
+  easy_harvest_wheat:
+    63dab4b:
+      name: '&eChleb powszedni'
+      description: '&7Wytwórz 2 dębowe łódki'
+      difficulty: EASY
+      type: CRAFT
+      dimension: OVERWORLD
+      target: OAK_BOAT
+      amount: 2
+      reward-xp: 220
+      reward-item: COOKED_COD
+      reward-item-amount: 3

@@ -1,6 +1,6 @@
 # DailyQuests
 
-**DailyQuests 1.1.13** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
+**DailyQuests 1.1.22** to plugin Minecraft dla serwerów Paper. Dodaje indywidualne zadania dzienne, kontrakty NPC, system gwiazdek i skrzynek, wyzwania tygodniowe oraz system map skarbów.
 
 Plugin korzysta z Paper API i SQLite. Nie wymaga Citizens ani innych pluginów zewnętrznych.
 
@@ -16,7 +16,7 @@ Nie zakładaj zgodności ze starszymi wersjami Paper/Minecraft bez osobnego test
 
 1. Zatrzymaj serwer.
 2. Zrób kopię całego katalogu `plugins/DailyQuests/`, szczególnie `dailyquests.db`.
-3. Umieść `DailyQuests-1.1.13.jar` w katalogu `plugins`.
+3. Umieść `DailyQuests-1.1.22.jar` w katalogu `plugins`.
 4. Uruchom serwer i sprawdź konsolę pod kątem błędów.
 
 Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy. Nie aktualizuj działającego serwera bez kopii zapasowej.
@@ -25,7 +25,7 @@ Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy
 
 - 5 indywidualnych zadań Overworldu dla każdego gracza.
 - Po włączeniu Netheru dochodzą 3 zadania Netheru; po włączeniu Endu kolejne 3 zadania Endu.
-- Pula 256 zadań, w tym 28 wyzwań Endu i zadania combo.
+- Pula 547 definicji zadań (544 aktywne), w tym 52 zadania Endu i 139 COMBO.
 - Nether i End są sterowane niezależnymi przełącznikami.
 - Za zadanie: Overworld 1 ★, Nether 2 ★, End 3 ★.
 - Za komplet każdej sekcji wymiarowej: dodatkowe 5 ★; komplet Overworldu daje dodatkowo 250 XP.
@@ -33,7 +33,7 @@ Nie usuwaj bazy `dailyquests.db`, jeśli chcesz zachować postępy i dane graczy
 - Historia przydzielonych zadań ograniczająca powtórki.
 - Wyzwania tygodniowe, serie ukończeń i ranking.
 - Gwiazdki i skrzynka z animacją losowania nagród.
-- Kontrakty Michaiła Łomonosowa — pula 79 kontraktów.
+- Kontrakty Michaiła Łomonosowa — pula 250 kontraktów.
 - NPC Strażnik Skarbca, Krzusław Wędrowny, Filip Sznupacz i Snaf.
 - Mapy skarbów, wskazówki do skrzyń i funkcje NPC.
 - Konfiguracja zadań, kontraktów i nagród w YAML.
@@ -80,8 +80,6 @@ Pliki znajdują się w `plugins/DailyQuests/`.
 ### `config.yml`
 
 - `timezone` — strefa czasowa resetu, domyślnie `Europe/Warsaw`.
-- `daily-tasks` — podstawowa liczba zadań.
-- `gui-title`, `gui-size` — ustawienia GUI.
 - `dimensions.nether-enabled` — zadania Netheru (domyślnie wyłączone).
 - `dimensions.end-enabled` — zadania Endu (domyślnie wyłączone).
 
@@ -90,11 +88,16 @@ Pliki znajdują się w `plugins/DailyQuests/`.
 Pula zadań dziennych. Każde zadanie ma unikalny identyfikator i pola takie jak:
 
 - `name`, `description` — nazwa i opis.
-- `type` — typ aktywności, np. `BREAK`, `KILL`, `CRAFT`, `FISH`, `WALK`, `SWIM`, `EAT`, `ENCHANT`, `BREED`, `TRADE`, `ANVIL`.
+- `type` — typ aktywności, np. `BREAK`, `KILL`, `CRAFT`, `FISH`, `WALK`, `SWIM`, `EAT`, `ENCHANT`, `BREED`, `TRADE`, `ANVIL`, `PLACE`, `PLANT`, `SMELT`, `BOAT`, `GLIDE`, `BIOME`, `BREW`, `BRUSH`, `MUSIC`, `SLEEP` i `COMBO`.
 - `target`, `amount` — cel i wymagany postęp.
 - `reward-xp`, `reward-item`, `reward-item-amount` — nagroda.
 - `reward-potion`, `reward-potion-name` — typ i nazwa mikstury, gdy nagrodą jest `POTION`, `SPLASH_POTION` lub `LINGERING_POTION`.
-- `difficulty`, `dimension` — poziom trudności i opcjonalny wymiar.
+- `difficulty`, `dimension` — poziom trudności i wymiar.
+- `enabled: false` — wyłącza nowe losowania; już przydzielone zadanie nadal można dokończyć.
+- `category` — opcjonalna kategoria używana do różnicowania zestawu.
+- `combo` — osobne cele ze wspólną nagrodą; każdy cel ma własny trwały licznik.
+
+Migracja v18 dopisuje brakujące zadania i aktualizuje tylko rozpoznane, niezmodyfikowane definicje domyślne. Przed zapisem tworzy `tasks.pre-v18.yml`. Trzy wyłączone definicje zachowują zgodność wcześniejszych przydziałów.
 
 Po zmianach użyj `/dq reload`. Zachowuj unikalne identyfikatory. Nie usuwaj istniejących wpisów graczy bez uzgodnienia.
 
@@ -120,5 +123,6 @@ Przed aktualizacją wykonaj kopię całego katalogu `plugins/DailyQuests/`. Nie 
 - [TODO.md](TODO.md) — backlog i notatki audytowe.
 - [CHANGELOG.md](CHANGELOG.md) — historia wersji.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — zasady pracy i kompilacji.
+- [VALIDATION.md](VALIDATION.md) — zakres testów i scenariusze do sprawdzenia na serwerze.
 
 Przy rozpoczynaniu nowej sesji deweloperskiej zacznij od `PROJECT_CONTEXT.md`.

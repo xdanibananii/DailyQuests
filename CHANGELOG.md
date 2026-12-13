@@ -1,9 +1,18 @@
 ## 1.1.22 — Quest Diversity Update
-- Domyślna pula: 500 zadań i 250 kontraktów Michaiła.
+- Domyślna pula: 547 definicji zadań (544 aktywne), 139 COMBO, 52 zadania Endu i 250 kontraktów Michaiła.
 - Siedmiodniowa historia przydziałów i przerzutów; preferencja różnorodnych kategorii.
 - Nowe typy: PLACE, PLANT, SMELT, BOAT, GLIDE, BIOME, BREW, BRUSH, MUSIC.
 - Rozszerzono ochronę przed powtarzaniem postawionych bloków i zbalansowano nowe nagrody.
-- Weryfikacja kompilacji i testy serwerowe pozostają wymagane.
+- Poprawiono 108 tematycznych COMBO: polskie nazwy i etykiety, kategorie oraz trudność; dodano 20 powiązanych zestawów celów bez usuwania starych ID.
+- Migracja v18 dodaje nowe definicje do istniejących instalacji, tworzy kopię YAML i aktualizuje tylko rozpoznane defaulty. Migracja v16 nie blokuje się na wycofanych ID i nie nadpisuje własnych definicji.
+- Mikstury, crafting i kowadło wymagają potwierdzonego odbioru wyniku; kolejne kliknięcia w jednym ticku nie dublują postępu. Archeologia korzysta z rzeczywistego zdarzenia ukończenia szczotkowania.
+- Teleporty, anulowane zdarzenia i aktywności poza Survival nie nabijają postępu. Sen jest liczony przy zakończeniu nocy.
+- Unikalne biomy, płyty i miejsca budowy należą do konkretnego zadania, więc przerzut nie dziedziczy blokujących znaczników. Marker i postęp są zapisywane atomowo; niezwiązane zdarzenia nie zapisują COMBO.
+- Postawione bloki zachowują pochodzenie przy obróbce, ruchu tłoka, spadaniu i przenoszeniu przez Endermana; stare znaczniki są sprzątane po zniszczeniu.
+- Odbiór nagrody i gwiazdki są zatwierdzane razem. Bonus kompletu wymaga pełnych 5/3/3 zadań. Przełączenie wymiaru nie odblokowuje ponownego odbioru tygodniówki.
+- Michaił zachowuje przydziały wyłączonych wymiarów, nie przyjmuje pełnych pojemników i odtwarza dokładną metadaną dostawy przy błędzie zapisu.
+- GUI wiąże kliknięcia z aktualnym dniem i przydziałem; poprawiono ochronę przeciągania w podglądzie tygodniowym.
+- Naprawiono nieaktualne nazwy SCUTE i CHAIN; dodano testy regresji. Zakres weryfikacji i próby wymagające serwera opisano w VALIDATION.md.
 
 ## 1.1.18
 - Przebudowano układ GUI `/zadania`: pełny separator oddziela górne menu od zadań Overworldu.

@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.block.Container;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -18,7 +19,11 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
@@ -41,7 +46,10 @@ public final class QuestNpcSystem implements Listener {
     private final File npcFile;
     private final File questsFile;
     private final Random random = new Random();
-    private final Map<UUID, Contract> contracts = new HashMap<>();
+    private YamlConfiguration poolCache;
+    private long poolModified = Long.MIN_VALUE;
+    private long poolLength = Long.MIN_VALUE;
+    private boolean schemaReady;
     private final Set<UUID> playersInNpcRange = new HashSet<>();
     private final Map<UUID, Long> lastAmbientMessage = new HashMap<>();
     private static final long AMBIENT_COOLDOWN_MS = 20_000L;
@@ -62,9 +70,24 @@ public final class QuestNpcSystem implements Listener {
     };
 
     private static final class Contract {
-        String id, name, description, material, dimension;
+        String id, name, description, material, dimension, day;
         int amount, stars, xp, delivered, slot;
         boolean claimed;
+    }
+
+    private static final class ContractMenu implements InventoryHolder {
+        final UUID playerId;
+        final String day;
+        final Map<Integer, String> questIds = new HashMap<>();
+        private Inventory inventory;
+
+        ContractMenu(UUID playerId, String day, List<Contract> contracts) {
+            this.playerId = playerId;
+            this.day = day;
+            for (Contract contract : contracts) questIds.put(contract.slot, contract.id);
+        }
+
+        @Override public Inventory getInventory() { return inventory; }
     }
 
     QuestNpcSystem(DailyQuestsPlugin plugin, CrateSystem crates) {
@@ -74,8 +97,22 @@ public final class QuestNpcSystem implements Listener {
         this.npcKey = new NamespacedKey(plugin, "quest_giver");
         this.npcFile = new File(plugin.getDataFolder(), "quest_npc.yml");
         this.questsFile = new File(plugin.getDataFolder(), "npc_quests.yml");
-        try (Statement st = db.createStatement()) {
-            st.executeUpdate("CREATE TABLE IF NOT EXISTS npc_contracts (uuid TEXT NOT NULL, day TEXT NOT NULL, quest_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day))");
+        try {
+            initializeSchema(db);
+            schemaReady = true;
+        } catch (SQLException ex) {
+            plugin.getLogger().severe("Nie mozna utworzyc tabeli kontraktow NPC: " + ex.getMessage());
+        }
+        loadDefaultPool();
+        restoreNpc();
+        startAmbientTask();
+    }
+
+    static void initializeSchema(Connection connection) throws SQLException {
+        if (!connection.getAutoCommit()) throw new SQLException("Kontrakty wymagają własnej transakcji migracji");
+        connection.setAutoCommit(false);
+        try (Statement st = connection.createStatement()) {
+            st.executeUpdate("CREATE TABLE IF NOT EXISTS npc_contracts (uuid TEXT NOT NULL, day TEXT NOT NULL, slot INTEGER NOT NULL, quest_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,slot))");
             boolean hasSlot = false;
             try (ResultSet columns = st.executeQuery("PRAGMA table_info(npc_contracts)")) {
                 while (columns.next()) if ("slot".equalsIgnoreCase(columns.getString("name"))) hasSlot = true;
@@ -89,14 +126,15 @@ public final class QuestNpcSystem implements Listener {
             st.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS npc_contracts_unique_quest ON npc_contracts(uuid,day,quest_id)");
             st.executeUpdate("CREATE TABLE IF NOT EXISTS npc_contract_history (uuid TEXT NOT NULL, day TEXT NOT NULL, quest_id TEXT NOT NULL, PRIMARY KEY(uuid,day,quest_id))");
             st.executeUpdate("INSERT OR IGNORE INTO npc_contract_history SELECT uuid,day,quest_id FROM npc_contracts");
-            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_insert AFTER INSERT ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
-            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_update AFTER UPDATE OF quest_id ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history VALUES(OLD.uuid,OLD.day,OLD.quest_id); INSERT OR IGNORE INTO npc_contract_history VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
+            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_insert AFTER INSERT ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
+            st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_update AFTER UPDATE OF quest_id ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(OLD.uuid,OLD.day,OLD.quest_id); INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
+            connection.commit();
         } catch (SQLException ex) {
-            plugin.getLogger().severe("Nie mozna utworzyc tabeli kontraktow NPC: " + ex.getMessage());
+            try { connection.rollback(); } catch (SQLException rollbackFailure) { ex.addSuppressed(rollbackFailure); }
+            throw ex;
+        } finally {
+            connection.setAutoCommit(true);
         }
-        loadDefaultPool();
-        restoreNpc();
-        startAmbientTask();
     }
 
 
@@ -126,11 +164,17 @@ public final class QuestNpcSystem implements Listener {
         if (!questsFile.exists()) {
             plugin.saveResource("npc_quests.yml", false);
         }
-        YamlConfiguration current = YamlConfiguration.loadConfiguration(questsFile);
-        YamlConfiguration defaults;
+        YamlConfiguration current = new YamlConfiguration();
+        try {
+            current.load(questsFile);
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Nie zmieniono puli kontraktów: nie można bezpiecznie odczytać npc_quests.yml: " + ex.getMessage());
+            return;
+        }
+        YamlConfiguration defaults = new YamlConfiguration();
         try (InputStreamReader reader = new InputStreamReader(
                 Objects.requireNonNull(plugin.getResource("npc_quests.yml")), StandardCharsets.UTF_8)) {
-            defaults = YamlConfiguration.loadConfiguration(reader);
+            defaults.load(reader);
         } catch (Exception ex) {
             plugin.getLogger().warning("Nie udało się wczytać domyślnych kontraktów: " + ex.getMessage());
             return;
@@ -191,6 +235,9 @@ public final class QuestNpcSystem implements Listener {
             if ("SCUTE".equalsIgnoreCase(item)) {
                 existing.set(id + ".item", "TURTLE_SCUTE");
                 metadataUpdated++;
+            } else if ("CHAIN".equalsIgnoreCase(item)) {
+                existing.set(id + ".item", "IRON_CHAIN");
+                metadataUpdated++;
             }
         }
         if (added > 0 || metadataUpdated > 0 || removedShieldContracts > 0
@@ -217,7 +264,20 @@ public final class QuestNpcSystem implements Listener {
     }
 
     private YamlConfiguration quests() {
-        return YamlConfiguration.loadConfiguration(questsFile);
+        long modified = questsFile.lastModified(), length = questsFile.length();
+        if (poolCache == null || modified != poolModified || length != poolLength) {
+            YamlConfiguration loaded = new YamlConfiguration();
+            try {
+                loaded.load(questsFile);
+                poolCache = loaded;
+            } catch (Exception ex) {
+                plugin.getLogger().warning("Nie udało się odczytać puli kontraktów; zachowano poprzednią: " + ex.getMessage());
+                if (poolCache == null) poolCache = new YamlConfiguration();
+            }
+            poolModified = modified;
+            poolLength = length;
+        }
+        return poolCache;
     }
 
     private Contract readContract(String id) {
@@ -230,8 +290,14 @@ public final class QuestNpcSystem implements Listener {
             c.description = color(section.getString("description", ""));
             String materialName = section.getString("item", "LEATHER").toUpperCase(Locale.ROOT);
             if ("SCUTE".equals(materialName)) materialName = "TURTLE_SCUTE";
-            c.material = Material.valueOf(materialName).name();
+            if ("CHAIN".equals(materialName)) materialName = "IRON_CHAIN";
+            Material material = Material.valueOf(materialName);
+            if (!material.isItem() || material.isAir()) throw new IllegalArgumentException("Cel nie jest przedmiotem: " + materialName);
+            c.material = material.name();
             c.dimension = section.getString("dimension", "OVERWORLD").toUpperCase(Locale.ROOT);
+            if ("END".equals(c.dimension)) c.dimension = "THE_END";
+            if (!Set.of("OVERWORLD", "NETHER", "THE_END").contains(c.dimension))
+                throw new IllegalArgumentException("Nieznany wymiar: " + c.dimension);
             c.amount = Math.max(1, section.getInt("amount", 1));
             c.stars = Math.max(0, section.getInt("reward-stars", 0));
             c.xp = Math.max(0, section.getInt("reward-xp", 0));
@@ -243,10 +309,13 @@ public final class QuestNpcSystem implements Listener {
     }
 
     private List<Contract> getContracts(Player player) {
+        if (!schemaReady) return new ArrayList<>();
         String day = today();
         UUID uuid = player.getUniqueId();
         Map<Integer, Contract> assigned = new TreeMap<>();
-        List<Integer> invalidSlots = new ArrayList<>();
+        Set<Integer> occupiedSlots = new HashSet<>();
+        Set<String> assignedIds = new HashSet<>();
+        Set<String> assignedMaterials = new HashSet<>();
         try (PreparedStatement query = db.prepareStatement(
                 "SELECT slot,quest_id,claimed FROM npc_contracts WHERE uuid=? AND day=? ORDER BY slot")) {
             query.setString(1, uuid.toString());
@@ -254,12 +323,17 @@ public final class QuestNpcSystem implements Listener {
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
                     int slot = rows.getInt(1);
-                    Contract contract = readContract(rows.getString(2));
+                    String id = rows.getString(2);
+                    occupiedSlots.add(slot);
+                    assignedIds.add(id);
+                    Contract contract = readContract(id);
+                    if (contract != null) assignedMaterials.add(contract.material);
                     if (contract != null && plugin.isDimensionEnabled(contract.dimension)) {
                         contract.slot = slot;
+                        contract.day = day;
                         contract.claimed = rows.getInt(3) == 1;
                         assigned.put(slot, contract);
-                    } else invalidSlots.add(slot);
+                    }
                 }
             }
         } catch (SQLException ex) {
@@ -267,16 +341,12 @@ public final class QuestNpcSystem implements Listener {
             return new ArrayList<>();
         }
 
-        for (int invalidSlot : invalidSlots) {
-            try (PreparedStatement delete = db.prepareStatement("DELETE FROM npc_contracts WHERE uuid=? AND day=? AND slot=?")) {
-                delete.setString(1, uuid.toString()); delete.setString(2, day); delete.setInt(3, invalidSlot); delete.executeUpdate();
-            } catch (SQLException ex) { plugin.getLogger().warning("Nie udało się usunąć wyłączonego kontraktu: " + ex.getMessage()); }
-        }
+        // Disabled or temporarily missing definitions keep their daily slot and claimed state.
+        // Toggling a dimension must not create additional reward opportunities that day.
+        if (occupiedSlots.containsAll(List.of(0, 1, 2))) return new ArrayList<>(assigned.values());
         ConfigurationSection pool = quests().getConfigurationSection("contracts");
         if (pool == null || pool.getKeys(false).isEmpty()) return new ArrayList<>(assigned.values());
 
-        Set<String> assignedIds = new HashSet<>();
-        assigned.values().forEach(contract -> assignedIds.add(contract.id));
         Set<String> recentlyAssigned = new HashSet<>();
         try (PreparedStatement history = db.prepareStatement(
                 "SELECT DISTINCT quest_id FROM npc_contract_history WHERE uuid=? AND day>=date(?, '-7 days')")) {
@@ -289,17 +359,19 @@ public final class QuestNpcSystem implements Listener {
             plugin.getLogger().warning("Nie udało się odczytać historii kontraktów: " + ex.getMessage());
             return new ArrayList<>(assigned.values());
         }
+        Set<String> recentMaterials = contractMaterials(recentlyAssigned);
 
         List<String> candidates = new ArrayList<>(pool.getKeys(false));
         candidates.removeIf(id -> {
             Contract contract = readContract(id);
             return contract == null || !plugin.isDimensionEnabled(contract.dimension)
-                    || assignedIds.contains(id) || recentlyAssigned.contains(id);
+                    || assignedIds.contains(id) || recentlyAssigned.contains(id)
+                    || assignedMaterials.contains(contract.material) || recentMaterials.contains(contract.material);
         });
         Collections.shuffle(candidates);
 
         for (int slot = 0; slot < 3; slot++) {
-            if (assigned.containsKey(slot) || candidates.isEmpty()) continue;
+            if (occupiedSlots.contains(slot) || candidates.isEmpty()) continue;
             prioritizeContracts(candidates, assigned.values(), uuid, slot);
             String id = candidates.remove(0);
             try (PreparedStatement insert = db.prepareStatement(
@@ -312,7 +384,12 @@ public final class QuestNpcSystem implements Listener {
                     Contract contract = readContract(id);
                     if (contract != null) {
                         contract.slot = slot;
+                        contract.day = day;
                         assigned.put(slot, contract);
+                        candidates.removeIf(candidateId -> {
+                            Contract candidate = readContract(candidateId);
+                            return candidate == null || candidate.material.equals(contract.material);
+                        });
                     }
                 }
             } catch (SQLException ex) {
@@ -320,6 +397,15 @@ public final class QuestNpcSystem implements Listener {
             }
         }
         return new ArrayList<>(assigned.values());
+    }
+
+    private Set<String> contractMaterials(Collection<String> ids) {
+        Set<String> materials = new HashSet<>();
+        for (String id : ids) {
+            Contract contract = readContract(id);
+            if (contract != null) materials.add(contract.material);
+        }
+        return materials;
     }
 
     private int contractTier(Contract c) {
@@ -524,6 +610,7 @@ public final class QuestNpcSystem implements Listener {
         Entity entity = event.getRightClicked();
         if (!entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.8f, 0.9f);
         List<Contract> contracts = getContracts(player);
@@ -537,7 +624,10 @@ public final class QuestNpcSystem implements Listener {
     }
 
     private void open(Player player, List<Contract> contracts) {
-        Inventory inventory = Bukkit.createInventory(null, 54, TITLE);
+        String day = contracts.isEmpty() ? today() : contracts.get(0).day;
+        ContractMenu menu = new ContractMenu(player.getUniqueId(), day, contracts);
+        Inventory inventory = Bukkit.createInventory(menu, 54, TITLE);
+        menu.inventory = inventory;
         ItemStack dark = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         ItemStack green = item(Material.GREEN_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 0; slot < 54; slot++) inventory.setItem(slot, dark);
@@ -550,12 +640,19 @@ public final class QuestNpcSystem implements Listener {
         int[] infoSlots = {20, 22, 24}, deliverSlots = {29, 31, 33}, rerollSlots = {38, 40, 42};
         for (int index = 0; index < 3; index++) {
             Contract c = contractAt(contracts, index);
-            if (c == null) continue;
+            if (c == null) {
+                inventory.setItem(infoSlots[index], item(Material.GRAY_DYE, ChatColor.GRAY + "KONTRAKT NIEDOSTĘPNY",
+                        List.of(ChatColor.GRAY + "Brak dostępnego zlecenia w tym slocie.",
+                                ChatColor.DARK_GRAY + "Wyłączony wymiar zachowuje przydział.")));
+                continue;
+            }
             Material required = Material.matchMaterial(c.material);
             if (required == null) required = Material.PAPER;
             int owned = count(player, required);
             List<String> lore = new ArrayList<>(wrapLore(c.description, 34));
             lore.add(""); lore.add(ChatColor.GRAY + "Wymagane: " + ChatColor.WHITE + c.amount + " × " + pretty(required));
+            if (required.name().endsWith("SHULKER_BOX") || required.name().endsWith("BUNDLE"))
+                lore.add(ChatColor.GRAY + "Przyjmuję wyłącznie puste pojemniki.");
             lore.add(ChatColor.GRAY + "Masz: " + (owned >= c.amount ? ChatColor.GREEN : ChatColor.RED) + Math.min(owned, c.amount) + ChatColor.GRAY + " / " + c.amount);
             lore.add(""); lore.add(ChatColor.GOLD + "Nagroda: " + c.stars + " ★"); lore.add(ChatColor.GREEN + "+" + c.xp + " XP");
             lore.add(""); lore.add(c.claimed ? ChatColor.GREEN + "✔ Kontrakt rozliczony" : ChatColor.YELLOW + "Dostawa do rozliczenia");
@@ -577,60 +674,127 @@ public final class QuestNpcSystem implements Listener {
     }
 
     @EventHandler public void onContractClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof ContractMenu menu)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!menu.playerId.equals(player.getUniqueId())) return;
         int clicked = event.getRawSlot();
         if (clicked == 49) { player.closeInventory(); return; }
         int slot = switch (clicked) { case 29, 38 -> 0; case 31, 40 -> 1; case 33, 42 -> 2; default -> -1; };
         if (slot < 0) return;
-        if (clicked == 29 || clicked == 31 || clicked == 33) deliverContract(player, slot);
-        else rerollContract(player, slot);
+        if (player.getGameMode() != GameMode.SURVIVAL) { say(player, "Kontrakty rozliczamy w trybie przetrwania."); return; }
+        if (!menu.day.equals(today())) {
+            say(player, "Rozpoczął się nowy dzień. Sprawdź aktualne zlecenia.");
+            open(player, getContracts(player));
+            return;
+        }
+        String expectedId = menu.questIds.get(slot);
+        if (expectedId == null) return;
+        if (clicked == 29 || clicked == 31 || clicked == 33) deliverContract(player, slot, menu.day, expectedId);
+        else rerollContract(player, slot, menu.day, expectedId);
     }
 
-    private void deliverContract(Player player, int slot) {
+    private void deliverContract(Player player, int slot, String day, String expectedId) {
         List<Contract> contracts = getContracts(player);
         Contract c = contractAt(contracts, slot);
-        if (c == null || c.claimed) { open(player, contracts); return; }
+        if (c == null || c.claimed || !expectedId.equals(c.id) || !day.equals(c.day)) { open(player, contracts); return; }
         Material required = Material.matchMaterial(c.material);
         if (required == null) return;
         int have = count(player, required);
         if (have < c.amount) { player.sendMessage(ChatColor.YELLOW + "Brakuje ci jeszcze " + (c.amount - have) + " × " + pretty(required) + "."); open(player, contracts); return; }
-        remove(player, required, c.amount);
-        try (PreparedStatement update = db.prepareStatement("UPDATE npc_contracts SET claimed=1 WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
-            update.setString(1, player.getUniqueId().toString()); update.setString(2, today()); update.setInt(3, slot);
-            if (update.executeUpdate() != 1) { player.getInventory().addItem(new ItemStack(required, c.amount)); player.sendMessage(ChatColor.RED + "Nie udało się zatwierdzić kontraktu. Przedmioty zwrócono."); return; }
-        } catch (SQLException ex) { player.getInventory().addItem(new ItemStack(required, c.amount)); plugin.getLogger().warning("Błąd zatwierdzania kontraktu NPC: " + ex.getMessage()); player.sendMessage(ChatColor.RED + "Wystąpił błąd. Przedmioty zwrócono."); return; }
-        if (c.stars > 0) crates.awardStars(player, c.stars); if (c.xp > 0) player.giveExp(c.xp);
+        ItemStack[] original = cloneContents(player.getInventory().getStorageContents());
+        ItemStack[] remaining = removeDelivery(original, required, c.amount);
+        if (remaining == null) return;
+        try {
+            boolean completed = completeDelivery(db, player.getUniqueId(), day, slot, expectedId, c.stars,
+                    () -> player.getInventory().setStorageContents(remaining),
+                    () -> player.getInventory().setStorageContents(original));
+            if (!completed) {
+                player.sendMessage(ChatColor.RED + "Kontrakt został już zmieniony lub rozliczony. Towar pozostał w ekwipunku.");
+                open(player, getContracts(player));
+                return;
+            }
+        } catch (SQLException | RuntimeException ex) {
+            plugin.getLogger().warning("Błąd zatwierdzania kontraktu NPC: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Nie udało się rozliczyć kontraktu. Spróbuj ponownie.");
+            return;
+        }
+        if (c.stars > 0) {
+            player.sendMessage(ChatColor.GOLD + "★ " + ChatColor.YELLOW + "+" + c.stars
+                    + " gwiazdek! " + ChatColor.GRAY + "Saldo: " + ChatColor.WHITE + crates.getStars(player.getUniqueId()) + " ★");
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+        }
+        if (c.xp > 0) player.giveExp(c.xp);
         say(player, "Dostawa się zgadza. Dobra robota — oto twoja zapłata.");
         open(player, getContracts(player));
     }
 
-    private void rerollContract(Player player, int slot) {
+    /** SQL reward and claim are committed together; the exact inventory snapshot is restored on failure. */
+    static boolean completeDelivery(Connection connection, UUID uuid, String day, int slot, String expectedId,
+                                    int stars, Runnable removeItems, Runnable restoreItems) throws SQLException {
+        if (!connection.getAutoCommit()) throw new SQLException("Kontrakt wymaga własnej transakcji rozliczenia");
+        connection.setAutoCommit(false);
+        boolean inventoryChanged = false;
+        try {
+            try (PreparedStatement update = connection.prepareStatement(
+                    "UPDATE npc_contracts SET claimed=1 WHERE uuid=? AND day=? AND slot=? AND quest_id=? AND claimed=0")) {
+                update.setString(1, uuid.toString());
+                update.setString(2, day);
+                update.setInt(3, slot);
+                update.setString(4, expectedId);
+                if (update.executeUpdate() != 1) { connection.rollback(); return false; }
+            }
+            if (stars > 0) {
+                try (PreparedStatement reward = connection.prepareStatement(
+                        "INSERT INTO dq_wallet(uuid,stars) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET stars=MIN(2147483647, stars+excluded.stars)")) {
+                    reward.setString(1, uuid.toString());
+                    reward.setInt(2, stars);
+                    reward.executeUpdate();
+                }
+            }
+            inventoryChanged = true;
+            removeItems.run();
+            connection.commit();
+            return true;
+        } catch (SQLException | RuntimeException ex) {
+            try { connection.rollback(); } catch (SQLException rollbackFailure) { ex.addSuppressed(rollbackFailure); }
+            if (inventoryChanged) {
+                try { restoreItems.run(); } catch (RuntimeException restoreFailure) { ex.addSuppressed(restoreFailure); }
+            }
+            throw ex;
+        } finally {
+            connection.setAutoCommit(true);
+        }
+    }
+
+    private void rerollContract(Player player, int slot, String day, String expectedId) {
         List<Contract> currentContracts = getContracts(player);
         Contract current = contractAt(currentContracts, slot);
-        if (current == null || current.claimed) { say(player, "Tego kontraktu nie można już zmienić."); open(player, currentContracts); return; }
+        if (current == null || current.claimed || !expectedId.equals(current.id) || !day.equals(current.day)) { say(player, "Tego kontraktu nie można już zmienić."); open(player, currentContracts); return; }
         ConfigurationSection pool = quests().getConfigurationSection("contracts"); if (pool == null) return;
         Set<String> used = new HashSet<>(); for (Contract c : currentContracts) if (c.slot != slot) used.add(c.id);
         Set<String> recent = new HashSet<>();
         try (PreparedStatement history = db.prepareStatement("SELECT DISTINCT quest_id FROM npc_contract_history WHERE uuid=? AND day>=date(?, '-7 days')")) {
-            history.setString(1, player.getUniqueId().toString()); history.setString(2, today());
+            history.setString(1, player.getUniqueId().toString()); history.setString(2, day);
             try (ResultSet rows = history.executeQuery()) { while (rows.next()) recent.add(rows.getString(1)); }
         } catch (SQLException ex) { plugin.getLogger().warning("Błąd odczytu historii kontraktów: " + ex.getMessage()); say(player, "Historia zleceń jest chwilowo niedostępna."); return; }
+        recent.add(current.id);
+        recent.addAll(used);
+        Set<String> recentMaterials = contractMaterials(recent);
         List<String> candidates = new ArrayList<>(pool.getKeys(false));
-        candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id) || recent.contains(id); });
+        candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id) || recent.contains(id) || recentMaterials.contains(c.material); });
         if (candidates.isEmpty()) { say(player, "Nie mam teraz innego zlecenia."); open(player, currentContracts); return; }
         if (player.getLevel() < 10) { say(player, "Do ponownego losowania potrzebujesz 10 poziomów doświadczenia."); open(player, currentContracts); return; }
         prioritizeContracts(candidates, currentContracts, player.getUniqueId(), slot);
-        try (PreparedStatement update = db.prepareStatement("UPDATE npc_contracts SET quest_id=?,claimed=0 WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
-            update.setString(1, candidates.get(0)); update.setString(2, player.getUniqueId().toString()); update.setString(3, today()); update.setInt(4, slot);
+        try (PreparedStatement update = db.prepareStatement("UPDATE npc_contracts SET quest_id=?,claimed=0 WHERE uuid=? AND day=? AND slot=? AND quest_id=? AND claimed=0")) {
+            update.setString(1, candidates.get(0)); update.setString(2, player.getUniqueId().toString()); update.setString(3, day); update.setInt(4, slot); update.setString(5, expectedId);
             if (update.executeUpdate() != 1) { say(player, "Nie udało się zmienić kontraktu."); open(player, getContracts(player)); return; }
             player.setLevel(player.getLevel() - 10); player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
             say(player, "Mam dla ciebie coś innego. Nowy kontrakt kosztował 10 poziomów doświadczenia."); open(player, getContracts(player));
         } catch (SQLException ex) { plugin.getLogger().warning("Nie udało się przerzucić kontraktu NPC: " + ex.getMessage()); say(player, "Coś poszło nie tak. Spróbuj ponownie."); open(player, currentContracts); }
     }
     @EventHandler public void onContractDrag(InventoryDragEvent event) {
-        if (TITLE.equals(event.getView().getTitle())) event.setCancelled(true);
+        if (event.getView().getTopInventory().getHolder() instanceof ContractMenu) event.setCancelled(true);
     }
 
     @EventHandler public void onNpcMount(EntityMountEvent event) {
@@ -654,21 +818,41 @@ public final class QuestNpcSystem implements Listener {
     }
 
     private int count(Player player, Material material) {
-        int count = 0;
+        long count = 0;
         for (ItemStack stack : player.getInventory().getStorageContents())
-            if (stack != null && stack.getType() == material) count += stack.getAmount();
-        return count;
+            if (isDeliverable(stack, material)) count += stack.getAmount();
+        return (int) Math.min(Integer.MAX_VALUE, count);
     }
 
-    private void remove(Player player, Material material, int amount) {
-        int left = amount;
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
-            if (stack == null || stack.getType() != material) continue;
-            int take = Math.min(left, stack.getAmount());
-            stack.setAmount(stack.getAmount() - take);
-            left -= take;
-            if (left <= 0) break;
+    static boolean isDeliverable(ItemStack stack, Material material) {
+        if (stack == null || stack.getType() != material || stack.getAmount() <= 0) return false;
+        ItemMeta meta = stack.getItemMeta();
+        if (meta instanceof BlockStateMeta blockStateMeta
+                && blockStateMeta.getBlockState() instanceof Container container
+                && !container.getInventory().isEmpty()) return false;
+        return !(meta instanceof BundleMeta bundle && bundle.hasItems());
+    }
+
+    static ItemStack[] cloneContents(ItemStack[] contents) {
+        ItemStack[] copy = new ItemStack[contents.length];
+        for (int slot = 0; slot < contents.length; slot++) {
+            if (contents[slot] != null) copy[slot] = contents[slot].clone();
         }
+        return copy;
+    }
+
+    static ItemStack[] removeDelivery(ItemStack[] contents, Material material, int amount) {
+        ItemStack[] remaining = cloneContents(contents);
+        int left = amount;
+        for (int slot = 0; slot < remaining.length && left > 0; slot++) {
+            ItemStack stack = remaining[slot];
+            if (!isDeliverable(stack, material)) continue;
+            int take = Math.min(left, stack.getAmount());
+            if (take == stack.getAmount()) remaining[slot] = null;
+            else stack.setAmount(stack.getAmount() - take);
+            left -= take;
+        }
+        return left == 0 ? remaining : null;
     }
 
     /**

@@ -626,7 +626,7 @@ contracts:
   chains_for_blacksmith:
     name: "&7Łańcuchy do kuźni"
     description: "&7Kowal naprawia mechanizm bramy i potrzebuje metalowych łańcuchów."
-    item: CHAIN
+    item: IRON_CHAIN
     amount: 24
     reward-stars: 7
     reward-xp: 260
