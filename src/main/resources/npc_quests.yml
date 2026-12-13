@@ -846,8 +846,8 @@ contracts:
     description: "&7Piekarz zamawia ciasta. Dostarcz wymagany towar do Michaiła."
     item: CAKE
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_cookie:
     dimension: OVERWORLD
@@ -864,8 +864,8 @@ contracts:
     description: "&7Piekarz zamawia placki dyniowe. Dostarcz wymagany towar do Michaiła."
     item: PUMPKIN_PIE
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_golden_carrot:
     dimension: OVERWORLD
@@ -873,8 +873,8 @@ contracts:
     description: "&7Piekarz zamawia złote marchewki. Dostarcz wymagany towar do Michaiła."
     item: GOLDEN_CARROT
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_mushroom_stew:
     dimension: OVERWORLD
@@ -882,8 +882,8 @@ contracts:
     description: "&7Piekarz zamawia zupa grzybowa. Dostarcz wymagany towar do Michaiła."
     item: MUSHROOM_STEW
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_beetroot_soup:
     dimension: OVERWORLD
@@ -891,8 +891,8 @@ contracts:
     description: "&7Piekarz zamawia barszcz. Dostarcz wymagany towar do Michaiła."
     item: BEETROOT_SOUP
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_beetroot:
     dimension: OVERWORLD
@@ -918,8 +918,8 @@ contracts:
     description: "&7Piekarz zamawia bloki suszonych wodorostów. Dostarcz wymagany towar do Michaiła."
     item: DRIED_KELP_BLOCK
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_hay_block:
     dimension: OVERWORLD
@@ -927,8 +927,8 @@ contracts:
     description: "&7Piekarz zamawia bele siana. Dostarcz wymagany towar do Michaiła."
     item: HAY_BLOCK
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_golden_apple:
     dimension: OVERWORLD
@@ -936,8 +936,8 @@ contracts:
     description: "&7Piekarz zamawia złote jabłka. Dostarcz wymagany towar do Michaiła."
     item: GOLDEN_APPLE
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_birch_log:
     dimension: OVERWORLD
@@ -1026,8 +1026,8 @@ contracts:
     description: "&7Cieśla zamawia beczki. Dostarcz wymagany towar do Michaiła."
     item: BARREL
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_chest:
     dimension: OVERWORLD
@@ -1035,8 +1035,8 @@ contracts:
     description: "&7Cieśla zamawia skrzynie. Dostarcz wymagany towar do Michaiła."
     item: CHEST
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_ladder:
     dimension: OVERWORLD
@@ -1071,8 +1071,8 @@ contracts:
     description: "&7Cieśla zamawia świerkowe klapy. Dostarcz wymagany towar do Michaiła."
     item: SPRUCE_TRAPDOOR
     amount: 24
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_cobblestone:
     dimension: OVERWORLD
@@ -1314,8 +1314,8 @@ contracts:
     description: "&7Murarz zamawia niebieski lód. Dostarcz wymagany towar do Michaiła."
     item: BLUE_ICE
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_blue_orchid:
     dimension: OVERWORLD
@@ -1323,8 +1323,8 @@ contracts:
     description: "&7Ogrodnik zamawia niebieskie storczyki. Dostarcz wymagany towar do Michaiła."
     item: BLUE_ORCHID
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_allium:
     dimension: OVERWORLD
@@ -1332,8 +1332,8 @@ contracts:
     description: "&7Ogrodnik zamawia czosnki ozdobne. Dostarcz wymagany towar do Michaiła."
     item: ALLIUM
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_poppy:
     dimension: OVERWORLD
@@ -1359,8 +1359,8 @@ contracts:
     description: "&7Ogrodnik zamawia słoneczniki. Dostarcz wymagany towar do Michaiła."
     item: SUNFLOWER
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_lilac:
     dimension: OVERWORLD
@@ -1368,8 +1368,8 @@ contracts:
     description: "&7Ogrodnik zamawia bzy. Dostarcz wymagany towar do Michaiła."
     item: LILAC
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_rose_bush:
     dimension: OVERWORLD
@@ -1377,8 +1377,8 @@ contracts:
     description: "&7Ogrodnik zamawia krzewy róż. Dostarcz wymagany towar do Michaiła."
     item: ROSE_BUSH
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_peony:
     dimension: OVERWORLD
@@ -1386,8 +1386,8 @@ contracts:
     description: "&7Ogrodnik zamawia piwonie. Dostarcz wymagany towar do Michaiła."
     item: PEONY
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_cactus:
     dimension: OVERWORLD
@@ -1431,8 +1431,8 @@ contracts:
     description: "&7Ogrodnik zamawia lilie wodne. Dostarcz wymagany towar do Michaiła."
     item: LILY_PAD
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_big_dripleaf:
     dimension: OVERWORLD
@@ -1440,8 +1440,8 @@ contracts:
     description: "&7Ogrodnik zamawia duże spadkolisty. Dostarcz wymagany towar do Michaiła."
     item: BIG_DRIPLEAF
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_mangrove_propagule:
     dimension: OVERWORLD
@@ -1449,8 +1449,8 @@ contracts:
     description: "&7Ogrodnik zamawia sadzonki mangrowca. Dostarcz wymagany towar do Michaiła."
     item: MANGROVE_PROPAGULE
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_cherry_sapling:
     dimension: OVERWORLD
@@ -1458,8 +1458,8 @@ contracts:
     description: "&7Ogrodnik zamawia sadzonki wiśni. Dostarcz wymagany towar do Michaiła."
     item: CHERRY_SAPLING
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_oak_sapling:
     dimension: OVERWORLD
@@ -1476,8 +1476,8 @@ contracts:
     description: "&7Ogrodnik zamawia dzbaneczniki. Dostarcz wymagany towar do Michaiła."
     item: PITCHER_PLANT
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_torchflower:
     dimension: OVERWORLD
@@ -1485,8 +1485,8 @@ contracts:
     description: "&7Ogrodnik zamawia kwiaty pochodni. Dostarcz wymagany towar do Michaiła."
     item: TORCHFLOWER
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_comparator:
     dimension: OVERWORLD
@@ -1494,8 +1494,8 @@ contracts:
     description: "&7Mechanik zamawia komparatory. Dostarcz wymagany towar do Michaiła."
     item: COMPARATOR
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_repeater:
     dimension: OVERWORLD
@@ -1503,8 +1503,8 @@ contracts:
     description: "&7Mechanik zamawia przekaźniki. Dostarcz wymagany towar do Michaiła."
     item: REPEATER
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_dispenser:
     dimension: OVERWORLD
@@ -1512,8 +1512,8 @@ contracts:
     description: "&7Mechanik zamawia dozowniki. Dostarcz wymagany towar do Michaiła."
     item: DISPENSER
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_dropper:
     dimension: OVERWORLD
@@ -1521,8 +1521,8 @@ contracts:
     description: "&7Mechanik zamawia podajniki. Dostarcz wymagany towar do Michaiła."
     item: DROPPER
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_hopper:
     dimension: OVERWORLD
@@ -1530,8 +1530,8 @@ contracts:
     description: "&7Mechanik zamawia lejki. Dostarcz wymagany towar do Michaiła."
     item: HOPPER
     amount: 8
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_redstone_lamp:
     dimension: OVERWORLD
@@ -1539,8 +1539,8 @@ contracts:
     description: "&7Mechanik zamawia lampy redstone. Dostarcz wymagany towar do Michaiła."
     item: REDSTONE_LAMP
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_lightning_rod:
     dimension: OVERWORLD
@@ -1548,8 +1548,8 @@ contracts:
     description: "&7Mechanik zamawia piorunochrony. Dostarcz wymagany towar do Michaiła."
     item: LIGHTNING_ROD
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_rail:
     dimension: OVERWORLD
@@ -1566,8 +1566,8 @@ contracts:
     description: "&7Mechanik zamawia zasilane tory. Dostarcz wymagany towar do Michaiła."
     item: POWERED_RAIL
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_detector_rail:
     dimension: OVERWORLD
@@ -1575,8 +1575,8 @@ contracts:
     description: "&7Mechanik zamawia tory z czujnikiem. Dostarcz wymagany towar do Michaiła."
     item: DETECTOR_RAIL
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_minecart:
     dimension: OVERWORLD
@@ -1584,8 +1584,8 @@ contracts:
     description: "&7Mechanik zamawia wagoniki. Dostarcz wymagany towar do Michaiła."
     item: MINECART
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_note_block:
     dimension: OVERWORLD
@@ -1593,8 +1593,8 @@ contracts:
     description: "&7Mechanik zamawia bloki dźwiękowe. Dostarcz wymagany towar do Michaiła."
     item: NOTE_BLOCK
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_jukebox:
     dimension: OVERWORLD
@@ -1602,8 +1602,8 @@ contracts:
     description: "&7Mechanik zamawia szafy grające. Dostarcz wymagany towar do Michaiła."
     item: JUKEBOX
     amount: 2
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_crafter:
     dimension: OVERWORLD
@@ -1611,8 +1611,8 @@ contracts:
     description: "&7Mechanik zamawia automatyczne stoły rzemieślnicze. Dostarcz wymagany towar do Michaiła."
     item: CRAFTER
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_snowball:
     dimension: OVERWORLD
@@ -1638,8 +1638,8 @@ contracts:
     description: "&7Kolekcjoner zamawia bloki diamentu. Dostarcz wymagany towar do Michaiła."
     item: DIAMOND_BLOCK
     amount: 2
-    reward-stars: 20
-    reward-xp: 1200
+    reward-stars: 18
+    reward-xp: 1000
 
   diversity_music_disc_cat:
     dimension: OVERWORLD
@@ -1665,8 +1665,8 @@ contracts:
     description: "&7Kolekcjoner zamawia siodła. Dostarcz wymagany towar do Michaiła."
     item: SADDLE
     amount: 2
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_name_tag:
     dimension: OVERWORLD
@@ -1674,8 +1674,8 @@ contracts:
     description: "&7Kolekcjoner zamawia znaczniki nazw. Dostarcz wymagany towar do Michaiła."
     item: NAME_TAG
     amount: 2
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_armadillo_scute:
     dimension: OVERWORLD
@@ -1683,8 +1683,8 @@ contracts:
     description: "&7Kolekcjoner zamawia tarczki pancernika. Dostarcz wymagany towar do Michaiła."
     item: ARMADILLO_SCUTE
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_turtle_scute:
     dimension: OVERWORLD
@@ -1692,8 +1692,8 @@ contracts:
     description: "&7Kolekcjoner zamawia tarczki żółwia. Dostarcz wymagany towar do Michaiła."
     item: TURTLE_SCUTE
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_sponge:
     dimension: OVERWORLD
@@ -1701,8 +1701,8 @@ contracts:
     description: "&7Kolekcjoner zamawia gąbki. Dostarcz wymagany towar do Michaiła."
     item: SPONGE
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_brush:
     dimension: OVERWORLD
@@ -1710,8 +1710,8 @@ contracts:
     description: "&7Kolekcjoner zamawia pędzle. Dostarcz wymagany towar do Michaiła."
     item: BRUSH
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_decorated_pot:
     dimension: OVERWORLD
@@ -1719,8 +1719,8 @@ contracts:
     description: "&7Kolekcjoner zamawia zdobione garnki. Dostarcz wymagany towar do Michaiła."
     item: DECORATED_POT
     amount: 4
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_experience_bottle:
     dimension: OVERWORLD
@@ -1728,8 +1728,8 @@ contracts:
     description: "&7Kolekcjoner zamawia butelki doświadczenia. Dostarcz wymagany towar do Michaiła."
     item: EXPERIENCE_BOTTLE
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_goat_horn:
     dimension: OVERWORLD
@@ -1737,8 +1737,8 @@ contracts:
     description: "&7Kolekcjoner zamawia kozi róg. Dostarcz wymagany towar do Michaiła."
     item: GOAT_HORN
     amount: 1
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_amethyst_block:
     dimension: OVERWORLD
@@ -1755,8 +1755,8 @@ contracts:
     description: "&7Kolekcjoner zamawia bloki miedzi. Dostarcz wymagany towar do Michaiła."
     item: COPPER_BLOCK
     amount: 16
-    reward-stars: 5
-    reward-xp: 200
+    reward-stars: 4
+    reward-xp: 160
 
   diversity_nether_wart:
     dimension: NETHER
@@ -1764,8 +1764,8 @@ contracts:
     description: "&7Alchemik zamawia brodawki netherowe. Dostarcz wymagany towar do Michaiła."
     item: NETHER_WART
     amount: 48
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_fire_charge:
     dimension: NETHER
@@ -1773,8 +1773,8 @@ contracts:
     description: "&7Alchemik zamawia kule ognia. Dostarcz wymagany towar do Michaiła."
     item: FIRE_CHARGE
     amount: 16
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_ancient_debris:
     dimension: NETHER
@@ -1800,8 +1800,8 @@ contracts:
     description: "&7Alchemik zamawia sztabka netherytu. Dostarcz wymagany towar do Michaiła."
     item: NETHERITE_INGOT
     amount: 1
-    reward-stars: 25
-    reward-xp: 1500
+    reward-stars: 22
+    reward-xp: 1300
 
   diversity_warped_fungus_on_a_stick:
     dimension: NETHER
@@ -1809,8 +1809,8 @@ contracts:
     description: "&7Alchemik zamawia spaczony grzyb na patyku. Dostarcz wymagany towar do Michaiła."
     item: WARPED_FUNGUS_ON_A_STICK
     amount: 4
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_netherrack:
     dimension: NETHER
@@ -1854,8 +1854,8 @@ contracts:
     description: "&7Alchemik zamawia szkarłatne nylium. Dostarcz wymagany towar do Michaiła."
     item: CRIMSON_NYLIUM
     amount: 32
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_warped_nylium:
     dimension: NETHER
@@ -1863,8 +1863,8 @@ contracts:
     description: "&7Alchemik zamawia spaczone nylium. Dostarcz wymagany towar do Michaiła."
     item: WARPED_NYLIUM
     amount: 32
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_shroomlight:
     dimension: NETHER
@@ -1872,8 +1872,8 @@ contracts:
     description: "&7Alchemik zamawia grzybowe światła. Dostarcz wymagany towar do Michaiła."
     item: SHROOMLIGHT
     amount: 16
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_weeping_vines:
     dimension: NETHER
@@ -1881,8 +1881,8 @@ contracts:
     description: "&7Alchemik zamawia płaczące pnącza. Dostarcz wymagany towar do Michaiła."
     item: WEEPING_VINES
     amount: 32
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_twisting_vines:
     dimension: NETHER
@@ -1890,8 +1890,8 @@ contracts:
     description: "&7Alchemik zamawia kręte pnącza. Dostarcz wymagany towar do Michaiła."
     item: TWISTING_VINES
     amount: 32
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_crimson_fungus:
     dimension: NETHER
@@ -1899,8 +1899,8 @@ contracts:
     description: "&7Alchemik zamawia szkarłatne grzyby. Dostarcz wymagany towar do Michaiła."
     item: CRIMSON_FUNGUS
     amount: 24
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_warped_fungus:
     dimension: NETHER
@@ -1908,8 +1908,8 @@ contracts:
     description: "&7Alchemik zamawia spaczone grzyby. Dostarcz wymagany towar do Michaiła."
     item: WARPED_FUNGUS
     amount: 24
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_gilded_blackstone:
     dimension: NETHER
@@ -1917,8 +1917,8 @@ contracts:
     description: "&7Alchemik zamawia złocony czernit. Dostarcz wymagany towar do Michaiła."
     item: GILDED_BLACKSTONE
     amount: 8
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_crying_obsidian:
     dimension: NETHER
@@ -1926,17 +1926,17 @@ contracts:
     description: "&7Alchemik zamawia płaczący obsydian. Dostarcz wymagany towar do Michaiła."
     item: CRYING_OBSIDIAN
     amount: 16
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_shulker_box:
     dimension: END
     name: "&6Badacz Kresu: skrzynie shulkerowe"
     description: "&7Badacz Kresu zamawia skrzynie shulkerowe. Dostarcz wymagany towar do Michaiła."
     item: SHULKER_BOX
-    amount: 2
-    reward-stars: 12
-    reward-xp: 650
+    amount: 1
+    reward-stars: 10
+    reward-xp: 500
 
   diversity_end_stone_bricks:
     dimension: END
@@ -1962,8 +1962,8 @@ contracts:
     description: "&7Badacz Kresu zamawia głowa smoka. Dostarcz wymagany towar do Michaiła."
     item: DRAGON_HEAD
     amount: 1
-    reward-stars: 30
-    reward-xp: 1800
+    reward-stars: 20
+    reward-xp: 1000
 
   diversity_elytra:
     dimension: END
@@ -1971,8 +1971,8 @@ contracts:
     description: "&7Badacz Kresu zamawia elytra. Dostarcz wymagany towar do Michaiła."
     item: ELYTRA
     amount: 1
-    reward-stars: 40
-    reward-xp: 2500
+    reward-stars: 24
+    reward-xp: 1400
 
   diversity_purpur_pillar:
     dimension: END
@@ -1980,8 +1980,8 @@ contracts:
     description: "&7Badacz Kresu zamawia purpurowe filary. Dostarcz wymagany towar do Michaiła."
     item: PURPUR_PILLAR
     amount: 32
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_purpur_slab:
     dimension: END
@@ -2016,8 +2016,8 @@ contracts:
     description: "&7Badacz Kresu zamawia murki kresowe. Dostarcz wymagany towar do Michaiła."
     item: END_STONE_BRICK_WALL
     amount: 48
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 7
+    reward-xp: 280
 
   diversity_chorus_flower:
     dimension: END
@@ -2025,17 +2025,17 @@ contracts:
     description: "&7Badacz Kresu zamawia kwiaty refrenusu. Dostarcz wymagany towar do Michaiła."
     item: CHORUS_FLOWER
     amount: 8
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
 
   diversity_white_shulker_box:
     dimension: END
     name: "&6Badacz Kresu: białe skrzynie shulkerowe"
     description: "&7Badacz Kresu zamawia białe skrzynie shulkerowe. Dostarcz wymagany towar do Michaiła."
     item: WHITE_SHULKER_BOX
-    amount: 2
-    reward-stars: 12
-    reward-xp: 650
+    amount: 1
+    reward-stars: 10
+    reward-xp: 500
 
   diversity_ender_chest:
     dimension: END
@@ -2043,5 +2043,5 @@ contracts:
     description: "&7Badacz Kresu zamawia skrzynie Endu. Dostarcz wymagany towar do Michaiła."
     item: ENDER_CHEST
     amount: 2
-    reward-stars: 8
-    reward-xp: 320
+    reward-stars: 6
+    reward-xp: 240
