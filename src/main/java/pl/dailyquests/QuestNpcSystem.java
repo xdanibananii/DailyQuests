@@ -287,6 +287,7 @@ public final class QuestNpcSystem implements Listener {
             }
         } catch (SQLException ex) {
             plugin.getLogger().warning("Nie udało się odczytać historii kontraktów: " + ex.getMessage());
+            return new ArrayList<>(assigned.values());
         }
 
         List<String> candidates = new ArrayList<>(pool.getKeys(false));
@@ -615,7 +616,7 @@ public final class QuestNpcSystem implements Listener {
         try (PreparedStatement history = db.prepareStatement("SELECT DISTINCT quest_id FROM npc_contract_history WHERE uuid=? AND day>=date(?, '-7 days')")) {
             history.setString(1, player.getUniqueId().toString()); history.setString(2, today());
             try (ResultSet rows = history.executeQuery()) { while (rows.next()) recent.add(rows.getString(1)); }
-        } catch (SQLException ex) { plugin.getLogger().warning("Błąd odczytu historii kontraktów: " + ex.getMessage()); }
+        } catch (SQLException ex) { plugin.getLogger().warning("Błąd odczytu historii kontraktów: " + ex.getMessage()); say(player, "Historia zleceń jest chwilowo niedostępna."); return; }
         List<String> candidates = new ArrayList<>(pool.getKeys(false));
         candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id) || recent.contains(id); });
         if (candidates.isEmpty()) { say(player, "Nie mam teraz innego zlecenia."); open(player, currentContracts); return; }
