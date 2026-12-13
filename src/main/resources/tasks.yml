@@ -6838,3 +6838,327 @@ tasks:
         type: CRAFT
         target: BRUSH
         amount: 16
+
+  end_expansion_place_end_stone:
+    name: "&dFundament na Kresie"
+    description: "&7Postaw 64 end stone w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: END_STONE
+    dimension: THE_END
+    amount: 64
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_end_stone_bricks:
+    name: "&dForteca Kresu"
+    description: "&7Postaw 64 end stone bricks w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: END_STONE_BRICKS
+    dimension: THE_END
+    amount: 64
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_purpur_block:
+    name: "&dPurpurowa sala"
+    description: "&7Postaw 48 purpur block w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: PURPUR_BLOCK
+    dimension: THE_END
+    amount: 48
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_purpur_pillar:
+    name: "&dKolumnada"
+    description: "&7Postaw 24 purpur pillar w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: PURPUR_PILLAR
+    dimension: THE_END
+    amount: 24
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_end_rod:
+    name: "&dŚwiatła pustki"
+    description: "&7Postaw 12 end rod w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: END_ROD
+    dimension: THE_END
+    amount: 12
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_glass:
+    name: "&dOkno na pustkę"
+    description: "&7Postaw 48 glass w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: GLASS
+    dimension: THE_END
+    amount: 48
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_obsidian:
+    name: "&dCzarna twierdza"
+    description: "&7Postaw 16 obsidian w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: OBSIDIAN
+    dimension: THE_END
+    amount: 16
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_purpur_stairs:
+    name: "&dSchody do gwiazd"
+    description: "&7Postaw 24 purpur stairs w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: PURPUR_STAIRS
+    dimension: THE_END
+    amount: 24
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_purpur_slab:
+    name: "&dPurpurowy taras"
+    description: "&7Postaw 32 purpur slab w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: PURPUR_SLAB
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_end_stone_brick_wall:
+    name: "&dMur obronny"
+    description: "&7Postaw 24 end stone brick wall w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: END_STONE_BRICK_WALL
+    dimension: THE_END
+    amount: 24
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_purpur_block:
+    name: "&dPurpurowy warsztat"
+    description: "&7Wytwórz 48 purpur block w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: PURPUR_BLOCK
+    dimension: THE_END
+    amount: 48
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_item_frame:
+    name: "&dGaleria zdobyczy"
+    description: "&7Wytwórz 8 item frame w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: ITEM_FRAME
+    dimension: THE_END
+    amount: 8
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_smelt_popped_chorus_fruit:
+    name: "&dPiec na Kresie"
+    description: "&7Przetop 24 popped chorus fruit w Endzie"
+    difficulty: MEDIUM
+    type: SMELT
+    target: POPPED_CHORUS_FRUIT
+    dimension: THE_END
+    amount: 24
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_shulker_box:
+    name: "&dPrzenośny magazyn"
+    description: "&7Wytwórz 1 shulker box w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: SHULKER_BOX
+    dimension: THE_END
+    amount: 1
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_ender_eye:
+    name: "&dOczy pustki"
+    description: "&7Wytwórz 8 ender eye w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: ENDER_EYE
+    dimension: THE_END
+    amount: 8
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_end_rod:
+    name: "&dLatarnie Kresu"
+    description: "&7Wytwórz 16 end rod w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: END_ROD
+    dimension: THE_END
+    amount: 16
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_eat_chorus_fruit:
+    name: "&dSmak pustki"
+    description: "&7Zjedz 8 chorus fruit w Endzie"
+    difficulty: MEDIUM
+    type: EAT
+    target: CHORUS_FRUIT
+    dimension: THE_END
+    amount: 8
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_glide_any:
+    name: "&dLot nad wyspami"
+    description: "&7Przeleć 2000 bloków na elytrze w Endzie"
+    difficulty: HARD
+    type: GLIDE
+    target: ANY
+    dimension: THE_END
+    amount: 2000
+    reward-xp: 700
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_purpur_stairs:
+    name: "&dKamieniarz Kresu"
+    description: "&7Wytwórz 24 purpur stairs w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: PURPUR_STAIRS
+    dimension: THE_END
+    amount: 24
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_end_stone_bricks:
+    name: "&dCegielnia Kresu"
+    description: "&7Wytwórz 64 end stone bricks w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: END_STONE_BRICKS
+    dimension: THE_END
+    amount: 64
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_ladder:
+    name: "&dDroga na wieżę"
+    description: "&7Postaw 32 ladder w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: LADDER
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_torch:
+    name: "&dBezpieczna ścieżka"
+    description: "&7Postaw 32 torch w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: TORCH
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_cobblestone:
+    name: "&dMost nad pustką"
+    description: "&7Postaw 96 cobblestone w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: COBBLESTONE
+    dimension: THE_END
+    amount: 96
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_oak_planks:
+    name: "&dPrzystanek podróżnika"
+    description: "&7Postaw 64 oak planks w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: OAK_PLANKS
+    dimension: THE_END
+    amount: 64
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_ladder:
+    name: "&dWyposażenie wspinacza"
+    description: "&7Wytwórz 32 ladder w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: LADDER
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_craft_scaffolding:
+    name: "&dRusztowanie odkrywcy"
+    description: "&7Wytwórz 32 scaffolding w Endzie"
+    difficulty: MEDIUM
+    type: CRAFT
+    target: SCAFFOLDING
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
+
+  end_expansion_place_scaffolding:
+    name: "&dWieża obserwacyjna"
+    description: "&7Postaw 32 scaffolding w Endzie"
+    difficulty: MEDIUM
+    type: PLACE
+    target: SCAFFOLDING
+    dimension: THE_END
+    amount: 32
+    reward-xp: 450
+    reward-item: EMERALD
+    reward-item-amount: 2
