@@ -299,6 +299,7 @@ public final class QuestNpcSystem implements Listener {
 
         for (int slot = 0; slot < 3; slot++) {
             if (assigned.containsKey(slot) || candidates.isEmpty()) continue;
+            prioritizeContracts(candidates, assigned.values(), uuid, slot);
             String id = candidates.remove(0);
             try (PreparedStatement insert = db.prepareStatement(
                     "INSERT OR IGNORE INTO npc_contracts(uuid,day,slot,quest_id,claimed) VALUES(?,?,?, ?,0)")) {
@@ -318,6 +319,41 @@ public final class QuestNpcSystem implements Listener {
             }
         }
         return new ArrayList<>(assigned.values());
+    }
+
+    private int contractTier(Contract c) {
+        return c.xp >= 500 ? 2 : c.xp >= 250 ? 1 : 0;
+    }
+
+    private String contractCategory(Contract c) {
+        String m = c.material;
+        if (m.matches(".*(LOG|STEM|PLANKS|SAPLING|FENCE|TRAPDOOR|BAMBOO|LADDER|BARREL|SCAFFOLDING).*")) return "wood";
+        if (m.matches(".*(STONE|BRICK|SAND|GRAVEL|CONCRETE|TERRACOTTA|GLASS|TUFF|DEEPSLATE|GRANITE|DIORITE|ANDESITE|ICE|MUD|PURPUR).*")) return "building";
+        if (m.matches(".*(COOKED|BREAD|CAKE|COOKIE|PIE|STEW|SOUP|CARROT|POTATO|APPLE|BERRIES|WHEAT|BEETROOT|MELON|PUMPKIN|COD|SALMON|EGG).*")) return "food";
+        if (m.matches(".*(RAIL|PISTON|REDSTONE|COMPARATOR|REPEATER|HOPPER|DISPENSER|DROPPER|OBSERVER|CRAFTER|MINECART|TARGET|NOTE_BLOCK).*")) return "mechanics";
+        if (m.matches(".*(FLOWER|ORCHID|POPPY|DANDELION|ALLIUM|LILAC|ROSE|PEONY|CACTUS|VINE|DRIPLEAF|LILY|FUNGUS|WART|AZALEA|PROPAGULE).*")) return "plants";
+        if (m.matches(".*(INGOT|DIAMOND|EMERALD|COAL|LAPIS|AMETHYST|QUARTZ|DEBRIS|COPPER|GOLD|IRON).*")) return "minerals";
+        return "other";
+    }
+
+    private void prioritizeContracts(List<String> candidates, Collection<Contract> assigned, UUID uuid, int slot) {
+        Map<String, String> last = new HashMap<>();
+        try (PreparedStatement query = db.prepareStatement("SELECT quest_id, MAX(day) FROM npc_contract_history WHERE uuid=? GROUP BY quest_id")) {
+            query.setString(1, uuid.toString());
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) last.put(rows.getString(1), rows.getString(2));
+            }
+        } catch (SQLException ex) {
+            plugin.getLogger().warning("Nie udalo sie odczytac kolejnosci kontraktow: " + ex.getMessage());
+        }
+        Set<String> categories = new HashSet<>();
+        for (Contract c : assigned) if (c.slot != slot) categories.add(contractCategory(c));
+        Map<String, Contract> details = new HashMap<>();
+        for (String id : candidates) details.put(id, readContract(id));
+        Collections.shuffle(candidates);
+        candidates.sort(Comparator.comparingInt((String id) -> Math.abs(contractTier(details.get(id)) - slot))
+                .thenComparingInt(id -> categories.contains(contractCategory(details.get(id))) ? 1 : 0)
+                .thenComparing(id -> last.getOrDefault(id, "")));
     }
 
     private Contract contractAt(List<Contract> contracts, int slot) {
@@ -584,7 +620,7 @@ public final class QuestNpcSystem implements Listener {
         candidates.removeIf(id -> { Contract c = readContract(id); return c == null || !plugin.isDimensionEnabled(c.dimension) || used.contains(id) || id.equals(current.id) || recent.contains(id); });
         if (candidates.isEmpty()) { say(player, "Nie mam teraz innego zlecenia."); open(player, currentContracts); return; }
         if (player.getLevel() < 10) { say(player, "Do ponownego losowania potrzebujesz 10 poziomów doświadczenia."); open(player, currentContracts); return; }
-        Collections.shuffle(candidates);
+        prioritizeContracts(candidates, currentContracts, player.getUniqueId(), slot);
         try (PreparedStatement update = db.prepareStatement("UPDATE npc_contracts SET quest_id=?,claimed=0 WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
             update.setString(1, candidates.get(0)); update.setString(2, player.getUniqueId().toString()); update.setString(3, today()); update.setInt(4, slot);
             if (update.executeUpdate() != 1) { say(player, "Nie udało się zmienić kontraktu."); open(player, getContracts(player)); return; }
