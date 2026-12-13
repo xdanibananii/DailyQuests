@@ -508,6 +508,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
 
         Set<String> assignedToday = tasksAssignedRecently(uuid);
+        if (assignedToday == null) { List<Task> existing = new ArrayList<>(base); existing.addAll(nether); existing.addAll(end); return existing; }
         for (Task task : base) {
             assignedToday.add(task.id);
             recordTaskHistory(uuid, task.id, day);
@@ -671,6 +672,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
         } catch (SQLException ex) {
             getLogger().warning("Nie udało się odczytać siedmiodniowej historii zadań: " + ex.getMessage());
+            return null;
         }
         return assigned;
     }
@@ -1145,6 +1147,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                     String uuid=playerRows.getString(1);
                     List<TaskSlot> replacements=new ArrayList<>();
                     Set<String> assigned=tasksAssignedRecently(UUID.fromString(uuid));
+                    if (assigned == null) continue;
                     try(PreparedStatement rows=db.prepareStatement("SELECT slot,task_id FROM player_tasks WHERE uuid=? AND day=? ORDER BY slot")) {
                         rows.setString(1,uuid); rows.setString(2,day);
                         try(ResultSet tasks=rows.executeQuery()) {
@@ -2291,6 +2294,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 return;
             }
             Set<String> assignedToday=tasksAssignedRecently(p.getUniqueId());
+            if (assignedToday == null) { p.sendMessage(ChatColor.RED+"Historia zadań jest chwilowo niedostępna."); return; }
             // Also protect against task assignments made before daily history was introduced.
             for(Task existing:tasks) {
                 assignedToday.add(existing.id);
