@@ -130,6 +130,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS player_stats (uuid TEXT PRIMARY KEY, streak INTEGER NOT NULL DEFAULT 0, last_streak_day TEXT NOT NULL DEFAULT '', total_completed INTEGER NOT NULL DEFAULT 0)");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS weekly_tasks (uuid TEXT NOT NULL, week TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 0, challenge_id TEXT NOT NULL DEFAULT '', PRIMARY KEY(uuid,week))");
                 try { s.executeUpdate("ALTER TABLE weekly_tasks ADD COLUMN challenge_id TEXT NOT NULL DEFAULT ''"); } catch (SQLException ignored) { }
+                s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_placements (uuid TEXT NOT NULL, day TEXT NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, PRIMARY KEY(uuid,day,world,x,y,z))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_music_plays (uuid TEXT NOT NULL, day TEXT NOT NULL, disc TEXT NOT NULL, PRIMARY KEY(uuid,day,disc))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
@@ -1854,6 +1855,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Player player = event.getPlayer();
         if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
         String material = event.getBlockPlaced().getType().name();
+        Location location = event.getBlockPlaced().getLocation();
+        try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_placements(uuid,day,world,x,y,z) VALUES(?,?,?,?,?,?)")) {
+            insert.setString(1, player.getUniqueId().toString());
+            insert.setString(2, today());
+            insert.setString(3, location.getWorld().getUID().toString());
+            insert.setInt(4, location.getBlockX());
+            insert.setInt(5, location.getBlockY());
+            insert.setInt(6, location.getBlockZ());
+            if (insert.executeUpdate() == 0) return;
+        } catch (SQLException ex) {
+            getLogger().warning("Nie udało się zapisać postawienia bloku: " + ex.getMessage());
+            return;
+        }
         for (Task task : ensureTasks(player)) {
             updateEvent(player, task, "PLACE", material, 1);
             if (material.equals("WHEAT") || material.equals("CARROTS") || material.equals("POTATOES")
@@ -1863,8 +1877,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
     }
 
-    @EventHandler public void onBreak(BlockBreakEvent e){
-        if(e.isCancelled())return;
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBreak(BlockBreakEvent e){
+        if(e.isCancelled() || e.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL)return;
         Material brokenType = e.getBlock().getType();
         if (isWoodLog(brokenType) && consumePlacedWoodMarker(e.getBlock().getLocation(), brokenType)) return;
         // Harvest quests explicitly ask for mature crops; immature plants do not count.
@@ -1880,7 +1894,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             updateEvent(e.getPlayer(),t,"BREAK",type,amount);
     }
     @EventHandler public void onKill(EntityDeathEvent e){
-        Player p=e.getEntity().getKiller();if(p==null)return;
+        Player p=e.getEntity().getKiller();if(p==null || p.getGameMode() != org.bukkit.GameMode.SURVIVAL)return;
         String type=e.getEntityType().name();
         updateWeekly(p,"KILL",type,1);
         for(Task t:ensureTasks(p))if(dimensionMatches(t,e.getEntity().getWorld()))updateEvent(p,t,"KILL",type,1);
