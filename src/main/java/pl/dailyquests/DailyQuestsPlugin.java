@@ -543,9 +543,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Collections.shuffle(endCandidates);
         base.addAll(selectDailyBaseTasks(baseCandidates, base, requiredBase));
         while (nether.size() < requiredNether && !netherCandidates.isEmpty())
-            nether.add(netherCandidates.remove(0));
+            nether.add(takeDiverseTask(netherCandidates, nether, List.of()));
         while (end.size() < requiredEnd && !endCandidates.isEmpty())
-            end.add(endCandidates.remove(0));
+            end.add(takeDiverseTask(endCandidates, end, List.of()));
 
         List<Task> result = combineTasks(base, nether, end);
         try (PreparedStatement delete = db.prepareStatement(
@@ -565,6 +565,32 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return result;
     }
 
+    private String questCategory(Task task) {
+        return switch (task.type) {
+            case "BREAK" -> "gathering";
+            case "KILL" -> "combat";
+            case "CRAFT", "SMELT", "ANVIL", "ENCHANT", "BREW" -> "workshop";
+            case "WALK", "SWIM", "RIDE", "BOAT", "GLIDE", "BIOME" -> "travel";
+            case "PLANT", "BREED", "SHEAR" -> "farm";
+            case "EAT", "FISH" -> "food";
+            case "PLACE" -> "building";
+            case "BRUSH", "MUSIC", "TRADE", "SLEEP" -> "activities";
+            default -> task.type;
+        };
+    }
+
+    private Task takeDiverseTask(List<Task> candidates, List<Task> existing, List<Task> selected) {
+        Map<String, Integer> counts = new HashMap<>();
+        for (Task task : existing) counts.merge(questCategory(task), 1, Integer::sum);
+        for (Task task : selected) counts.merge(questCategory(task), 1, Integer::sum);
+        int best = 0;
+        for (int i = 1; i < candidates.size(); i++) {
+            if (counts.getOrDefault(questCategory(candidates.get(i)), 0)
+                    < counts.getOrDefault(questCategory(candidates.get(best)), 0)) best = i;
+        }
+        return candidates.remove(best);
+    }
+
     private List<Task> selectDailyBaseTasks(List<Task> candidates, List<Task> existing, int required) {
         Map<String, List<Task>> byDifficulty = new HashMap<>();
         for (String difficulty : List.of("EASY", "MEDIUM", "HARD")) {
@@ -581,14 +607,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         for (String difficulty : desired) {
             if (existing.size() + selected.size() >= required) break;
             List<Task> group = byDifficulty.get(difficulty);
-            if (group != null && !group.isEmpty()) selected.add(group.remove(0));
+            if (group != null && !group.isEmpty()) selected.add(takeDiverseTask(group, existing, selected));
         }
 
         // If a customized pool lacks one tier, fill the remaining slots from any available tier.
         List<Task> fallback = new ArrayList<>();
         for (List<Task> group : byDifficulty.values()) fallback.addAll(group);
         Collections.shuffle(fallback);
-        while (existing.size() + selected.size() < required && !fallback.isEmpty()) selected.add(fallback.remove(0));
+        while (existing.size() + selected.size() < required && !fallback.isEmpty()) selected.add(takeDiverseTask(fallback, existing, selected));
 
         if (existing.size() + selected.size() < required) {
             getLogger().warning("Pula zadań Overworld zawiera mniej niż 5 dostępnych zadań; przydzielono "
@@ -2224,7 +2250,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 return;
             }
             p.setLevel(p.getLevel()-5);
-            Task next=candidates.get(random.nextInt(candidates.size()));
+            Collections.shuffle(candidates);
+            List<Task> remaining = new ArrayList<>(tasks);
+            remaining.remove(index);
+            remaining.removeIf(task -> !task.dimension.equals(replacingDimension));
+            List<Task> sameTier = new ArrayList<>(candidates);
+            sameTier.removeIf(task -> !task.difficulty.equals(t.difficulty));
+            Task next=takeDiverseTask(sameTier.isEmpty() ? candidates : sameTier, remaining, List.of());
             tasks.set(index,next);
             cache.put(p.getUniqueId(),tasks);
             cacheDay.put(p.getUniqueId(),today());
