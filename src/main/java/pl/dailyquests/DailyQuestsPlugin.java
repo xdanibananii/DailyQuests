@@ -737,12 +737,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             p.setString(1,uuid.toString());p.setString(2,today());p.setString(3,task.id);p.setInt(4,partIndex);p.setInt(5,part.progress);p.executeUpdate();
         } catch(SQLException ex){getLogger().warning("Nie udało się zapisać postępu combo: "+ex.getMessage());}
     }
+    private boolean needsQuestEvent(Player player, Task task, String type, String target) {
+        if (task.claimed || task.progress >= task.amount || !dimensionMatches(task, player.getWorld())) return false;
+        if ("COMBO".equals(task.type)) return task.comboParts.stream().anyMatch(part ->
+                part.progress < part.amount && part.type.equals(type) && (part.target.equals("ANY") || part.target.equals(target)));
+        return task.type.equals(type) && (task.target.equals("ANY") || task.target.equals(target));
+    }
+
     private void updateEvent(Player p,Task t,String type,String target,int delta) {
         if(t.type.equals("COMBO")) { updateCombo(p,t,type,target,delta); return; }
         if(t.type.equals(type)&&(t.target.equals("ANY")||t.target.equals(target)||(t.target.equals("KELP_PLANT")&&target.equals("KELP")))) update(p,t,delta);
     }
     private void updateCombo(Player p,Task t,String type,String target,int delta) {
-        if(delta<=0||t.claimed||!dimensionMatches(t,p.getWorld()))return;
+        if(delta<=0||t.claimed||t.progress>=t.amount||!dimensionMatches(t,p.getWorld()))return;
         List<Task> list=cache.get(p.getUniqueId()); if(list==null)list=ensureTasks(p);
         for(int i=0;i<list.size();i++)if(list.get(i).id.equals(t.id)) {
             Task actual=list.get(i);int before=actual.progress;
@@ -763,7 +770,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         List<Task> list=cache.get(p.getUniqueId());
         if(list==null) list=ensureTasks(p);
         for(int i=0;i<list.size();i++) if(list.get(i).id.equals(t.id)){
-            Task actual=list.get(i); if(actual.claimed)return;
+            Task actual=list.get(i); if(actual.claimed || actual.progress>=actual.amount)return;
             int before=actual.progress;
             actual.progress=Math.min(actual.amount,actual.progress+delta);
             save(p.getUniqueId(),i,actual);
@@ -1861,12 +1868,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                     || player.getWorld() != block.getWorld()
                     || !(block.getState() instanceof org.bukkit.block.Jukebox current)
                     || current.getRecord().getType() != disc || !current.isPlaying()) return;
+            List<Task> active = ensureTasks(player);
+            if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "MUSIC", "ANY"))) return;
             try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_music_plays(uuid,day,disc) VALUES(?,?,?)")) {
                 insert.setString(1, player.getUniqueId().toString());
                 insert.setString(2, day);
                 insert.setString(3, disc.name());
                 if (insert.executeUpdate() == 1) {
-                    for (Task task : ensureTasks(player)) updateEvent(player, task, "MUSIC", "ANY", 1);
+                    for (Task task : active) updateEvent(player, task, "MUSIC", "ANY", 1);
                 }
             } catch (SQLException ex) {
                 getLogger().warning("Nie udało się zapisać odtworzonej płyty: " + ex.getMessage());
@@ -1921,6 +1930,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Player player = event.getPlayer();
         if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
         String material = event.getBlockPlaced().getType().name();
+        List<Task> active = ensureTasks(player);
+        if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "PLACE", material)
+                || needsQuestEvent(player, task, "PLANT", material))) return;
         Location location = event.getBlockPlaced().getLocation();
         try (PreparedStatement insert = db.prepareStatement("INSERT OR IGNORE INTO quest_placements(uuid,day,world,x,y,z) VALUES(?,?,?,?,?,?)")) {
             insert.setString(1, player.getUniqueId().toString());
@@ -1934,7 +1946,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().warning("Nie udało się zapisać postawienia bloku: " + ex.getMessage());
             return;
         }
-        for (Task task : ensureTasks(player)) {
+        for (Task task : active) {
             updateEvent(player, task, "PLACE", material, 1);
             if (material.equals("WHEAT") || material.equals("CARROTS") || material.equals("POTATOES")
                     || material.equals("BEETROOTS") || material.equals("NETHER_WART")) {
@@ -2185,6 +2197,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (to == null || event instanceof PlayerTeleportEvent || player.getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
         if (from.getWorld() == to.getWorld() && from.getBlockX() == to.getBlockX()
                 && from.getBlockY() == to.getBlockY() && from.getBlockZ() == to.getBlockZ()) return;
+        List<Task> active = ensureTasks(player);
+        if (active.stream().noneMatch(task -> needsQuestEvent(player, task, "BIOME", "ANY"))) return;
         String biome = to.getBlock().getBiome().getKey().toString();
         String dimension = to.getWorld().getEnvironment().name();
         String key = today() + ":" + dimension + ":" + biome;
@@ -2195,7 +2209,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             insert.setString(3, dimension);
             insert.setString(4, biome);
             if (insert.executeUpdate() == 1) {
-                for (Task task : ensureTasks(player)) updateEvent(player, task, "BIOME", "ANY", 1);
+                for (Task task : active) updateEvent(player, task, "BIOME", "ANY", 1);
             }
         } catch (SQLException ex) {
             lastQuestBiome.remove(player.getUniqueId());
