@@ -828,3 +828,1220 @@ contracts:
     amount: 24
     reward-stars: 8
     reward-xp: 300
+
+  # Quest Diversity Update - nowe kontrakty
+
+  diversity_bread:
+    dimension: OVERWORLD
+    name: "&6Piekarz: chleb"
+    description: "&7Piekarz zamawia chleb. Dostarcz wymagany towar do Michaiła."
+    item: BREAD
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cake:
+    dimension: OVERWORLD
+    name: "&6Piekarz: ciasta"
+    description: "&7Piekarz zamawia ciasta. Dostarcz wymagany towar do Michaiła."
+    item: CAKE
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cookie:
+    dimension: OVERWORLD
+    name: "&6Piekarz: ciastka"
+    description: "&7Piekarz zamawia ciastka. Dostarcz wymagany towar do Michaiła."
+    item: COOKIE
+    amount: 48
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_pumpkin_pie:
+    dimension: OVERWORLD
+    name: "&6Piekarz: placki dyniowe"
+    description: "&7Piekarz zamawia placki dyniowe. Dostarcz wymagany towar do Michaiła."
+    item: PUMPKIN_PIE
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_golden_carrot:
+    dimension: OVERWORLD
+    name: "&6Piekarz: złote marchewki"
+    description: "&7Piekarz zamawia złote marchewki. Dostarcz wymagany towar do Michaiła."
+    item: GOLDEN_CARROT
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_mushroom_stew:
+    dimension: OVERWORLD
+    name: "&6Piekarz: zupa grzybowa"
+    description: "&7Piekarz zamawia zupa grzybowa. Dostarcz wymagany towar do Michaiła."
+    item: MUSHROOM_STEW
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_beetroot_soup:
+    dimension: OVERWORLD
+    name: "&6Piekarz: barszcz"
+    description: "&7Piekarz zamawia barszcz. Dostarcz wymagany towar do Michaiła."
+    item: BEETROOT_SOUP
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_beetroot:
+    dimension: OVERWORLD
+    name: "&6Piekarz: buraki"
+    description: "&7Piekarz zamawia buraki. Dostarcz wymagany towar do Michaiła."
+    item: BEETROOT
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_sweet_berries:
+    dimension: OVERWORLD
+    name: "&6Piekarz: słodkie jagody"
+    description: "&7Piekarz zamawia słodkie jagody. Dostarcz wymagany towar do Michaiła."
+    item: SWEET_BERRIES
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_dried_kelp_block:
+    dimension: OVERWORLD
+    name: "&6Piekarz: bloki suszonych wodorostów"
+    description: "&7Piekarz zamawia bloki suszonych wodorostów. Dostarcz wymagany towar do Michaiła."
+    item: DRIED_KELP_BLOCK
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_hay_block:
+    dimension: OVERWORLD
+    name: "&6Piekarz: bele siana"
+    description: "&7Piekarz zamawia bele siana. Dostarcz wymagany towar do Michaiła."
+    item: HAY_BLOCK
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_golden_apple:
+    dimension: OVERWORLD
+    name: "&6Piekarz: złote jabłka"
+    description: "&7Piekarz zamawia złote jabłka. Dostarcz wymagany towar do Michaiła."
+    item: GOLDEN_APPLE
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_birch_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: brzozowe bale"
+    description: "&7Cieśla zamawia brzozowe bale. Dostarcz wymagany towar do Michaiła."
+    item: BIRCH_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_spruce_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: świerkowe bale"
+    description: "&7Cieśla zamawia świerkowe bale. Dostarcz wymagany towar do Michaiła."
+    item: SPRUCE_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_jungle_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: tropikalne bale"
+    description: "&7Cieśla zamawia tropikalne bale. Dostarcz wymagany towar do Michaiła."
+    item: JUNGLE_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_acacia_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: akacjowe bale"
+    description: "&7Cieśla zamawia akacjowe bale. Dostarcz wymagany towar do Michaiła."
+    item: ACACIA_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_dark_oak_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: ciemne dębowe bale"
+    description: "&7Cieśla zamawia ciemne dębowe bale. Dostarcz wymagany towar do Michaiła."
+    item: DARK_OAK_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_mangrove_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: mangrowe bale"
+    description: "&7Cieśla zamawia mangrowe bale. Dostarcz wymagany towar do Michaiła."
+    item: MANGROVE_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cherry_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: wiśniowe bale"
+    description: "&7Cieśla zamawia wiśniowe bale. Dostarcz wymagany towar do Michaiła."
+    item: CHERRY_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_pale_oak_log:
+    dimension: OVERWORLD
+    name: "&6Cieśla: blade dębowe bale"
+    description: "&7Cieśla zamawia blade dębowe bale. Dostarcz wymagany towar do Michaiła."
+    item: PALE_OAK_LOG
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_bamboo_block:
+    dimension: OVERWORLD
+    name: "&6Cieśla: bloki bambusa"
+    description: "&7Cieśla zamawia bloki bambusa. Dostarcz wymagany towar do Michaiła."
+    item: BAMBOO_BLOCK
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_barrel:
+    dimension: OVERWORLD
+    name: "&6Cieśla: beczki"
+    description: "&7Cieśla zamawia beczki. Dostarcz wymagany towar do Michaiła."
+    item: BARREL
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_chest:
+    dimension: OVERWORLD
+    name: "&6Cieśla: skrzynie"
+    description: "&7Cieśla zamawia skrzynie. Dostarcz wymagany towar do Michaiła."
+    item: CHEST
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_ladder:
+    dimension: OVERWORLD
+    name: "&6Cieśla: drabiny"
+    description: "&7Cieśla zamawia drabiny. Dostarcz wymagany towar do Michaiła."
+    item: LADDER
+    amount: 48
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_scaffolding:
+    dimension: OVERWORLD
+    name: "&6Cieśla: rusztowania"
+    description: "&7Cieśla zamawia rusztowania. Dostarcz wymagany towar do Michaiła."
+    item: SCAFFOLDING
+    amount: 48
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_oak_fence:
+    dimension: OVERWORLD
+    name: "&6Cieśla: dębowe płoty"
+    description: "&7Cieśla zamawia dębowe płoty. Dostarcz wymagany towar do Michaiła."
+    item: OAK_FENCE
+    amount: 48
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_spruce_trapdoor:
+    dimension: OVERWORLD
+    name: "&6Cieśla: świerkowe klapy"
+    description: "&7Cieśla zamawia świerkowe klapy. Dostarcz wymagany towar do Michaiła."
+    item: SPRUCE_TRAPDOOR
+    amount: 24
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cobblestone:
+    dimension: OVERWORLD
+    name: "&6Murarz: bruk"
+    description: "&7Murarz zamawia bruk. Dostarcz wymagany towar do Michaiła."
+    item: COBBLESTONE
+    amount: 128
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_deepslate:
+    dimension: OVERWORLD
+    name: "&6Murarz: łupek"
+    description: "&7Murarz zamawia łupek. Dostarcz wymagany towar do Michaiła."
+    item: DEEPSLATE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_cobbled_deepslate:
+    dimension: OVERWORLD
+    name: "&6Murarz: brukowany łupek"
+    description: "&7Murarz zamawia brukowany łupek. Dostarcz wymagany towar do Michaiła."
+    item: COBBLED_DEEPSLATE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_granite:
+    dimension: OVERWORLD
+    name: "&6Murarz: granit"
+    description: "&7Murarz zamawia granit. Dostarcz wymagany towar do Michaiła."
+    item: GRANITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_diorite:
+    dimension: OVERWORLD
+    name: "&6Murarz: dioryt"
+    description: "&7Murarz zamawia dioryt. Dostarcz wymagany towar do Michaiła."
+    item: DIORITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_andesite:
+    dimension: OVERWORLD
+    name: "&6Murarz: andezyt"
+    description: "&7Murarz zamawia andezyt. Dostarcz wymagany towar do Michaiła."
+    item: ANDESITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_polished_granite:
+    dimension: OVERWORLD
+    name: "&6Murarz: polerowany granit"
+    description: "&7Murarz zamawia polerowany granit. Dostarcz wymagany towar do Michaiła."
+    item: POLISHED_GRANITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_polished_diorite:
+    dimension: OVERWORLD
+    name: "&6Murarz: polerowany dioryt"
+    description: "&7Murarz zamawia polerowany dioryt. Dostarcz wymagany towar do Michaiła."
+    item: POLISHED_DIORITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_polished_andesite:
+    dimension: OVERWORLD
+    name: "&6Murarz: polerowany andezyt"
+    description: "&7Murarz zamawia polerowany andezyt. Dostarcz wymagany towar do Michaiła."
+    item: POLISHED_ANDESITE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_deepslate_bricks:
+    dimension: OVERWORLD
+    name: "&6Murarz: cegły łupkowe"
+    description: "&7Murarz zamawia cegły łupkowe. Dostarcz wymagany towar do Michaiła."
+    item: DEEPSLATE_BRICKS
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_deepslate_tiles:
+    dimension: OVERWORLD
+    name: "&6Murarz: płytki łupkowe"
+    description: "&7Murarz zamawia płytki łupkowe. Dostarcz wymagany towar do Michaiła."
+    item: DEEPSLATE_TILES
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_mud_bricks:
+    dimension: OVERWORLD
+    name: "&6Murarz: cegły błotne"
+    description: "&7Murarz zamawia cegły błotne. Dostarcz wymagany towar do Michaiła."
+    item: MUD_BRICKS
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_packed_mud:
+    dimension: OVERWORLD
+    name: "&6Murarz: ubite błoto"
+    description: "&7Murarz zamawia ubite błoto. Dostarcz wymagany towar do Michaiła."
+    item: PACKED_MUD
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_sandstone:
+    dimension: OVERWORLD
+    name: "&6Murarz: piaskowiec"
+    description: "&7Murarz zamawia piaskowiec. Dostarcz wymagany towar do Michaiła."
+    item: SANDSTONE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_red_sandstone:
+    dimension: OVERWORLD
+    name: "&6Murarz: czerwony piaskowiec"
+    description: "&7Murarz zamawia czerwony piaskowiec. Dostarcz wymagany towar do Michaiła."
+    item: RED_SANDSTONE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_smooth_stone:
+    dimension: OVERWORLD
+    name: "&6Murarz: gładki kamień"
+    description: "&7Murarz zamawia gładki kamień. Dostarcz wymagany towar do Michaiła."
+    item: SMOOTH_STONE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_mossy_stone_bricks:
+    dimension: OVERWORLD
+    name: "&6Murarz: omszałe cegły"
+    description: "&7Murarz zamawia omszałe cegły. Dostarcz wymagany towar do Michaiła."
+    item: MOSSY_STONE_BRICKS
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_calcite:
+    dimension: OVERWORLD
+    name: "&6Murarz: kalcyt"
+    description: "&7Murarz zamawia kalcyt. Dostarcz wymagany towar do Michaiła."
+    item: CALCITE
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_tuff:
+    dimension: OVERWORLD
+    name: "&6Murarz: tuf"
+    description: "&7Murarz zamawia tuf. Dostarcz wymagany towar do Michaiła."
+    item: TUFF
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_tuff_bricks:
+    dimension: OVERWORLD
+    name: "&6Murarz: cegły tufowe"
+    description: "&7Murarz zamawia cegły tufowe. Dostarcz wymagany towar do Michaiła."
+    item: TUFF_BRICKS
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_white_concrete:
+    dimension: OVERWORLD
+    name: "&6Murarz: biały beton"
+    description: "&7Murarz zamawia biały beton. Dostarcz wymagany towar do Michaiła."
+    item: WHITE_CONCRETE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_blue_concrete:
+    dimension: OVERWORLD
+    name: "&6Murarz: niebieski beton"
+    description: "&7Murarz zamawia niebieski beton. Dostarcz wymagany towar do Michaiła."
+    item: BLUE_CONCRETE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_white_terracotta:
+    dimension: OVERWORLD
+    name: "&6Murarz: biała terakota"
+    description: "&7Murarz zamawia biała terakota. Dostarcz wymagany towar do Michaiła."
+    item: WHITE_TERRACOTTA
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_glass_pane:
+    dimension: OVERWORLD
+    name: "&6Murarz: szyby"
+    description: "&7Murarz zamawia szyby. Dostarcz wymagany towar do Michaiła."
+    item: GLASS_PANE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_snow_block:
+    dimension: OVERWORLD
+    name: "&6Murarz: bloki śniegu"
+    description: "&7Murarz zamawia bloki śniegu. Dostarcz wymagany towar do Michaiła."
+    item: SNOW_BLOCK
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_packed_ice:
+    dimension: OVERWORLD
+    name: "&6Murarz: zbity lód"
+    description: "&7Murarz zamawia zbity lód. Dostarcz wymagany towar do Michaiła."
+    item: PACKED_ICE
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_blue_ice:
+    dimension: OVERWORLD
+    name: "&6Murarz: niebieski lód"
+    description: "&7Murarz zamawia niebieski lód. Dostarcz wymagany towar do Michaiła."
+    item: BLUE_ICE
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_blue_orchid:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: niebieskie storczyki"
+    description: "&7Ogrodnik zamawia niebieskie storczyki. Dostarcz wymagany towar do Michaiła."
+    item: BLUE_ORCHID
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_allium:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: czosnki ozdobne"
+    description: "&7Ogrodnik zamawia czosnki ozdobne. Dostarcz wymagany towar do Michaiła."
+    item: ALLIUM
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_poppy:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: maki"
+    description: "&7Ogrodnik zamawia maki. Dostarcz wymagany towar do Michaiła."
+    item: POPPY
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_dandelion:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: mniszki"
+    description: "&7Ogrodnik zamawia mniszki. Dostarcz wymagany towar do Michaiła."
+    item: DANDELION
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_sunflower:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: słoneczniki"
+    description: "&7Ogrodnik zamawia słoneczniki. Dostarcz wymagany towar do Michaiła."
+    item: SUNFLOWER
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_lilac:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: bzy"
+    description: "&7Ogrodnik zamawia bzy. Dostarcz wymagany towar do Michaiła."
+    item: LILAC
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_rose_bush:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: krzewy róż"
+    description: "&7Ogrodnik zamawia krzewy róż. Dostarcz wymagany towar do Michaiła."
+    item: ROSE_BUSH
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_peony:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: piwonie"
+    description: "&7Ogrodnik zamawia piwonie. Dostarcz wymagany towar do Michaiła."
+    item: PEONY
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cactus:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: kaktusy"
+    description: "&7Ogrodnik zamawia kaktusy. Dostarcz wymagany towar do Michaiła."
+    item: CACTUS
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_sugar_cane:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: trzcina cukrowa"
+    description: "&7Ogrodnik zamawia trzcina cukrowa. Dostarcz wymagany towar do Michaiła."
+    item: SUGAR_CANE
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_bamboo:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: bambus"
+    description: "&7Ogrodnik zamawia bambus. Dostarcz wymagany towar do Michaiła."
+    item: BAMBOO
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_vine:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: pnącza"
+    description: "&7Ogrodnik zamawia pnącza. Dostarcz wymagany towar do Michaiła."
+    item: VINE
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_lily_pad:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: lilie wodne"
+    description: "&7Ogrodnik zamawia lilie wodne. Dostarcz wymagany towar do Michaiła."
+    item: LILY_PAD
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_big_dripleaf:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: duże spadkolisty"
+    description: "&7Ogrodnik zamawia duże spadkolisty. Dostarcz wymagany towar do Michaiła."
+    item: BIG_DRIPLEAF
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_mangrove_propagule:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: sadzonki mangrowca"
+    description: "&7Ogrodnik zamawia sadzonki mangrowca. Dostarcz wymagany towar do Michaiła."
+    item: MANGROVE_PROPAGULE
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_cherry_sapling:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: sadzonki wiśni"
+    description: "&7Ogrodnik zamawia sadzonki wiśni. Dostarcz wymagany towar do Michaiła."
+    item: CHERRY_SAPLING
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_oak_sapling:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: sadzonki dębu"
+    description: "&7Ogrodnik zamawia sadzonki dębu. Dostarcz wymagany towar do Michaiła."
+    item: OAK_SAPLING
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_pitcher_plant:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: dzbaneczniki"
+    description: "&7Ogrodnik zamawia dzbaneczniki. Dostarcz wymagany towar do Michaiła."
+    item: PITCHER_PLANT
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_torchflower:
+    dimension: OVERWORLD
+    name: "&6Ogrodnik: kwiaty pochodni"
+    description: "&7Ogrodnik zamawia kwiaty pochodni. Dostarcz wymagany towar do Michaiła."
+    item: TORCHFLOWER
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_comparator:
+    dimension: OVERWORLD
+    name: "&6Mechanik: komparatory"
+    description: "&7Mechanik zamawia komparatory. Dostarcz wymagany towar do Michaiła."
+    item: COMPARATOR
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_repeater:
+    dimension: OVERWORLD
+    name: "&6Mechanik: przekaźniki"
+    description: "&7Mechanik zamawia przekaźniki. Dostarcz wymagany towar do Michaiła."
+    item: REPEATER
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_dispenser:
+    dimension: OVERWORLD
+    name: "&6Mechanik: dozowniki"
+    description: "&7Mechanik zamawia dozowniki. Dostarcz wymagany towar do Michaiła."
+    item: DISPENSER
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_dropper:
+    dimension: OVERWORLD
+    name: "&6Mechanik: podajniki"
+    description: "&7Mechanik zamawia podajniki. Dostarcz wymagany towar do Michaiła."
+    item: DROPPER
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_hopper:
+    dimension: OVERWORLD
+    name: "&6Mechanik: lejki"
+    description: "&7Mechanik zamawia lejki. Dostarcz wymagany towar do Michaiła."
+    item: HOPPER
+    amount: 8
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_redstone_lamp:
+    dimension: OVERWORLD
+    name: "&6Mechanik: lampy redstone"
+    description: "&7Mechanik zamawia lampy redstone. Dostarcz wymagany towar do Michaiła."
+    item: REDSTONE_LAMP
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_lightning_rod:
+    dimension: OVERWORLD
+    name: "&6Mechanik: piorunochrony"
+    description: "&7Mechanik zamawia piorunochrony. Dostarcz wymagany towar do Michaiła."
+    item: LIGHTNING_ROD
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_rail:
+    dimension: OVERWORLD
+    name: "&6Mechanik: tory"
+    description: "&7Mechanik zamawia tory. Dostarcz wymagany towar do Michaiła."
+    item: RAIL
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_powered_rail:
+    dimension: OVERWORLD
+    name: "&6Mechanik: zasilane tory"
+    description: "&7Mechanik zamawia zasilane tory. Dostarcz wymagany towar do Michaiła."
+    item: POWERED_RAIL
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_detector_rail:
+    dimension: OVERWORLD
+    name: "&6Mechanik: tory z czujnikiem"
+    description: "&7Mechanik zamawia tory z czujnikiem. Dostarcz wymagany towar do Michaiła."
+    item: DETECTOR_RAIL
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_minecart:
+    dimension: OVERWORLD
+    name: "&6Mechanik: wagoniki"
+    description: "&7Mechanik zamawia wagoniki. Dostarcz wymagany towar do Michaiła."
+    item: MINECART
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_note_block:
+    dimension: OVERWORLD
+    name: "&6Mechanik: bloki dźwiękowe"
+    description: "&7Mechanik zamawia bloki dźwiękowe. Dostarcz wymagany towar do Michaiła."
+    item: NOTE_BLOCK
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_jukebox:
+    dimension: OVERWORLD
+    name: "&6Mechanik: szafy grające"
+    description: "&7Mechanik zamawia szafy grające. Dostarcz wymagany towar do Michaiła."
+    item: JUKEBOX
+    amount: 2
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_crafter:
+    dimension: OVERWORLD
+    name: "&6Mechanik: automatyczne stoły rzemieślnicze"
+    description: "&7Mechanik zamawia automatyczne stoły rzemieślnicze. Dostarcz wymagany towar do Michaiła."
+    item: CRAFTER
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_snowball:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: śnieżki"
+    description: "&7Kolekcjoner zamawia śnieżki. Dostarcz wymagany towar do Michaiła."
+    item: SNOWBALL
+    amount: 64
+    reward-stars: 6
+    reward-xp: 240
+
+  diversity_heart_of_the_sea:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: serce oceanu"
+    description: "&7Kolekcjoner zamawia serce oceanu. Dostarcz wymagany towar do Michaiła."
+    item: HEART_OF_THE_SEA
+    amount: 1
+    reward-stars: 15
+    reward-xp: 900
+
+  diversity_diamond_block:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: bloki diamentu"
+    description: "&7Kolekcjoner zamawia bloki diamentu. Dostarcz wymagany towar do Michaiła."
+    item: DIAMOND_BLOCK
+    amount: 2
+    reward-stars: 20
+    reward-xp: 1200
+
+  diversity_music_disc_cat:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: płyta Cat"
+    description: "&7Kolekcjoner zamawia płyta Cat. Dostarcz wymagany towar do Michaiła."
+    item: MUSIC_DISC_CAT
+    amount: 1
+    reward-stars: 10
+    reward-xp: 500
+
+  diversity_trident:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: trójząb"
+    description: "&7Kolekcjoner zamawia trójząb. Dostarcz wymagany towar do Michaiła."
+    item: TRIDENT
+    amount: 1
+    reward-stars: 18
+    reward-xp: 1000
+
+  diversity_saddle:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: siodła"
+    description: "&7Kolekcjoner zamawia siodła. Dostarcz wymagany towar do Michaiła."
+    item: SADDLE
+    amount: 2
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_name_tag:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: znaczniki nazw"
+    description: "&7Kolekcjoner zamawia znaczniki nazw. Dostarcz wymagany towar do Michaiła."
+    item: NAME_TAG
+    amount: 2
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_armadillo_scute:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: tarczki pancernika"
+    description: "&7Kolekcjoner zamawia tarczki pancernika. Dostarcz wymagany towar do Michaiła."
+    item: ARMADILLO_SCUTE
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_turtle_scute:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: tarczki żółwia"
+    description: "&7Kolekcjoner zamawia tarczki żółwia. Dostarcz wymagany towar do Michaiła."
+    item: TURTLE_SCUTE
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_sponge:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: gąbki"
+    description: "&7Kolekcjoner zamawia gąbki. Dostarcz wymagany towar do Michaiła."
+    item: SPONGE
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_brush:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: pędzle"
+    description: "&7Kolekcjoner zamawia pędzle. Dostarcz wymagany towar do Michaiła."
+    item: BRUSH
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_decorated_pot:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: zdobione garnki"
+    description: "&7Kolekcjoner zamawia zdobione garnki. Dostarcz wymagany towar do Michaiła."
+    item: DECORATED_POT
+    amount: 4
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_experience_bottle:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: butelki doświadczenia"
+    description: "&7Kolekcjoner zamawia butelki doświadczenia. Dostarcz wymagany towar do Michaiła."
+    item: EXPERIENCE_BOTTLE
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_goat_horn:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: kozi róg"
+    description: "&7Kolekcjoner zamawia kozi róg. Dostarcz wymagany towar do Michaiła."
+    item: GOAT_HORN
+    amount: 1
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_amethyst_block:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: bloki ametystu"
+    description: "&7Kolekcjoner zamawia bloki ametystu. Dostarcz wymagany towar do Michaiła."
+    item: AMETHYST_BLOCK
+    amount: 32
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_copper_block:
+    dimension: OVERWORLD
+    name: "&6Kolekcjoner: bloki miedzi"
+    description: "&7Kolekcjoner zamawia bloki miedzi. Dostarcz wymagany towar do Michaiła."
+    item: COPPER_BLOCK
+    amount: 16
+    reward-stars: 5
+    reward-xp: 200
+
+  diversity_nether_wart:
+    dimension: NETHER
+    name: "&6Alchemik: brodawki netherowe"
+    description: "&7Alchemik zamawia brodawki netherowe. Dostarcz wymagany towar do Michaiła."
+    item: NETHER_WART
+    amount: 48
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_fire_charge:
+    dimension: NETHER
+    name: "&6Alchemik: kule ognia"
+    description: "&7Alchemik zamawia kule ognia. Dostarcz wymagany towar do Michaiła."
+    item: FIRE_CHARGE
+    amount: 16
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_ancient_debris:
+    dimension: NETHER
+    name: "&6Alchemik: pradawne zgliszcza"
+    description: "&7Alchemik zamawia pradawne zgliszcza. Dostarcz wymagany towar do Michaiła."
+    item: ANCIENT_DEBRIS
+    amount: 2
+    reward-stars: 13
+    reward-xp: 700
+
+  diversity_wither_skeleton_skull:
+    dimension: NETHER
+    name: "&6Alchemik: czaszka witherowego szkieletu"
+    description: "&7Alchemik zamawia czaszka witherowego szkieletu. Dostarcz wymagany towar do Michaiła."
+    item: WITHER_SKELETON_SKULL
+    amount: 1
+    reward-stars: 15
+    reward-xp: 800
+
+  diversity_netherite_ingot:
+    dimension: NETHER
+    name: "&6Alchemik: sztabka netherytu"
+    description: "&7Alchemik zamawia sztabka netherytu. Dostarcz wymagany towar do Michaiła."
+    item: NETHERITE_INGOT
+    amount: 1
+    reward-stars: 25
+    reward-xp: 1500
+
+  diversity_warped_fungus_on_a_stick:
+    dimension: NETHER
+    name: "&6Alchemik: spaczony grzyb na patyku"
+    description: "&7Alchemik zamawia spaczony grzyb na patyku. Dostarcz wymagany towar do Michaiła."
+    item: WARPED_FUNGUS_ON_A_STICK
+    amount: 4
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_netherrack:
+    dimension: NETHER
+    name: "&6Alchemik: netherrack"
+    description: "&7Alchemik zamawia netherrack. Dostarcz wymagany towar do Michaiła."
+    item: NETHERRACK
+    amount: 128
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_basalt:
+    dimension: NETHER
+    name: "&6Alchemik: bazalt"
+    description: "&7Alchemik zamawia bazalt. Dostarcz wymagany towar do Michaiła."
+    item: BASALT
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_blackstone:
+    dimension: NETHER
+    name: "&6Alchemik: czernit"
+    description: "&7Alchemik zamawia czernit. Dostarcz wymagany towar do Michaiła."
+    item: BLACKSTONE
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_polished_blackstone_bricks:
+    dimension: NETHER
+    name: "&6Alchemik: cegły czernitowe"
+    description: "&7Alchemik zamawia cegły czernitowe. Dostarcz wymagany towar do Michaiła."
+    item: POLISHED_BLACKSTONE_BRICKS
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_crimson_nylium:
+    dimension: NETHER
+    name: "&6Alchemik: szkarłatne nylium"
+    description: "&7Alchemik zamawia szkarłatne nylium. Dostarcz wymagany towar do Michaiła."
+    item: CRIMSON_NYLIUM
+    amount: 32
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_warped_nylium:
+    dimension: NETHER
+    name: "&6Alchemik: spaczone nylium"
+    description: "&7Alchemik zamawia spaczone nylium. Dostarcz wymagany towar do Michaiła."
+    item: WARPED_NYLIUM
+    amount: 32
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_shroomlight:
+    dimension: NETHER
+    name: "&6Alchemik: grzybowe światła"
+    description: "&7Alchemik zamawia grzybowe światła. Dostarcz wymagany towar do Michaiła."
+    item: SHROOMLIGHT
+    amount: 16
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_weeping_vines:
+    dimension: NETHER
+    name: "&6Alchemik: płaczące pnącza"
+    description: "&7Alchemik zamawia płaczące pnącza. Dostarcz wymagany towar do Michaiła."
+    item: WEEPING_VINES
+    amount: 32
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_twisting_vines:
+    dimension: NETHER
+    name: "&6Alchemik: kręte pnącza"
+    description: "&7Alchemik zamawia kręte pnącza. Dostarcz wymagany towar do Michaiła."
+    item: TWISTING_VINES
+    amount: 32
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_crimson_fungus:
+    dimension: NETHER
+    name: "&6Alchemik: szkarłatne grzyby"
+    description: "&7Alchemik zamawia szkarłatne grzyby. Dostarcz wymagany towar do Michaiła."
+    item: CRIMSON_FUNGUS
+    amount: 24
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_warped_fungus:
+    dimension: NETHER
+    name: "&6Alchemik: spaczone grzyby"
+    description: "&7Alchemik zamawia spaczone grzyby. Dostarcz wymagany towar do Michaiła."
+    item: WARPED_FUNGUS
+    amount: 24
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_gilded_blackstone:
+    dimension: NETHER
+    name: "&6Alchemik: złocony czernit"
+    description: "&7Alchemik zamawia złocony czernit. Dostarcz wymagany towar do Michaiła."
+    item: GILDED_BLACKSTONE
+    amount: 8
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_crying_obsidian:
+    dimension: NETHER
+    name: "&6Alchemik: płaczący obsydian"
+    description: "&7Alchemik zamawia płaczący obsydian. Dostarcz wymagany towar do Michaiła."
+    item: CRYING_OBSIDIAN
+    amount: 16
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_shulker_box:
+    dimension: END
+    name: "&6Badacz Kresu: skrzynie shulkerowe"
+    description: "&7Badacz Kresu zamawia skrzynie shulkerowe. Dostarcz wymagany towar do Michaiła."
+    item: SHULKER_BOX
+    amount: 2
+    reward-stars: 12
+    reward-xp: 650
+
+  diversity_end_stone_bricks:
+    dimension: END
+    name: "&6Badacz Kresu: cegły kresowe"
+    description: "&7Badacz Kresu zamawia cegły kresowe. Dostarcz wymagany towar do Michaiła."
+    item: END_STONE_BRICKS
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_purpur_stairs:
+    dimension: END
+    name: "&6Badacz Kresu: purpurowe schody"
+    description: "&7Badacz Kresu zamawia purpurowe schody. Dostarcz wymagany towar do Michaiła."
+    item: PURPUR_STAIRS
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_dragon_head:
+    dimension: END
+    name: "&6Badacz Kresu: głowa smoka"
+    description: "&7Badacz Kresu zamawia głowa smoka. Dostarcz wymagany towar do Michaiła."
+    item: DRAGON_HEAD
+    amount: 1
+    reward-stars: 30
+    reward-xp: 1800
+
+  diversity_elytra:
+    dimension: END
+    name: "&6Badacz Kresu: elytra"
+    description: "&7Badacz Kresu zamawia elytra. Dostarcz wymagany towar do Michaiła."
+    item: ELYTRA
+    amount: 1
+    reward-stars: 40
+    reward-xp: 2500
+
+  diversity_purpur_pillar:
+    dimension: END
+    name: "&6Badacz Kresu: purpurowe filary"
+    description: "&7Badacz Kresu zamawia purpurowe filary. Dostarcz wymagany towar do Michaiła."
+    item: PURPUR_PILLAR
+    amount: 32
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_purpur_slab:
+    dimension: END
+    name: "&6Badacz Kresu: purpurowe półbloki"
+    description: "&7Badacz Kresu zamawia purpurowe półbloki. Dostarcz wymagany towar do Michaiła."
+    item: PURPUR_SLAB
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_end_stone_brick_stairs:
+    dimension: END
+    name: "&6Badacz Kresu: schody kresowe"
+    description: "&7Badacz Kresu zamawia schody kresowe. Dostarcz wymagany towar do Michaiła."
+    item: END_STONE_BRICK_STAIRS
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_end_stone_brick_slab:
+    dimension: END
+    name: "&6Badacz Kresu: półbloki kresowe"
+    description: "&7Badacz Kresu zamawia półbloki kresowe. Dostarcz wymagany towar do Michaiła."
+    item: END_STONE_BRICK_SLAB
+    amount: 64
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_end_stone_brick_wall:
+    dimension: END
+    name: "&6Badacz Kresu: murki kresowe"
+    description: "&7Badacz Kresu zamawia murki kresowe. Dostarcz wymagany towar do Michaiła."
+    item: END_STONE_BRICK_WALL
+    amount: 48
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_chorus_flower:
+    dimension: END
+    name: "&6Badacz Kresu: kwiaty refrenusu"
+    description: "&7Badacz Kresu zamawia kwiaty refrenusu. Dostarcz wymagany towar do Michaiła."
+    item: CHORUS_FLOWER
+    amount: 8
+    reward-stars: 8
+    reward-xp: 320
+
+  diversity_white_shulker_box:
+    dimension: END
+    name: "&6Badacz Kresu: białe skrzynie shulkerowe"
+    description: "&7Badacz Kresu zamawia białe skrzynie shulkerowe. Dostarcz wymagany towar do Michaiła."
+    item: WHITE_SHULKER_BOX
+    amount: 2
+    reward-stars: 12
+    reward-xp: 650
+
+  diversity_ender_chest:
+    dimension: END
+    name: "&6Badacz Kresu: skrzynie Endu"
+    description: "&7Badacz Kresu zamawia skrzynie Endu. Dostarcz wymagany towar do Michaiła."
+    item: ENDER_CHEST
+    amount: 2
+    reward-stars: 8
+    reward-xp: 320
