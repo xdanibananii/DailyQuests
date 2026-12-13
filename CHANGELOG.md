@@ -1,3 +1,10 @@
+## 1.1.22 — Quest Diversity Update
+- Domyślna pula: 500 zadań i 250 kontraktów Michaiła.
+- Siedmiodniowa historia przydziałów i przerzutów; preferencja różnorodnych kategorii.
+- Nowe typy: PLACE, PLANT, SMELT, BOAT, GLIDE, BIOME, BREW, BRUSH, MUSIC.
+- Rozszerzono ochronę przed powtarzaniem postawionych bloków i zbalansowano nowe nagrody.
+- Weryfikacja kompilacji i testy serwerowe pozostają wymagane.
+
 ## 1.1.18
 - Przebudowano układ GUI `/zadania`: pełny separator oddziela górne menu od zadań Overworldu.
 - Zadania Netheru i Endu znajdują się obok siebie w jednym rzędzie, po trzy sloty na wymiar, z centralnym separatorem.
