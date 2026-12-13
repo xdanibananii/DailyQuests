@@ -1588,6 +1588,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "CRAFT" -> "Wytwórz";
             case "BOAT" -> "Przepłyń łodzią";
             case "BIOME" -> "Odwiedź różne biomy";
+            case "BREW" -> "Odbierz uwarzone mikstury";
             case "GLIDE" -> "Przeleć elytrą";
             case "PLACE" -> "Postaw";
             case "PLANT" -> "Posadź";
@@ -1625,6 +1626,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "CRAFT" -> Material.CRAFTING_TABLE;
             case "BOAT" -> Material.OAK_BOAT;
             case "BIOME" -> Material.COMPASS;
+            case "BREW" -> Material.BREWING_STAND;
             case "GLIDE" -> Material.ELYTRA;
             case "PLACE" -> Material.BRICKS;
             case "PLANT" -> Material.WHEAT_SEEDS;
@@ -1830,6 +1832,46 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         for (Task task : ensureTasks(player)) {
             updateEvent(player,task,"CRAFT",type,amount);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestBrewExtract(org.bukkit.event.inventory.BrewEvent event) {
+        // Mark only potion results produced by a completed brewing cycle.
+        org.bukkit.block.Block block = event.getBlock();
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (!(block.getState() instanceof org.bukkit.block.BrewingStand stand)) return;
+            for (int slot = 0; slot < 3; slot++) {
+                ItemStack item = stand.getInventory().getItem(slot);
+                if (item == null || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) continue;
+                meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey(this, "quest_brewed"),
+                        org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+                item.setItemMeta(meta);
+                stand.getInventory().setItem(slot, item);
+            }
+        });
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestPotionTake(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || player.getGameMode() != org.bukkit.GameMode.SURVIVAL
+                || !(event.getClickedInventory() instanceof org.bukkit.inventory.BrewerInventory)
+                || event.getSlot() < 0 || event.getSlot() > 2) return;
+        ItemStack item = event.getCurrentItem();
+        if (item == null || !item.hasItemMeta()) return;
+        org.bukkit.NamespacedKey key = new org.bukkit.NamespacedKey(this, "quest_brewed");
+        if (!item.getItemMeta().getPersistentDataContainer().has(key, org.bukkit.persistence.PersistentDataType.BYTE)) return;
+        if (event.getAction() != InventoryAction.PICKUP_ALL || !event.getCursor().getType().isAir()) return;
+        Bukkit.getScheduler().runTask(this, () -> {
+            ItemStack cursor = player.getItemOnCursor();
+            if (cursor == null || !cursor.hasItemMeta()) return;
+            var meta = cursor.getItemMeta();
+            if (!meta.getPersistentDataContainer().has(key, org.bukkit.persistence.PersistentDataType.BYTE)) return;
+            meta.getPersistentDataContainer().remove(key);
+            cursor.setItemMeta(meta);
+            player.setItemOnCursor(cursor);
+            for (Task task : ensureTasks(player)) updateEvent(player, task, "BREW", "ANY", 1);
+        });
     }
 
     @EventHandler
