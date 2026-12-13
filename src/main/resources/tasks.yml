@@ -4111,402 +4111,204 @@ tasks:
     reward-item: CHORUS_FRUIT
     reward-item-amount: 4
 
-  diversity_combo_smooth_basalt_nether_bricks_nether:
-    name: "&dWarsztat: gładki bazalt i cegły netherowe"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: NETHER
-    amount: 2
-    reward-xp: 750
-    reward-item: GOLD_INGOT
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — gładki bazalt"
-        type: BREAK
-        target: SMOOTH_BASALT
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — cegły netherowe"
-        type: CRAFT
-        target: NETHER_BRICKS
-        amount: 16
-
-  diversity_combo_bogged_scaffolding_overworld:
-    name: "&dUzbrojenie osady: bagniaki i rusztowania"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+  diversity_place_bricks:
+    name: "&bBudowniczy osady"
+    description: "&7Postaw 128 — BRICKS"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: BRICKS
+    amount: 128
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — bagniaki"
-        type: KILL
-        target: BOGGED
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — rusztowania"
-        type: CRAFT
-        target: SCAFFOLDING
-        amount: 16
-
-  diversity_combo_goat_sweet_berries_overworld:
-    name: "&dŻycie na farmie: kozy i słodkie jagody"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_place_stone_bricks:
+    name: "&bKamienna twierdza"
+    description: "&7Postaw 128 — STONE_BRICKS"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: STONE_BRICKS
+    amount: 128
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — kozy"
-        type: BREED
-        target: GOAT
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — słodkie jagody"
-        type: EAT
-        target: SWEET_BERRIES
-        amount: 8
-
-  diversity_combo_calcite_breeze_overworld:
-    name: "&dWyprawa: kalcyt i wichry"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_place_glass:
+    name: "&bSzklany dom"
+    description: "&7Postaw 64 — GLASS"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: GLASS
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — kalcyt"
-        type: BREAK
-        target: CALCITE
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — wichry"
-        type: KILL
-        target: BREEZE
-        amount: 6
-
-  diversity_combo_ladder_dried_kelp_overworld:
-    name: "&dZapasy na drogę: drabiny i suszone wodorosty"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_place_oak_planks:
+    name: "&bWarsztat cieśli"
+    description: "&7Postaw 128 — OAK_PLANKS"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: OAK_PLANKS
+    amount: 128
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — drabiny"
-        type: CRAFT
-        target: LADDER
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — suszone wodorosty"
-        type: EAT
-        target: DRIED_KELP
-        amount: 8
-
-  diversity_combo_tuff_detector_rail_overworld:
-    name: "&dWarsztat: tuf i tory z czujnikiem"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_place_lantern:
+    name: "&bŚwiatła miasta"
+    description: "&7Postaw 16 — LANTERN"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: LANTERN
+    amount: 16
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — tuf"
-        type: BREAK
-        target: TUFF
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — tory z czujnikiem"
-        type: CRAFT
-        target: DETECTOR_RAIL
-        amount: 16
-
-  diversity_combo_vex_activator_rail_overworld:
-    name: "&dUzbrojenie osady: dręczycieli i tory aktywacyjne"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_place_mud_bricks:
+    name: "&bBłotna architektura"
+    description: "&7Postaw 64 — MUD_BRICKS"
+    difficulty: MEDIUM
+    type: PLACE
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: MUD_BRICKS
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — dręczycieli"
-        type: KILL
-        target: VEX
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — tory aktywacyjne"
-        type: CRAFT
-        target: ACTIVATOR_RAIL
-        amount: 16
-
-  diversity_combo_tuff_guardian_overworld:
-    name: "&dWyprawa: tuf i strażników"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_plant_wheat:
+    name: "&bZłote pola"
+    description: "&7Posadź 64 — WHEAT"
+    difficulty: MEDIUM
+    type: PLANT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: WHEAT
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — tuf"
-        type: BREAK
-        target: TUFF
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — strażników"
-        type: KILL
-        target: GUARDIAN
-        amount: 6
-
-  diversity_combo_scaffolding_glow_berries_overworld:
-    name: "&dZapasy na drogę: rusztowania i świecące jagody"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_plant_carrots:
+    name: "&bMarchewkowa farma"
+    description: "&7Posadź 48 — CARROTS"
+    difficulty: MEDIUM
+    type: PLANT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: CARROTS
+    amount: 48
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — rusztowania"
-        type: CRAFT
-        target: SCAFFOLDING
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — świecące jagody"
-        type: EAT
-        target: GLOW_BERRIES
-        amount: 8
-
-  diversity_combo_packed_mud_loom_overworld:
-    name: "&dWarsztat: ubite błoto i krosna"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_plant_potatoes:
+    name: "&bZiemniaczane żniwa"
+    description: "&7Posadź 48 — POTATOES"
+    difficulty: MEDIUM
+    type: PLANT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: POTATOES
+    amount: 48
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — ubite błoto"
-        type: BREAK
-        target: PACKED_MUD
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — krosna"
-        type: CRAFT
-        target: LOOM
-        amount: 16
-
-  diversity_combo_llama_cookie_overworld:
-    name: "&dŻycie na farmie: lamy i ciastka"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_plant_beetroots:
+    name: "&bBuraczana plantacja"
+    description: "&7Posadź 48 — BEETROOTS"
+    difficulty: MEDIUM
+    type: PLANT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: BEETROOTS
+    amount: 48
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — lamy"
-        type: BREED
-        target: LLAMA
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — ciastka"
-        type: EAT
-        target: COOKIE
-        amount: 8
-
-  diversity_combo_packed_mud_vex_overworld:
-    name: "&dWyprawa: ubite błoto i dręczycieli"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_iron_ingot:
+    name: "&bHuta żelaza"
+    description: "&7Odbierz z pieca 32 — IRON_INGOT"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: IRON_INGOT
+    amount: 32
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — ubite błoto"
-        type: BREAK
-        target: PACKED_MUD
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — dręczycieli"
-        type: KILL
-        target: VEX
-        amount: 6
-
-  diversity_combo_mud_bricks_candle_overworld:
-    name: "&dWarsztat: cegły błotne i świece"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_copper_ingot:
+    name: "&bMiedziana huta"
+    description: "&7Odbierz z pieca 48 — COPPER_INGOT"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: COPPER_INGOT
+    amount: 48
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — cegły błotne"
-        type: BREAK
-        target: MUD_BRICKS
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — świece"
-        type: CRAFT
-        target: CANDLE
-        amount: 16
-
-  diversity_combo_breeze_chain_overworld:
-    name: "&dUzbrojenie osady: wichry i łańcuchy"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_gold_ingot:
+    name: "&bZłoty piec"
+    description: "&7Odbierz z pieca 16 — GOLD_INGOT"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: GOLD_INGOT
+    amount: 16
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — wichry"
-        type: KILL
-        target: BREEZE
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — łańcuchy"
-        type: CRAFT
-        target: CHAIN
-        amount: 16
-
-  diversity_combo_donkey_cooked_salmon_overworld:
-    name: "&dŻycie na farmie: osły i pieczone łososie"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_glass:
+    name: "&bMistrz szkła"
+    description: "&7Odbierz z pieca 64 — GLASS"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: GLASS
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — osły"
-        type: BREED
-        target: DONKEY
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — pieczone łososie"
-        type: EAT
-        target: COOKED_SALMON
-        amount: 8
-
-  diversity_combo_mud_bricks_bogged_overworld:
-    name: "&dWyprawa: cegły błotne i bagniaki"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_brick:
+    name: "&bCegielnia"
+    description: "&7Odbierz z pieca 64 — BRICK"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: BRICK
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — cegły błotne"
-        type: BREAK
-        target: MUD_BRICKS
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — bagniaki"
-        type: KILL
-        target: BOGGED
-        amount: 6
-
-  diversity_combo_dropper_beetroot_overworld:
-    name: "&dZapasy na drogę: podajniki i buraki"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_charcoal:
+    name: "&bWęglarz"
+    description: "&7Odbierz z pieca 32 — CHARCOAL"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: CHARCOAL
+    amount: 32
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — podajniki"
-        type: CRAFT
-        target: DROPPER
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — buraki"
-        type: EAT
-        target: BEETROOT
-        amount: 8
-
-  diversity_combo_pale_oak_log_tuff_bricks_overworld:
-    name: "&dWarsztat: blade dębowe kłody i cegły tufowe"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_smelt_stone:
+    name: "&bKamieniarz"
+    description: "&7Odbierz z pieca 64 — STONE"
+    difficulty: MEDIUM
+    type: SMELT
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: STONE
+    amount: 64
+    reward-xp: 350
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — blade dębowe kłody"
-        type: BREAK
-        target: PALE_OAK_LOG
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — cegły tufowe"
-        type: CRAFT
-        target: TUFF_BRICKS
-        amount: 16
-
+    reward-item-amount: 2
+  diversity_smelt_baked_potato:
+    name: "&bGorące ziemniaki"
+    description: "&7Odbierz z pieca 32 — BAKED_POTATO"
+    difficulty: MEDIUM
+    type: SMELT
+    dimension: OVERWORLD
+    target: BAKED_POTATO
+    amount: 32
+    reward-xp: 350
+    reward-item: EMERALD
+    reward-item-amount: 2
   diversity_combo_pale_oak_log_breeze_overworld:
     name: "&dWyprawa: blade dębowe kłody i wichry"
     description: "&7Wykonaj oba cele wyprawy"
