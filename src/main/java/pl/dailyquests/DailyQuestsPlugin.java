@@ -1956,19 +1956,17 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onQuestBrewExtract(org.bukkit.event.inventory.BrewEvent event) {
-        // Mark only potion results produced by a completed brewing cycle.
-        org.bukkit.block.Block block = event.getBlock();
-        Bukkit.getScheduler().runTask(this, () -> {
-            if (!(block.getState() instanceof org.bukkit.block.BrewingStand stand)) return;
-            for (int slot = 0; slot < 3; slot++) {
-                ItemStack item = stand.getInventory().getItem(slot);
-                if (item == null || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) continue;
-                meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey(this, "quest_brewed"),
-                        org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
-                item.setItemMeta(meta);
-                stand.getInventory().setItem(slot, item);
-            }
-        });
+        var results = event.getResults();
+        for (int slot = 0; slot < results.size(); slot++) {
+            ItemStack item = results.get(slot);
+            ItemStack input = event.getContents().getItem(slot);
+            if (item == null || item.equals(input)
+                    || !(item.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta meta)) continue;
+            meta.getPersistentDataContainer().set(new org.bukkit.NamespacedKey(this, "quest_brewed"),
+                    org.bukkit.persistence.PersistentDataType.STRING, UUID.randomUUID().toString());
+            item.setItemMeta(meta);
+            results.set(slot, item);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -1980,18 +1978,38 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ItemStack item = event.getCurrentItem();
         if (item == null || !item.hasItemMeta()) return;
         org.bukkit.NamespacedKey key = new org.bukkit.NamespacedKey(this, "quest_brewed");
-        if (!item.getItemMeta().getPersistentDataContainer().has(key, org.bukkit.persistence.PersistentDataType.BYTE)) return;
-        if (event.getAction() != InventoryAction.PICKUP_ALL || !event.getCursor().getType().isAir()) return;
+        String token = item.getItemMeta().getPersistentDataContainer().get(key, org.bukkit.persistence.PersistentDataType.STRING);
+        if (token == null) return;
+        if (event.getAction() != InventoryAction.PICKUP_ALL
+                && event.getAction() != InventoryAction.MOVE_TO_OTHER_INVENTORY) return;
+        String day = today();
         Bukkit.getScheduler().runTask(this, () -> {
+            if (!player.isOnline() || !day.equals(today())) return;
             ItemStack cursor = player.getItemOnCursor();
-            if (cursor == null || !cursor.hasItemMeta()) return;
-            var meta = cursor.getItemMeta();
-            if (!meta.getPersistentDataContainer().has(key, org.bukkit.persistence.PersistentDataType.BYTE)) return;
-            meta.getPersistentDataContainer().remove(key);
-            cursor.setItemMeta(meta);
-            player.setItemOnCursor(cursor);
+            if (consumeBrewToken(cursor, key, token)) {
+                player.setItemOnCursor(cursor);
+            } else {
+                boolean found = false;
+                for (int slot = 0; slot < player.getInventory().getSize(); slot++) {
+                    ItemStack stored = player.getInventory().getItem(slot);
+                    if (!consumeBrewToken(stored, key, token)) continue;
+                    player.getInventory().setItem(slot, stored);
+                    found = true;
+                    break;
+                }
+                if (!found) return;
+            }
             for (Task task : ensureTasks(player)) updateEvent(player, task, "BREW", "ANY", 1);
         });
+    }
+
+    private boolean consumeBrewToken(ItemStack item, org.bukkit.NamespacedKey key, String token) {
+        if (item == null || !item.hasItemMeta()) return false;
+        var meta = item.getItemMeta();
+        if (!token.equals(meta.getPersistentDataContainer().get(key, org.bukkit.persistence.PersistentDataType.STRING))) return false;
+        meta.getPersistentDataContainer().remove(key);
+        item.setItemMeta(meta);
+        return true;
     }
 
     @EventHandler
