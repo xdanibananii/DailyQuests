@@ -7,6 +7,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityMountEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.util.Vector;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.NamespacedKey;
 import java.io.File;
@@ -50,14 +52,20 @@ public final class CrateNpcSystem implements Listener {
  private void startAmbientTask() {
   Bukkit.getScheduler().runTaskTimer(plugin, () -> {
    if(!file.exists()) { playersInRange.clear(); return; }
-   YamlConfiguration y=YamlConfiguration.loadConfiguration(file);
+   YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+   if(y==null) { playersInRange.clear(); return; }
    World world=Bukkit.getWorld(y.getString("world",""));
    if(world==null || !y.contains("x")) { playersInRange.clear(); return; }
    UUID npcId;
    try { npcId=UUID.fromString(y.getString("uuid","")); }
    catch(IllegalArgumentException ex) { playersInRange.clear(); return; }
    Entity entity=Bukkit.getEntity(npcId);
-   if(!(entity instanceof Villager villager) || !villager.isValid()) { playersInRange.clear(); return; }
+   if(!(entity instanceof Villager villager) || !villager.isValid()
+      || !villager.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) { playersInRange.clear(); return; }
+   Location anchor=loc(y,world);
+   villager.setVelocity(new Vector(0,0,0));
+   if(villager.getWorld()!=world || villager.getLocation().distanceSquared(anchor)>0.0025) villager.teleport(anchor);
+   if(villager.getWorld()!=world) { playersInRange.clear(); return; }
 
    Player nearest=null;
    double nearestDistance=Double.MAX_VALUE;
@@ -101,7 +109,8 @@ public final class CrateNpcSystem implements Listener {
  }
  private void restore() {
   if(!file.exists()) return;
-  YamlConfiguration y=YamlConfiguration.loadConfiguration(file);
+  YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+  if(y==null) return;
   World w=Bukkit.getWorld(y.getString("world",""));
   if(w==null||!y.contains("x")) return;
 
@@ -121,9 +130,9 @@ public final class CrateNpcSystem implements Listener {
     if(entity.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) tagged.add(entity);
    }
   }
-  if(!(keep instanceof Villager) || !keep.isValid()) {
+  if(!(keep instanceof Villager) || !keep.isValid() || !keep.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) {
    keep=tagged.stream()
-    .filter(entity->entity.getWorld().equals(w))
+    .filter(entity->entity instanceof Villager && entity.isValid() && entity.getWorld().equals(w))
     .min(Comparator.comparingDouble(entity->entity.getLocation().distanceSquared(location)))
     .orElse(null);
   }
@@ -133,6 +142,7 @@ public final class CrateNpcSystem implements Listener {
 
   if(keep instanceof Villager villager && villager.isValid()) {
    configure(villager,y.getString("name","Strażnik Skarbca"));
+   villager.teleport(location);
    y.set("uuid",villager.getUniqueId().toString());
    save(y);
    return;
@@ -143,20 +153,36 @@ public final class CrateNpcSystem implements Listener {
   y.set("uuid",villager.getUniqueId().toString());
   save(y);
  }
- void spawnAt(Location l) {
-  if(l.getWorld()==null) return; remove(); Villager v=(Villager)l.getWorld().spawnEntity(l,EntityType.VILLAGER); YamlConfiguration y=new YamlConfiguration(); y.set("name","Strażnik Skarbca"); configure(v,"Strażnik Skarbca");
-  y.set("world",l.getWorld().getName()); y.set("x",l.getX()); y.set("y",l.getY()); y.set("z",l.getZ()); y.set("yaw",l.getYaw()); y.set("pitch",l.getPitch()); y.set("uuid",v.getUniqueId().toString()); save(y);
+ boolean spawnAt(Location l) {
+  if(l.getWorld()==null) return false;
+  YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+  if(y==null) return false;
+  World previous=Bukkit.getWorld(y.getString("world",""));
+  if(previous!=null && y.contains("x")) previous.getChunkAt(loc(y,previous)).load();
+  String name=y.getString("name","Strażnik Skarbca");
+  Villager v=(Villager)l.getWorld().spawnEntity(l,EntityType.VILLAGER);
+  configure(v,name);
+  y.set("name",name); y.set("world",l.getWorld().getName()); y.set("x",l.getX()); y.set("y",l.getY()); y.set("z",l.getZ());
+  y.set("yaw",l.getYaw()); y.set("pitch",l.getPitch()); y.set("uuid",v.getUniqueId().toString());
+  if(!save(y)) { v.remove(); return false; }
+  for(World world:Bukkit.getWorlds()) for(Entity other:world.getEntities())
+   if(!other.getUniqueId().equals(v.getUniqueId()) && other.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) other.remove();
+  playersInRange.clear();
+  return true;
  }
  void renameNpc(String name, java.util.function.Consumer<String> reply) {
   if(!file.exists()) { reply.accept(ChatColor.RED+"Strażnik Skarbca nie został jeszcze postawiony."); return; }
-  YamlConfiguration y=YamlConfiguration.loadConfiguration(file);
+  YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+  if(y==null) { reply.accept(ChatColor.RED+"Nie można odczytać ustawień NPC. Plik pozostał bez zmian."); return; }
+  World world=Bukkit.getWorld(y.getString("world",""));
+  if(world!=null && y.contains("x")) world.getChunkAt(loc(y,world)).load();
   Entity entity=null;
   try { String id=y.getString("uuid",""); if(!id.isBlank()) entity=Bukkit.getEntity(UUID.fromString(id)); }
   catch(IllegalArgumentException ignored) {}
   if(!(entity instanceof Villager villager) || !villager.isValid()) {
    reply.accept(ChatColor.RED+"Nie znaleziono Strażnika Skarbca. Spróbuj ponownie po jego odtworzeniu."); return;
   }
-  y.set("name",name); save(y);
+  y.set("name",name); if(!save(y)) { reply.accept(ChatColor.RED+"Nie udało się zapisać nazwy NPC."); return; }
   villager.setCustomName(ChatColor.GOLD+"✦ "+ChatColor.LIGHT_PURPLE+ChatColor.translateAlternateColorCodes('&',name)+ChatColor.GOLD+" ✦");
   villager.setCustomNameVisible(true);
   reply.accept(ChatColor.GREEN+"Zmieniono nazwę NPC na: "+ChatColor.translateAlternateColorCodes('&',name));
@@ -166,21 +192,39 @@ public final class CrateNpcSystem implements Listener {
   lastAmbientMessage.remove(event.getPlayer().getUniqueId());
   lastWarning.remove(event.getPlayer().getUniqueId());
  }
- void remove() { for(World w:Bukkit.getWorlds()) for(Entity e:w.getEntities()) if(e.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) e.remove(); if(file.exists()) file.delete(); }
- void teleport(Player p) { YamlConfiguration y=YamlConfiguration.loadConfiguration(file); World w=Bukkit.getWorld(y.getString("world","")); if(w==null||!y.contains("x")) { p.sendMessage(ChatColor.RED+"Strażnik Skarbca nie został jeszcze postawiony."); return; } Location l=loc(y,w); w.getChunkAt(l).load(); p.teleport(l); }
+ boolean remove() {
+  YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+  if(y==null) return false;
+  World world=Bukkit.getWorld(y.getString("world",""));
+  if(world!=null && y.contains("x")) world.getChunkAt(loc(y,world)).load();
+  if(file.exists() && !file.delete()) { plugin.getLogger().warning("Nie można usunąć " + file.getName()); return false; }
+  for(World w:Bukkit.getWorlds()) for(Entity e:w.getEntities()) if(e.getPersistentDataContainer().has(key,PersistentDataType.BYTE)) e.remove();
+  playersInRange.clear();
+  return true;
+ }
+ void teleport(Player p) {
+  YamlConfiguration y=NpcStateFiles.load(file,plugin.getLogger());
+  if(y==null) { p.sendMessage(ChatColor.RED+"Nie można odczytać ustawień Strażnika Skarbca."); return; }
+  World w=Bukkit.getWorld(y.getString("world",""));
+  if(w==null||!y.contains("x")) { p.sendMessage(ChatColor.RED+"Strażnik Skarbca nie został jeszcze postawiony."); return; }
+  Location l=loc(y,w); w.getChunkAt(l).load(); p.teleport(l);
+ }
  private Location loc(YamlConfiguration y,World w) { return new Location(w,y.getDouble("x"),y.getDouble("y"),y.getDouble("z"),(float)y.getDouble("yaw"),(float)y.getDouble("pitch")); }
- private void save(YamlConfiguration y) { try { y.save(file); } catch(Exception ex) { plugin.getLogger().warning("Nie zapisano NPC skrzyni: "+ex.getMessage()); } }
+ private boolean save(YamlConfiguration y) { return NpcStateFiles.save(y,file,plugin.getLogger()); }
  @EventHandler public void onInteract(PlayerInteractEntityEvent e) {
-  if(!e.getRightClicked().getPersistentDataContainer().has(key,PersistentDataType.BYTE)) return; e.setCancelled(true); Player p=e.getPlayer(); p.playSound(p.getLocation(),Sound.BLOCK_CHEST_OPEN,0.8f,1.1f);
+  if(!e.getRightClicked().getPersistentDataContainer().has(key,PersistentDataType.BYTE)) return;
+  e.setCancelled(true);
+  if(e.getHand()!=EquipmentSlot.HAND) return;
+  Player p=e.getPlayer(); p.playSound(p.getLocation(),Sound.BLOCK_CHEST_OPEN,0.8f,1.1f);
   String greeting=GREETINGS[random.nextInt(GREETINGS.length)];
   p.sendMessage(ChatColor.LIGHT_PURPLE+"Strażnik Skarbca"+ChatColor.DARK_GRAY+" » "+ChatColor.YELLOW+greeting);
   p.sendMessage(ChatColor.GRAY+"» "+ChatColor.YELLOW+"Skrzynia zwykła: 10 ★ | Premium: 20 ★. "+ChatColor.GRAY+"Sprawdź szanse w skrzynce!");
   crates.open(p);
  }
  @EventHandler public void onNpcMount(EntityMountEvent e) {
-  if(!e.getEntity().getPersistentDataContainer().has(key,PersistentDataType.BYTE)) return;
+  if(!e.getEntity().getPersistentDataContainer().has(key,PersistentDataType.BYTE)
+    && !e.getMount().getPersistentDataContainer().has(key,PersistentDataType.BYTE)) return;
   e.setCancelled(true);
-  if(e.getEntity().isInsideVehicle()) e.getEntity().leaveVehicle();
  }
  @EventHandler public void onDamage(EntityDamageEvent e) {
   if(!e.getEntity().getPersistentDataContainer().has(key,PersistentDataType.BYTE)) return;

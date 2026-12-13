@@ -186,6 +186,37 @@ class TaskPoolMigrationTest {
         assertEquals(Set.of("farm", "food", "travel", "workshop", "building", "activities", "combat"), newCategories);
     }
 
+    @Test void legacyRewardBoostCannotRepeatAfterExternalMarkerWriteFails() throws Exception {
+        YamlConfiguration current = yaml(ORIGINAL);
+        ConfigurationSection defaults = defaults().getConfigurationSection("tasks");
+        Path file = directory.resolve("tasks.yml");
+        current.save(file.toFile());
+        TaskPoolMigration.applyLegacyV15BoostOnce(current, defaults, Set.of(OAK));
+        TaskPoolMigration.saveWithBackup(directory, current, "v15");
+        int xp = current.getInt("tasks." + OAK + ".reward-xp");
+        int items = current.getInt("tasks." + OAK + ".reward-item-amount");
+        // Simulate the process stopping before quest-pool-v15.done is created.
+        YamlConfiguration reloaded = new YamlConfiguration();
+        reloaded.load(file.toFile());
+        TaskPoolMigration.applyLegacyV15BoostOnce(reloaded, defaults, Set.of(OAK));
+        assertEquals(xp, reloaded.getInt("tasks." + OAK + ".reward-xp"));
+        assertEquals(items, reloaded.getInt("tasks." + OAK + ".reward-item-amount"));
+        assertTrue(reloaded.getBoolean("dailyquests-migrations.v15"));
+        assertEquals(650, YamlConfiguration.loadConfiguration(directory.resolve("tasks.pre-v15.yml").toFile()).getInt("tasks." + OAK + ".reward-xp"));
+    }
+
+    @Test void failedLegacyBackupCannotReplaceOriginalOrPersistMigrationFlag() throws Exception {
+        Path file = directory.resolve("tasks.yml");
+        Files.writeString(file, ORIGINAL);
+        // A broken symlink prevents creating the required backup, even when running as root.
+        Files.createSymbolicLink(directory.resolve("tasks.pre-v15.yml"), directory.resolve("missing-directory/backup.yml"));
+        YamlConfiguration current = yaml(ORIGINAL);
+        TaskPoolMigration.applyLegacyV15BoostOnce(current, defaults().getConfigurationSection("tasks"), Set.of(OAK));
+        assertThrows(java.io.IOException.class, () -> TaskPoolMigration.saveWithBackup(directory, current, "v15"));
+        assertEquals(ORIGINAL, Files.readString(file));
+        assertFalse(yaml(Files.readString(file)).getBoolean("dailyquests-migrations.v15"));
+    }
+
     @Test void bundledPoolUsesExistingMaterialsAndSupportedObjectiveTypes() throws Exception {
         ConfigurationSection tasks = defaults().getConfigurationSection("tasks");
         Set<String> types = Set.of("BREAK", "KILL", "CRAFT", "SMELT", "FISH", "WALK", "SWIM", "EAT", "ENCHANT", "BREED",

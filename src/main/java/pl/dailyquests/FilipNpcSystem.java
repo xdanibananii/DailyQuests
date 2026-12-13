@@ -36,9 +36,26 @@ public final class FilipNpcSystem implements Listener {
     private final Random random = new Random();
     private final DailyQuestsPlugin plugin;
     private final Connection db;
+    private final SharedStorageStore storage;
     private final NamespacedKey npcKey;
     private final File npcFile;
-    private final Map<UUID, Integer> pages = new HashMap<>();
+
+    private record StoredItem(long id, String data, ItemStack item) { }
+
+    private static final class StorageMenu implements InventoryHolder {
+        final UUID playerId;
+        final int page;
+        final List<StoredItem> items;
+        private Inventory inventory;
+
+        StorageMenu(UUID playerId, int page, List<StoredItem> items) {
+            this.playerId = playerId;
+            this.page = page;
+            this.items = List.copyOf(items);
+        }
+
+        @Override public Inventory getInventory() { return inventory; }
+    }
 
     private final Set<UUID> playersInNpcRange = new HashSet<>();
     private final Map<UUID, Long> lastAmbientMessage = new HashMap<>();
@@ -62,6 +79,7 @@ public final class FilipNpcSystem implements Listener {
     FilipNpcSystem(DailyQuestsPlugin plugin) {
         this.plugin = plugin;
         this.db = plugin.database();
+        this.storage = new SharedStorageStore(db, plugin.getLogger());
         this.npcKey = new NamespacedKey(plugin, "filip_npc");
         this.npcFile = new File(plugin.getDataFolder(), "filip_npc.yml");
         try (Statement statement = db.createStatement()) {
@@ -75,29 +93,55 @@ public final class FilipNpcSystem implements Listener {
 
     private void restoreNpc() {
         if (!npcFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return;
         World world = Bukkit.getWorld(yaml.getString("world", ""));
-        if (world == null || !yaml.contains("x")) return;
+        if (world == null) return;
         Location location = new Location(world, yaml.getDouble("x"), yaml.getDouble("y"), yaml.getDouble("z"),
                 (float) yaml.getDouble("yaw"), (float) yaml.getDouble("pitch"));
         Entity existing = findNpc(yaml);
-        if (existing instanceof Villager villager) { configure(villager, yaml.getString("name", "Filip Sznupacz")); return; }
-        Villager villager = (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (existing == null) existing = world.getEntities().stream()
+                .filter(entity -> entity instanceof Villager && entity.isValid()
+                        && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE))
+                .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(location))).orElse(null);
+        boolean spawned = existing == null;
+        Villager villager = existing instanceof Villager found ? found : (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            plugin.getLogger().warning("Odtworzenie Filipa zostało anulowane; zachowano poprzedni zapis NPC.");
+            return;
+        }
         configure(villager, yaml.getString("name", "Filip Sznupacz"));
-        yaml.set("uuid", villager.getUniqueId().toString()); save(yaml);
+        villager.teleport(location);
+        yaml.set("uuid", villager.getUniqueId().toString());
+        if (save(yaml)) removeOtherNpcs(villager.getUniqueId());
+        else if (spawned) villager.remove();
     }
 
     void spawnAt(Location location, java.util.function.Consumer<String> reply) {
         if (location.getWorld() == null) return;
-        removeNpc();
-        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) {
+            reply.accept(ChatColor.RED + "Nie można odczytać poprzedniego położenia Filipa. Poprzedni NPC został zachowany.");
+            return;
+        }
         String name = yaml.getString("name", "Filip Sznupacz");
+        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            reply.accept(ChatColor.RED + "Postawienie Filipa zostało anulowane. Poprzedni NPC został zachowany.");
+            return;
+        }
         configure(villager, name);
         yaml.set("world", location.getWorld().getName());
         yaml.set("x", location.getX()); yaml.set("y", location.getY()); yaml.set("z", location.getZ());
         yaml.set("yaw", location.getYaw()); yaml.set("pitch", location.getPitch());
-        yaml.set("uuid", villager.getUniqueId().toString()); yaml.set("name", name); save(yaml);
+        yaml.set("uuid", villager.getUniqueId().toString()); yaml.set("name", name);
+        if (!save(yaml)) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Nie udało się zapisać ustawień Filipa. Poprzedni NPC został zachowany.");
+            return;
+        }
+        removeOtherNpcs(villager.getUniqueId());
+        playersInNpcRange.clear();
         reply.accept(ChatColor.GREEN + "Postawiono Filipa Sznupacza.");
     }
 
@@ -111,43 +155,64 @@ public final class FilipNpcSystem implements Listener {
         villager.getPersistentDataContainer().set(npcKey, PersistentDataType.BYTE, (byte) 1);
     }
 
-    void removeNpc() {
-        if (npcFile.exists()) {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-            Entity entity = findNpc(yaml); if (entity != null) entity.remove();
-            npcFile.delete();
+    boolean removeNpc() {
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return false;
+        if (npcFile.exists() && !npcFile.delete()) {
+            plugin.getLogger().warning("Nie można usunąć " + npcFile.getName());
+            return false;
         }
+        removeOtherNpcs(null);
+        playersInNpcRange.clear();
+        return true;
+    }
+
+    private void removeOtherNpcs(UUID keep) {
         for (World world : Bukkit.getWorlds()) for (Entity entity : world.getEntities()) {
-            if (entity instanceof Villager villager
+            if (!entity.getUniqueId().equals(keep) && entity instanceof Villager villager
                     && villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) villager.remove();
         }
     }
 
     void renameNpc(String name, java.util.function.Consumer<String> reply) {
         if (!npcFile.exists()) { reply.accept(ChatColor.RED + "Filip nie jest jeszcze postawiony."); return; }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-        yaml.set("name", name); save(yaml);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) { reply.accept(ChatColor.RED + "Nie można odczytać ustawień Filipa."); return; }
+        yaml.set("name", name);
+        if (!save(yaml)) { reply.accept(ChatColor.RED + "Nie udało się zapisać nowej nazwy Filipa."); return; }
         Entity entity = findNpc(yaml); if (entity instanceof Villager villager) configure(villager, name);
         reply.accept(ChatColor.GREEN + "Zmieniono nazwę Filipa na: " + color(name));
     }
 
     void teleport(Player player) {
         if (!npcFile.exists()) { player.sendMessage(ChatColor.RED + "Filip nie jest jeszcze postawiony."); return; }
-        Entity entity = findNpc(YamlConfiguration.loadConfiguration(npcFile));
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        Entity entity = yaml == null ? null : findNpc(yaml);
         if (entity == null) { player.sendMessage(ChatColor.RED + "Nie znaleziono Filipa."); return; }
         player.teleport(entity.getLocation());
     }
 
     private Entity findNpc(YamlConfiguration yaml) {
-        World world = Bukkit.getWorld(yaml.getString("world", ""));
-        if (world != null && yaml.contains("x")) world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4, (int) Math.floor(yaml.getDouble("z")) >> 4).load();
-        try { String id = yaml.getString("uuid", ""); return id.isBlank() ? null : Bukkit.getEntity(UUID.fromString(id)); }
+        if (!loadSavedNpcChunk(yaml)) return null;
+        try {
+            String id = yaml.getString("uuid", "");
+            Entity entity = id.isBlank() ? null : Bukkit.getEntity(UUID.fromString(id));
+            return entity instanceof Villager && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                    ? entity : null;
+        }
         catch (IllegalArgumentException ex) { return null; }
     }
 
-    private void save(YamlConfiguration yaml) {
-        try { yaml.save(npcFile); }
-        catch (IOException ex) { plugin.getLogger().warning("Nie udało się zapisać Filipa: " + ex.getMessage()); }
+    private boolean loadSavedNpcChunk(YamlConfiguration yaml) {
+        if (!npcFile.exists()) return true;
+        World world = Bukkit.getWorld(yaml.getString("world", ""));
+        if (world == null || !yaml.contains("x") || !yaml.contains("y") || !yaml.contains("z")) return false;
+        return world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4,
+                (int) Math.floor(yaml.getDouble("z")) >> 4).load();
+    }
+
+    private boolean save(YamlConfiguration yaml) {
+        return NpcStateFiles.save(yaml, npcFile, plugin.getLogger());
     }
 
     @EventHandler
@@ -164,7 +229,8 @@ public final class FilipNpcSystem implements Listener {
 
     @EventHandler
     public void onMount(EntityMountEvent event) {
-        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                && !event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
         if (event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
     }
@@ -186,7 +252,8 @@ public final class FilipNpcSystem implements Listener {
     private void startAmbientTask() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (!npcFile.exists()) return;
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+            YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+            if (yaml == null) return;
             String savedUuid = yaml.getString("uuid", "");
             if (savedUuid.isBlank()) return;
             Entity entity;
@@ -250,13 +317,23 @@ public final class FilipNpcSystem implements Listener {
     }
 
     private void open(Player player, int page) {
-        long count = countItems();
-        int pagesCount = Math.max(1, (int) Math.ceil(count / (double) PAGE_SIZE));
-        int safePage = Math.max(0, Math.min(page, pagesCount - 1));
-        pages.put(player.getUniqueId(), safePage);
-        Inventory inventory = Bukkit.createInventory(null, 54, TITLE);
-        List<StoredItem> items = loadPage(safePage);
-        for (int i = 0; i < items.size() && i < PAGE_SIZE; i++) inventory.setItem(i, items.get(i).item());
+        final long count;
+        final int pagesCount, safePage;
+        final List<StoredItem> items;
+        try {
+            count = countItems();
+            pagesCount = (int) Math.max(1, Math.min(Integer.MAX_VALUE, (count + PAGE_SIZE - 1) / PAGE_SIZE));
+            safePage = Math.max(0, Math.min(page, pagesCount - 1));
+            items = loadPage(safePage);
+        } catch (SQLException ex) {
+            plugin.getLogger().warning("Błąd odczytu magazynu Filipa: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Magazyn jest chwilowo niedostępny. Spróbuj ponownie.");
+            return;
+        }
+        StorageMenu menu = new StorageMenu(player.getUniqueId(), safePage, items);
+        Inventory inventory = Bukkit.createInventory(menu, 54, TITLE);
+        menu.inventory = inventory;
+        for (int i = 0; i < items.size() && i < PAGE_SIZE; i++) inventory.setItem(i, items.get(i).item().clone());
         inventory.setItem(45, item(Material.HOPPER, ChatColor.GREEN + "Jak zdeponować?",
                 List.of(ChatColor.GRAY + "Przenieś przedmiot ze swojego ekwipunku",
                         ChatColor.GRAY + "do tego okna, używając SHIFT + klik.",
@@ -272,103 +349,124 @@ public final class FilipNpcSystem implements Listener {
         player.openInventory(inventory);
     }
 
-    private record StoredItem(long id, ItemStack item) { }
-
-    private long countItems() {
+    private long countItems() throws SQLException {
         try (Statement statement = db.createStatement(); ResultSet result = statement.executeQuery("SELECT COUNT(*) FROM filip_shared_items")) {
             return result.next() ? result.getLong(1) : 0;
-        } catch (SQLException ex) { plugin.getLogger().warning("Błąd liczenia magazynu Filipa: " + ex.getMessage()); return 0; }
+        }
     }
 
-    private List<StoredItem> loadPage(int page) {
+    private List<StoredItem> loadPage(int page) throws SQLException {
         List<StoredItem> result = new ArrayList<>();
         try (PreparedStatement query = db.prepareStatement(
                 "SELECT id,item_data FROM filip_shared_items ORDER BY id LIMIT ? OFFSET ?")) {
-            query.setInt(1, PAGE_SIZE); query.setInt(2, page * PAGE_SIZE);
+            query.setInt(1, PAGE_SIZE); query.setLong(2, (long) page * PAGE_SIZE);
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
-                    try { result.add(new StoredItem(rows.getLong(1), deserialize(rows.getString(2)))); }
-                    catch (Exception ex) { plugin.getLogger().warning("Pominięto uszkodzony wpis w magazynie Filipa: " + ex.getMessage()); }
+                    long id = rows.getLong(1);
+                    String data = rows.getString(2);
+                    try { result.add(new StoredItem(id, data, deserialize(data))); }
+                    catch (Exception ex) { plugin.getLogger().warning("Pominięto uszkodzony wpis " + id + " w magazynie Filipa: " + ex.getMessage()); }
                 }
             }
-        } catch (SQLException ex) { plugin.getLogger().warning("Błąd odczytu magazynu Filipa: " + ex.getMessage()); }
+        }
         return result;
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof StorageMenu menu)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!menu.playerId.equals(player.getUniqueId())) return;
+        switch (event.getClick()) {
+            case LEFT, RIGHT, SHIFT_LEFT, SHIFT_RIGHT -> { }
+            default -> { return; }
+        }
         int raw = event.getRawSlot();
-        if (raw >= 54) {
-            if (event.isShiftClick() && event.getCurrentItem() != null && !event.getCurrentItem().getType().isAir()) {
-                ItemStack deposit = event.getCurrentItem().clone();
-                try (PreparedStatement insert = db.prepareStatement(
-                        "INSERT INTO filip_shared_items(item_data,deposited_at) VALUES(?,?)")) {
-                    insert.setString(1, serialize(deposit)); insert.setLong(2, System.currentTimeMillis());
-                    insert.executeUpdate();
-                    event.setCurrentItem(null);
-                    player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.1f);
-                    Bukkit.getScheduler().runTask(plugin, () -> { if (player.isOnline() && TITLE.equals(player.getOpenInventory().getTitle())) open(player, pages.getOrDefault(player.getUniqueId(), 0)); });
-                } catch (Exception ex) {
-                    plugin.getLogger().warning("Nie udało się zdeponować przedmiotu u Filipa: " + ex.getMessage());
-                    player.sendMessage(ChatColor.RED + "Nie udało się zdeponować przedmiotu.");
-                }
-            }
+        if (event.getClickedInventory() == player.getInventory()) {
+            ItemStack clicked = event.getCurrentItem();
+            if (!event.isShiftClick() || clicked == null || clicked.getType().isAir() || clicked.getAmount() <= 0) return;
+            int slot = event.getSlot();
+            ItemStack expected = clicked.clone();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (isViewing(player, menu)) deposit(player, menu, slot, expected);
+            });
             return;
         }
-        if (raw == 48) { open(player, pages.getOrDefault(player.getUniqueId(), 0) - 1); return; }
-        if (raw == 50) { open(player, pages.getOrDefault(player.getUniqueId(), 0) + 1); return; }
-        if (raw == 53) { player.closeInventory(); return; }
-        if (raw < 0 || raw >= PAGE_SIZE) return;
-        ItemStack displayed = event.getCurrentItem();
-        if (displayed == null || displayed.getType().isAir()) return;
-        int page = pages.getOrDefault(player.getUniqueId(), 0);
-        List<StoredItem> visible = loadPage(page);
-        if (raw >= visible.size()) return;
-        StoredItem selected = visible.get(raw);
+        if (raw < 0 || raw >= 54) return;
+        boolean oneItem = event.isRightClick();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!isViewing(player, menu)) return;
+            if (raw == 48) { open(player, menu.page - 1); return; }
+            if (raw == 50) { open(player, menu.page + 1); return; }
+            if (raw == 53) { player.closeInventory(); return; }
+            if (raw < PAGE_SIZE && raw < menu.items.size()) withdraw(player, menu, menu.items.get(raw), oneItem);
+        });
+    }
+
+    private boolean isViewing(Player player, StorageMenu menu) {
+        return player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu;
+    }
+
+    private void deposit(Player player, StorageMenu menu, int slot, ItemStack expected) {
+        ItemStack[] original = QuestNpcSystem.cloneContents(player.getInventory().getStorageContents());
+        if (slot < 0 || slot >= original.length || !expected.equals(original[slot])) return;
+        ItemStack[] remaining = QuestNpcSystem.cloneContents(original);
+        remaining[slot] = null;
+        try {
+            boolean deposited = storage.deposit(serialize(expected),
+                    () -> player.getInventory().setStorageContents(remaining),
+                    () -> player.getInventory().setStorageContents(original));
+            if (!deposited) throw new SQLException("Nie zapisano stosu w magazynie");
+        } catch (SQLException | IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się zdeponować przedmiotu u Filipa: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Nie udało się zdeponować przedmiotu.");
+            return;
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.1f);
+        open(player, menu.page);
+    }
+
+    private void withdraw(Player player, StorageMenu menu, StoredItem selected, boolean oneItem) {
         ItemStack original = selected.item().clone();
-        int amountToTake = event.isRightClick() ? 1 : original.getAmount();
+        int amountToTake = oneItem ? 1 : original.getAmount();
         ItemStack simulated = original.clone();
         simulated.setAmount(amountToTake);
         Inventory preview = Bukkit.createInventory(null, 36);
-        ItemStack[] currentContents = player.getInventory().getStorageContents();
-        for (int slot = 0; slot < Math.min(currentContents.length, preview.getSize()); slot++) {
-            ItemStack content = currentContents[slot];
-            if (content != null && !content.getType().isAir()) preview.setItem(slot, content.clone());
-        }
+        ItemStack[] currentContents = QuestNpcSystem.cloneContents(player.getInventory().getStorageContents());
+        preview.setStorageContents(QuestNpcSystem.cloneContents(currentContents));
         Map<Integer, ItemStack> overflow = preview.addItem(simulated.clone());
         if (!overflow.isEmpty()) {
             player.sendMessage(ChatColor.RED + "Zwolnij miejsce w ekwipunku, aby odebrać ten przedmiot.");
             return;
         }
         try {
-            if (amountToTake >= original.getAmount()) {
-                try (PreparedStatement delete = db.prepareStatement("DELETE FROM filip_shared_items WHERE id=?")) {
-                    delete.setLong(1, selected.id());
-                    if (delete.executeUpdate() != 1) return;
-                }
-            } else {
+            String remainingData = null;
+            if (amountToTake < original.getAmount()) {
                 original.setAmount(original.getAmount() - amountToTake);
-                try (PreparedStatement update = db.prepareStatement("UPDATE filip_shared_items SET item_data=? WHERE id=?")) {
-                    update.setString(1, serialize(original));
-                    update.setLong(2, selected.id());
-                    if (update.executeUpdate() != 1) return;
-                }
+                remainingData = serialize(original);
             }
-            player.getInventory().addItem(simulated);
-            player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 0.9f);
-            open(player, page);
-        } catch (Exception ex) {
+            ItemStack[] after = QuestNpcSystem.cloneContents(preview.getStorageContents());
+            boolean withdrawn = storage.withdraw(selected.id(), selected.data(), remainingData,
+                    () -> player.getInventory().setStorageContents(after),
+                    () -> player.getInventory().setStorageContents(currentContents));
+            if (!withdrawn) {
+                player.sendMessage(ChatColor.YELLOW + "Ten stos został już zmieniony przez innego gracza. Odświeżono magazyn.");
+                open(player, menu.page);
+                return;
+            }
+        } catch (SQLException | IOException | RuntimeException ex) {
             plugin.getLogger().warning("Nie udało się wypłacić przedmiotu z magazynu Filipa: " + ex.getMessage());
             player.sendMessage(ChatColor.RED + "Nie udało się wypłacić przedmiotu.");
+            return;
         }
+        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.7f, 0.9f);
+        open(player, menu.page);
     }
 
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof StorageMenu)) return;
         event.setCancelled(true);
     }
 
@@ -383,6 +481,8 @@ public final class FilipNpcSystem implements Listener {
         try (BukkitObjectInputStream input = new BukkitObjectInputStream(new ByteArrayInputStream(bytes))) {
             Object value = input.readObject();
             if (!(value instanceof ItemStack item)) throw new IOException("Nieprawidłowy typ przedmiotu");
+            if (item.getType().isAir() || !item.getType().isItem() || item.getAmount() <= 0)
+                throw new IOException("Nieprawidłowy stos przedmiotu");
             return item;
         }
     }

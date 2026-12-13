@@ -4,16 +4,20 @@ import net.kyori.adventure.text.Component;
 
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
+import org.bukkit.block.DoubleChest;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.command.CommandSender;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
@@ -22,9 +26,11 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.MapMeta;
@@ -45,6 +51,7 @@ public final class CartographerNpcSystem implements Listener {
     private final DailyQuestsPlugin plugin;
     private final CrateSystem crates;
     private final Connection db;
+    private final boolean storageReady;
     private final NamespacedKey npcKey, mapIdKey, chestIdKey, chestOwnerKey;
     private final File npcFile;
     private final Random random = new Random();
@@ -53,11 +60,19 @@ public final class CartographerNpcSystem implements Listener {
     private final Map<UUID, Long> lastWarning = new HashMap<>();
     private final Set<String> greetedTreasures = new HashSet<>();
 
-    private static final class TreasureMarkerRenderer extends MapRenderer {
-        private final Set<UUID> renderedPlayers = new HashSet<>();
+    static final class ShopHolder implements InventoryHolder {
+        final UUID owner;
+        private Inventory inventory;
+        ShopHolder(UUID owner) { this.owner = owner; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
+    static final class TreasureMarkerRenderer extends MapRenderer {
+        private boolean rendered;
         @Override public void render(MapView map, org.bukkit.map.MapCanvas canvas, Player viewer) {
-            if (renderedPlayers.add(viewer.getUniqueId())) {
+            if (!rendered) {
                 canvas.getCursors().addCursor(new MapCursor((byte) 0, (byte) 0, (byte) 8, MapCursor.Type.RED_MARKER, true));
+                rendered = true;
             }
         }
     }
@@ -118,41 +133,66 @@ public final class CartographerNpcSystem implements Listener {
         this.chestIdKey = new NamespacedKey(plugin, "dq_treasure_id");
         this.chestOwnerKey = new NamespacedKey(plugin, "dq_treasure_owner");
         this.npcFile = new File(plugin.getDataFolder(), "cartographer_npc.yml");
-        try (Statement st = db.createStatement()) {
-            st.executeUpdate("CREATE TABLE IF NOT EXISTS dq_treasure_maps (map_id TEXT PRIMARY KEY, owner_uuid TEXT NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, tier TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, map_view_id INTEGER NOT NULL DEFAULT -1)");
+        boolean ready = false;
+        try {
+            initializeSchema(db);
+            ready = true;
         } catch (SQLException ex) {
             plugin.getLogger().severe("Nie można utworzyć tabeli map skarbów: " + ex.getMessage());
         }
-        try (Statement migration = db.createStatement()) {
-            migration.executeUpdate("ALTER TABLE dq_treasure_maps ADD COLUMN map_view_id INTEGER NOT NULL DEFAULT -1");
-        } catch (SQLException ignored) { }
-        try (Statement migration = db.createStatement()) {
-            migration.executeUpdate("ALTER TABLE dq_treasure_maps ADD COLUMN discovered INTEGER NOT NULL DEFAULT 0");
-        } catch (SQLException ignored) { }
+        this.storageReady = ready;
         restoreMapRenderers();
         restoreNpc();
         startAmbientTask();
     }
 
+    static void initializeSchema(Connection db) throws SQLException {
+        try (Statement statement = db.createStatement()) {
+            statement.executeUpdate("CREATE TABLE IF NOT EXISTS dq_treasure_maps (map_id TEXT PRIMARY KEY, owner_uuid TEXT NOT NULL, world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, tier TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, map_view_id INTEGER NOT NULL DEFAULT -1, discovered INTEGER NOT NULL DEFAULT 0)");
+        }
+        Set<String> columns = new HashSet<>();
+        try (Statement statement = db.createStatement(); ResultSet result = statement.executeQuery("PRAGMA table_info(dq_treasure_maps)")) {
+            while (result.next()) columns.add(result.getString("name"));
+        }
+        try (Statement statement = db.createStatement()) {
+            if (!columns.contains("map_view_id")) statement.executeUpdate("ALTER TABLE dq_treasure_maps ADD COLUMN map_view_id INTEGER NOT NULL DEFAULT -1");
+            if (!columns.contains("discovered")) statement.executeUpdate("ALTER TABLE dq_treasure_maps ADD COLUMN discovered INTEGER NOT NULL DEFAULT 0");
+        }
+    }
+
     void spawnAt(Location location, java.util.function.Consumer<String> reply) {
         if (location.getWorld() == null) return;
-        removeNpc();
+        org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+        if (yaml == null || !loadSavedNpcChunk(yaml)) {
+            reply.accept(ChatColor.RED + "Nie można odczytać poprzedniej lokalizacji Krzusława. Sprawdź plik NPC i dostępność świata.");
+            return;
+        }
         Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
-        configure(villager, "Krzusław Wędrowny");
-        org.bukkit.configuration.file.YamlConfiguration yaml = new org.bukkit.configuration.file.YamlConfiguration();
-        yaml.set("name", "Krzusław Wędrowny");
+        if (!villager.isValid()) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Postawienie Krzusława zostało anulowane. Poprzedni NPC pozostaje bez zmian.");
+            return;
+        }
+        String name = yaml.getString("name", "Krzusław Wędrowny");
+        configure(villager, name);
+        yaml.set("name", name);
         yaml.set("world", location.getWorld().getName());
         yaml.set("x", location.getX()); yaml.set("y", location.getY()); yaml.set("z", location.getZ());
         yaml.set("yaw", location.getYaw()); yaml.set("pitch", location.getPitch());
         yaml.set("uuid", villager.getUniqueId().toString());
-        saveNpc(yaml);
+        if (!saveNpc(yaml)) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Nie zapisano nowej lokalizacji Krzusława. Poprzedni NPC pozostaje bez zmian.");
+            return;
+        }
+        removeNpcEntitiesExcept(villager.getUniqueId());
         reply.accept(ChatColor.GREEN + "Krzusław Wędrowny otworzył swój kram kartograficzny.");
     }
 
     private void restoreNpc() {
         if (!npcFile.exists()) return;
-        org.bukkit.configuration.file.YamlConfiguration yaml =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(npcFile);
+        org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+        if (yaml == null) return;
         World world = Bukkit.getWorld(yaml.getString("world", ""));
         if (world == null || !yaml.contains("x")) return;
         Location location = npcLocation(yaml, world);
@@ -162,14 +202,24 @@ public final class CartographerNpcSystem implements Listener {
             String uuid = yaml.getString("uuid", "");
             if (!uuid.isBlank()) existing = Bukkit.getEntity(UUID.fromString(uuid));
         } catch (IllegalArgumentException ignored) { }
-        if (existing instanceof Villager villager && villager.isValid()) {
+        if (existing instanceof Villager villager && villager.isValid()
+                && villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) {
             configure(villager, yaml.getString("name", "Krzusław Wędrowny"));
             return;
         }
+        if (existing != null) {
+            plugin.getLogger().warning("Zapisany UUID Krzusława wskazuje inną encję; nie zmieniono jej.");
+            return;
+        }
         Villager villager = (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            villager.remove();
+            plugin.getLogger().warning("Odtworzenie Krzusława zostało anulowane.");
+            return;
+        }
         configure(villager, yaml.getString("name", "Krzusław Wędrowny"));
         yaml.set("uuid", villager.getUniqueId().toString());
-        saveNpc(yaml);
+        if (!saveNpc(yaml)) villager.remove();
     }
 
     private void configure(Villager villager, String name) {
@@ -189,18 +239,21 @@ public final class CartographerNpcSystem implements Listener {
     private void startAmbientTask() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (!npcFile.exists()) { nearbyPlayers.clear(); return; }
-            org.bukkit.configuration.file.YamlConfiguration yaml =
-                    org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(npcFile);
+            org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+            if (yaml == null) return;
             World world = Bukkit.getWorld(yaml.getString("world", ""));
             if (world == null) { nearbyPlayers.clear(); return; }
             Entity entity;
             try { entity = Bukkit.getEntity(UUID.fromString(yaml.getString("uuid", ""))); }
             catch (Exception ex) { nearbyPlayers.clear(); return; }
-            if (!(entity instanceof Villager villager) || !villager.isValid()) return;
+            if (!(entity instanceof Villager villager) || !villager.isValid()
+                    || !villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
             Location anchor = npcLocation(yaml, world);
             villager.setAI(false);
             villager.setVelocity(new Vector(0, 0, 0));
-            if (villager.getLocation().distanceSquared(anchor) > 0.0025) villager.teleport(anchor);
+            if (villager.getWorld() != world || villager.getLocation().distanceSquared(anchor) > 0.0025) {
+                if (!villager.teleport(anchor)) return;
+            }
             Player nearest = null;
             double nearestDistance = Double.MAX_VALUE;
             for (Player player : world.getPlayers()) {
@@ -247,7 +300,9 @@ public final class CartographerNpcSystem implements Listener {
     }
 
     private void openShop(Player player) {
-        Inventory inv = Bukkit.createInventory(null, 54, TITLE);
+        ShopHolder holder = new ShopHolder(player.getUniqueId());
+        Inventory inv = Bukkit.createInventory(holder, 54, TITLE);
+        holder.inventory = inv;
         ItemStack dark = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         ItemStack accent = item(Material.YELLOW_STAINED_GLASS_PANE, " ", List.of());
         for (int i = 0; i < 54; i++) inv.setItem(i, dark);
@@ -290,21 +345,45 @@ public final class CartographerNpcSystem implements Listener {
     }
 
     @EventHandler public void onShopClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof ShopHolder holder)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!holder.owner.equals(player.getUniqueId())) return;
         int raw = event.getRawSlot();
-        if (raw == 50) { player.closeInventory(); return; }
+        if (raw == 50) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (sameShop(player, holder)) player.closeInventory();
+            });
+            return;
+        }
         for (int i = 0; i < SHOP_SLOTS.length; i++) {
-            if (raw == SHOP_SLOTS[i]) { purchase(player, OFFERS.get(i)); return; }
+            if (raw == SHOP_SLOTS[i]) {
+                MapOffer offer = OFFERS.get(i);
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (sameShop(player, holder)) purchase(player, offer);
+                });
+                return;
+            }
         }
     }
 
+    private boolean sameShop(Player player, ShopHolder holder) {
+        return player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == holder;
+    }
+
     @EventHandler public void onShopDrag(InventoryDragEvent event) {
-        if (TITLE.equals(event.getView().getTitle())) event.setCancelled(true);
+        if (event.getView().getTopInventory().getHolder() instanceof ShopHolder) event.setCancelled(true);
     }
 
     private void purchase(Player player, MapOffer offer) {
+        if (!storageReady) {
+            say(player, "Kram map jest chwilowo niedostępny. Spróbuj ponownie później.");
+            return;
+        }
+        if (player.getGameMode() != GameMode.SURVIVAL) {
+            say(player, "Mapy możesz kupować w trybie Survival.");
+            return;
+        }
         if (player.getWorld().getEnvironment() != World.Environment.NORMAL) {
             say(player, "Moje mapy prowadzą przez ziemie Nadziemia. Wróć do zwykłego świata, a znajdziemy ci wyprawę.");
             return;
@@ -331,33 +410,42 @@ public final class CartographerNpcSystem implements Listener {
             return;
         }
         String mapId = UUID.randomUUID().toString();
-        if (offer.starCost() > 0) {
-            if (!spendStars(player.getUniqueId(), offer.starCost())) {
-                say(player, "Brakuje ci gwiazdek, wędrowcze. Ta mapa kosztuje " + offer.starCost() + " ★.");
-                openShop(player);
-                return;
-            }
-        } else {
-            remove(player, offer.currency(), offer.itemCost());
-        }
-
         try {
+            // Build the map before reserving payment; keep exact world/inventory snapshots.
             ItemStack map = createTreasureMap(mapId, treasure, offer);
             int mapViewId = ((MapMeta) map.getItemMeta()).getMapView().getId();
-            placeTreasure(mapId, player.getUniqueId(), treasure, offer, mapViewId);
-            Map<Integer, ItemStack> overflow = player.getInventory().addItem(map);
-            overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.25f);
-            say(player, PURCHASE_LINES[random.nextInt(PURCHASE_LINES.length)]);
-            player.sendMessage(ChatColor.GRAY + "» " + ChatColor.YELLOW + "Otrzymano: "
-                    + tierColor(offer.tier()) + offer.name() + ChatColor.GRAY + ". Sprawdź mapę w ekwipunku!");
-            openShop(player);
+            BlockState original = treasure.getBlock().getState();
+            WorldRewardDelivery delivery = new WorldRewardDelivery(player);
+            boolean purchased = WorldRewardTransaction.complete(db, () -> {
+                if (offer.starCost() > 0 && !spendStars(player.getUniqueId(), offer.starCost())) return false;
+                insertTreasure(mapId, player.getUniqueId(), treasure, offer, mapViewId);
+                return true;
+            }, () -> {
+                if (offer.starCost() == 0) delivery.remove(offer.currency(), offer.itemCost());
+                placeTreasure(mapId, player.getUniqueId(), treasure, offer);
+                delivery.add(map, false);
+            }, () -> {
+                try {
+                    if (!original.update(true, false)) throw new IllegalStateException("Nie odtworzono bloku pod skarbem");
+                } finally { delivery.restore(); }
+            });
+            if (!purchased) {
+                say(player, "Brakuje ci gwiazdek, wędrowcze. Ta mapa kosztuje " + offer.starCost() + " ★.");
+                return;
+            }
         } catch (Exception ex) {
             plugin.getLogger().severe("Nie udało się utworzyć wyprawy dla " + player.getName() + ": " + ex.getMessage());
-            if (offer.starCost() > 0) crates.modifyStars(player.getUniqueId(), "dodaj", offer.starCost());
-            else player.getInventory().addItem(new ItemStack(offer.currency(), offer.itemCost()));
-            say(player, "Coś poszło nie tak z przygotowaniem wyprawy. Zapłatę zwróciłem.");
+            for (Throwable suppressed : ex.getSuppressed())
+                plugin.getLogger().severe("Błąd odtwarzania wyprawy: " + suppressed.getMessage());
+            say(player, "Nie udało się przygotować wyprawy. Sprawdź ekwipunek i spróbuj ponownie później.");
+            return;
         }
+        // A failed sound/message/menu refresh must never refund a committed purchase.
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.25f);
+        say(player, PURCHASE_LINES[random.nextInt(PURCHASE_LINES.length)]);
+        player.sendMessage(ChatColor.GRAY + "» " + ChatColor.YELLOW + "Otrzymano: "
+                + tierColor(offer.tier()) + offer.name() + ChatColor.GRAY + ". Sprawdź mapę w ekwipunku!");
+        openShop(player);
     }
 
     private ItemStack createTreasureMap(String mapId, Location treasure, MapOffer offer) {
@@ -388,7 +476,7 @@ public final class CartographerNpcSystem implements Listener {
         return stack;
     }
 
-    private void placeTreasure(String mapId, UUID owner, Location location, MapOffer offer, int mapViewId) throws SQLException {
+    private void insertTreasure(String mapId, UUID owner, Location location, MapOffer offer, int mapViewId) throws SQLException {
         try (PreparedStatement insert = db.prepareStatement(
                 "INSERT INTO dq_treasure_maps(map_id,owner_uuid,world,x,y,z,tier,claimed,created_at,map_view_id) VALUES(?,?,?,?,?,?,?,0,?,?)")) {
             insert.setString(1, mapId);
@@ -402,12 +490,15 @@ public final class CartographerNpcSystem implements Listener {
             insert.setInt(9, mapViewId);
             insert.executeUpdate();
         }
+    }
+
+    private void placeTreasure(String mapId, UUID owner, Location location, MapOffer offer) {
         Block block = location.getBlock();
         block.setType(Material.CHEST, false);
         if (!(block.getState() instanceof Chest chest)) throw new IllegalStateException("Nie utworzono skrzyni skarbu");
         chest.getPersistentDataContainer().set(chestIdKey, PersistentDataType.STRING, mapId);
         chest.getPersistentDataContainer().set(chestOwnerKey, PersistentDataType.STRING, owner.toString());
-        chest.update(true, false);
+        if (!chest.update(true, false)) throw new IllegalStateException("Nie zapisano właściciela skrzyni");
         fillTreasure(chest.getBlockInventory(), offer.tier());
     }
 
@@ -514,6 +605,7 @@ public final class CartographerNpcSystem implements Listener {
             int radius = minRadius + random.nextInt(Math.max(1, maxRadius - minRadius + 1));
             int x = origin.getBlockX() + (int) Math.round(Math.cos(angle) * radius);
             int z = origin.getBlockZ() + (int) Math.round(Math.sin(angle) * radius);
+            if (!insideBorder(world, x, z)) continue;
             int chunkX = x >> 4, chunkZ = z >> 4;
             if (!world.isChunkGenerated(chunkX, chunkZ)) {
                 // In a fresh world, allow at most four new wilderness chunks to be generated.
@@ -545,6 +637,10 @@ public final class CartographerNpcSystem implements Listener {
             return chestBlock.getLocation();
         }
         return null;
+    }
+
+    static boolean insideBorder(World world, int x, int z) {
+        return world.getWorldBorder().isInside(new Location(world, x + 0.5, 0, z + 0.5));
     }
 
     private boolean tooCloseToOtherTreasure(World world, int x, int z) {
@@ -579,74 +675,172 @@ public final class CartographerNpcSystem implements Listener {
         };
     }
 
-    @EventHandler public void onTreasureInteract(PlayerInteractEvent event) {
+    @EventHandler(ignoreCancelled = true) public void onTreasureInteract(PlayerInteractEvent event) {
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
         if (event.getClickedBlock() == null || event.getAction().isLeftClick()) return;
         if (!(event.getClickedBlock().getState() instanceof Chest chest)) return;
-        String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
-        if (mapId == null) return;
-        String owner = chest.getPersistentDataContainer().get(chestOwnerKey, PersistentDataType.STRING);
-        if (owner == null || !owner.equals(event.getPlayer().getUniqueId().toString())) {
-            event.setCancelled(true);
-            say(event.getPlayer(), "Ta skrzynia należy do innego odkrywcy. Każda wyprawa ma swojego właściciela.");
-            return;
+        for (Chest part : chestParts(chest.getInventory().getHolder())) {
+            if (activeTreasure(part) && !ownsTreasure(event.getPlayer(), part)) {
+                event.setCancelled(true);
+                say(event.getPlayer(), "Ta skrzynia należy do innego odkrywcy. Każda wyprawa ma swojego właściciela.");
+                return;
+            }
         }
-        try (PreparedStatement discovered = db.prepareStatement(
-                "UPDATE dq_treasure_maps SET discovered=1 WHERE map_id=? AND claimed=0")) {
-            discovered.setString(1, mapId);
-            discovered.executeUpdate();
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się oznaczyć znalezionej mapy: " + ex.getMessage());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onTreasureOpen(InventoryOpenEvent event) {
+        for (Chest chest : chestParts(event.getInventory().getHolder())) {
+            if (!activeTreasure(chest)) continue;
+            if (!(event.getPlayer() instanceof Player player) || !ownsTreasure(player, chest)) {
+                event.setCancelled(true);
+                return;
+            }
         }
-        if (greetedTreasures.add(mapId)) {
-            say(event.getPlayer(), "A więc jednak! Znalazłeś ją! Niech twoje znalezisko przejdzie do legend.");
-            event.getPlayer().playSound(event.getPlayer().getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.15f);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTreasureOpened(InventoryOpenEvent event) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        for (Chest chest : chestParts(event.getInventory().getHolder())) {
+            if (!activeTreasure(chest) || !ownsTreasure(player, chest)) continue;
+            String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
+            try (PreparedStatement discovered = db.prepareStatement(
+                    "UPDATE dq_treasure_maps SET discovered=1 WHERE map_id=? AND owner_uuid=? AND claimed=0")) {
+                discovered.setString(1, mapId);
+                discovered.setString(2, player.getUniqueId().toString());
+                if (discovered.executeUpdate() != 1) continue;
+            } catch (SQLException ex) {
+                plugin.getLogger().warning("Nie udało się oznaczyć znalezionej mapy: " + ex.getMessage());
+                continue;
+            }
+            if (greetedTreasures.add(mapId)) {
+                say(player, "A więc jednak! Znalazłeś ją! Niech twoje znalezisko przejdzie do legend.");
+                player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.15f);
+            }
         }
     }
 
     @EventHandler public void onTreasureBreak(BlockBreakEvent event) {
-        if (!(event.getBlock().getState() instanceof Chest chest)) return;
-        String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
-        if (mapId == null) return;
+        if (!protectedBlock(event.getBlock())) return;
         event.setCancelled(true);
         say(event.getPlayer(), "Nie tak prędko! Skarby otwiera się kluczem... a tym kluczem jest twoja mapa.");
     }
 
+    @EventHandler(ignoreCancelled = true) public void onTreasureJoin(BlockPlaceEvent event) {
+        Block placed = event.getBlockPlaced();
+        if (placed.getType() != Material.CHEST) return;
+        for (org.bukkit.block.BlockFace face : List.of(org.bukkit.block.BlockFace.NORTH,
+                org.bukkit.block.BlockFace.SOUTH, org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST)) {
+            if (protectedBlock(placed.getRelative(face))) {
+                event.setCancelled(true);
+                return;
+            }
+        }
+    }
+
     @EventHandler public void onTreasureClose(InventoryCloseEvent event) {
-        if (!(event.getInventory().getHolder() instanceof Chest chest)) return;
-        String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
-        if (mapId == null || !chest.getBlockInventory().isEmpty()) return;
-        try (PreparedStatement update = db.prepareStatement(
-                "UPDATE dq_treasure_maps SET claimed=1 WHERE map_id=? AND claimed=0")) {
-            update.setString(1, mapId);
-            if (update.executeUpdate() == 1) {
-                chest.getBlock().setType(Material.AIR, false);
-                if (event.getPlayer() instanceof Player player) {
+        if (!(event.getPlayer() instanceof Player player)) return;
+        for (Chest chest : chestParts(event.getInventory().getHolder())) {
+            if (!activeTreasure(chest) || !ownsTreasure(player, chest) || !chest.getBlockInventory().isEmpty()) continue;
+            String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
+            try (PreparedStatement update = db.prepareStatement(
+                    "UPDATE dq_treasure_maps SET claimed=1 WHERE map_id=? AND owner_uuid=? AND claimed=0")) {
+                update.setString(1, mapId);
+                update.setString(2, player.getUniqueId().toString());
+                if (update.executeUpdate() == 1) {
+                    chest.getBlock().setType(Material.AIR, false);
+                    greetedTreasures.remove(mapId);
                     removeMapItem(player, mapId);
                     say(player, "Skarb jest twój! A teraz... może czas na kolejną wyprawę?");
                     player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.3f);
                 }
+            } catch (SQLException ex) {
+                plugin.getLogger().warning("Nie udało się oznaczyć skarbu jako odebranego: " + ex.getMessage());
             }
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się oznaczyć skarbu jako odebranego: " + ex.getMessage());
         }
     }
 
     @EventHandler public void onTreasureMove(InventoryMoveItemEvent event) {
-        if (event.getSource().getHolder() instanceof Chest chest
-                && chest.getPersistentDataContainer().has(chestIdKey, PersistentDataType.STRING)) event.setCancelled(true);
-        if (event.getDestination().getHolder() instanceof Chest chest
-                && chest.getPersistentDataContainer().has(chestIdKey, PersistentDataType.STRING)) event.setCancelled(true);
+        if (protectedInventory(event.getSource()) || protectedInventory(event.getDestination())) event.setCancelled(true);
     }
 
     @EventHandler public void onBlockExplosion(BlockExplodeEvent event) {
-        event.blockList().removeIf(block -> block.getState() instanceof Chest chest
-                && chest.getPersistentDataContainer().has(chestIdKey, PersistentDataType.STRING));
+        event.blockList().removeIf(this::protectedBlock);
     }
 
     @EventHandler public void onEntityExplosion(EntityExplodeEvent event) {
-        event.blockList().removeIf(block -> block.getState() instanceof Chest chest
-                && chest.getPersistentDataContainer().has(chestIdKey, PersistentDataType.STRING));
+        event.blockList().removeIf(this::protectedBlock);
+    }
+
+    static List<Chest> chestParts(InventoryHolder holder) {
+        if (holder instanceof Chest chest) return List.of(chest);
+        if (holder instanceof DoubleChest joined) {
+            List<Chest> parts = new ArrayList<>(2);
+            if (joined.getLeftSide() instanceof Chest left) parts.add(left);
+            if (joined.getRightSide() instanceof Chest right) parts.add(right);
+            return parts;
+        }
+        return List.of();
+    }
+
+    private boolean protectedBlock(Block block) {
+        return block.getState() instanceof Chest chest && protectedInventory(chest.getInventory());
+    }
+
+    private boolean protectedInventory(Inventory inventory) {
+        return chestParts(inventory.getHolder()).stream().anyMatch(this::activeTreasure);
+    }
+
+    private boolean ownsTreasure(Player player, Chest chest) {
+        return player.getUniqueId().toString().equals(
+                chest.getPersistentDataContainer().get(chestOwnerKey, PersistentDataType.STRING));
+    }
+
+    private boolean activeTreasure(Chest chest) {
+        String mapId = chest.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING);
+        if (mapId == null) return false;
+        try (PreparedStatement query = db.prepareStatement(
+                "SELECT owner_uuid,world,x,y,z,claimed FROM dq_treasure_maps WHERE map_id=?")) {
+            query.setString(1, mapId);
+            try (ResultSet row = query.executeQuery()) {
+                if (row.next() && row.getInt("claimed") == 0
+                        && row.getString("world").equals(chest.getWorld().getName())
+                        && row.getInt("x") == chest.getX() && row.getInt("y") == chest.getY() && row.getInt("z") == chest.getZ()) {
+                    String owner = row.getString("owner_uuid");
+                    if (!owner.equals(chest.getPersistentDataContainer().get(chestOwnerKey, PersistentDataType.STRING))) {
+                        if (!writeTreasureTags(chest, mapId, owner))
+                            chest.getPersistentDataContainer().remove(chestOwnerKey);
+                    }
+                    return true;
+                }
+            }
+            // /dq kartograf wyczysc intentionally leaves the blocks and their loot in place.
+            // A detached/completed chest must not become permanently indestructible.
+            if (!writeTreasureTags(chest, mapId, null)) return true;
+            greetedTreasures.remove(mapId);
+            return false;
+        } catch (SQLException ex) {
+            plugin.getLogger().warning("Nie udało się sprawdzić ochrony skarbu: " + ex.getMessage());
+            return true;
+        }
+    }
+
+    private boolean writeTreasureTags(Chest holder, String expectedId, String owner) {
+        // Inventory holders may carry an older BlockState snapshot. Updating that snapshot
+        // can put already-taken loot back into the chest, so mutate a freshly captured state.
+        if (!(holder.getBlock().getState() instanceof Chest current)) return false;
+        if (!expectedId.equals(current.getPersistentDataContainer().get(chestIdKey, PersistentDataType.STRING))) return false;
+        if (owner == null) {
+            current.getPersistentDataContainer().remove(chestIdKey);
+            current.getPersistentDataContainer().remove(chestOwnerKey);
+        } else current.getPersistentDataContainer().set(chestOwnerKey, PersistentDataType.STRING, owner);
+        if (!current.update(false, false)) return false;
+        if (owner == null) {
+            holder.getPersistentDataContainer().remove(chestIdKey);
+            holder.getPersistentDataContainer().remove(chestOwnerKey);
+        } else holder.getPersistentDataContainer().set(chestOwnerKey, PersistentDataType.STRING, owner);
+        return true;
     }
 
     private void removeMapItem(Player player, String mapId) {
@@ -660,14 +854,11 @@ public final class CartographerNpcSystem implements Listener {
         }
     }
 
-    private boolean spendStars(UUID uuid, int amount) {
+    private boolean spendStars(UUID uuid, int amount) throws SQLException {
         try (PreparedStatement update = db.prepareStatement(
                 "UPDATE dq_wallet SET stars=stars-? WHERE uuid=? AND stars>=?")) {
             update.setInt(1, amount); update.setString(2, uuid.toString()); update.setInt(3, amount);
             return update.executeUpdate() == 1;
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się pobrać gwiazdek za mapę: " + ex.getMessage());
-            return false;
         }
     }
 
@@ -680,17 +871,6 @@ public final class CartographerNpcSystem implements Listener {
         for (ItemStack stack : player.getInventory().getStorageContents())
             if (stack != null && stack.getType() == material) amount += stack.getAmount();
         return amount;
-    }
-
-    private void remove(Player player, Material material, int amount) {
-        int left = amount;
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
-            if (stack == null || stack.getType() != material) continue;
-            int take = Math.min(left, stack.getAmount());
-            stack.setAmount(stack.getAmount() - take);
-            left -= take;
-            if (left <= 0) break;
-        }
     }
 
     void listPurchasedMaps(CommandSender sender) {
@@ -773,9 +953,13 @@ public final class CartographerNpcSystem implements Listener {
                     return;
                 }
                 int x = row.getInt("x"), y = row.getInt("y"), z = row.getInt("z");
-                Location target = new Location(world, x + 0.5, y + 1.0, z + 0.5);
+                Location target = new Location(world, x + 0.5, y + 2.0, z + 0.5);
                 world.getChunkAt(target).load();
-                player.teleport(target);
+                target.setY(Math.max(y + 2.0, world.getHighestBlockYAt(x, z) + 1.0));
+                if (!world.getWorldBorder().isInside(target) || !player.teleport(target)) {
+                    player.sendMessage(ChatColor.RED + "Teleportacja do tej skrzyni jest obecnie niemożliwa.");
+                    return;
+                }
                 player.sendMessage(ChatColor.GREEN + "Teleportowano do skrzyni: "
                         + ChatColor.YELLOW + world.getName() + " " + x + " " + y + " " + z);
             }
@@ -788,48 +972,76 @@ public final class CartographerNpcSystem implements Listener {
     int clearActiveMaps() throws SQLException {
         try (PreparedStatement delete = db.prepareStatement(
                 "DELETE FROM dq_treasure_maps WHERE claimed=0")) {
-            return delete.executeUpdate();
+            int removed = delete.executeUpdate();
+            greetedTreasures.clear();
+            return removed;
         }
     }
 
     void renameNpc(String name, java.util.function.Consumer<String> reply) {
         if (!npcFile.exists()) { reply.accept(ChatColor.RED + "Krzusław nie został jeszcze postawiony."); return; }
-        org.bukkit.configuration.file.YamlConfiguration yaml =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(npcFile);
+        org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+        if (yaml == null || !loadSavedNpcChunk(yaml)) {
+            reply.accept(ChatColor.RED + "Nie można odczytać lokalizacji Krzusława.");
+            return;
+        }
         Entity entity = null;
         try { entity = Bukkit.getEntity(UUID.fromString(yaml.getString("uuid", ""))); }
         catch (Exception ignored) { }
-        if (!(entity instanceof Villager villager) || !villager.isValid()) {
+        if (!(entity instanceof Villager villager) || !villager.isValid()
+                || !villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) {
             reply.accept(ChatColor.RED + "Nie znaleziono Krzusława. Spróbuj ponownie po jego odtworzeniu.");
             return;
         }
-        yaml.set("name", name); saveNpc(yaml); configure(villager, name);
+        yaml.set("name", name);
+        if (!saveNpc(yaml)) { reply.accept(ChatColor.RED + "Nie zapisano nowej nazwy Krzusława."); return; }
+        configure(villager, name);
         reply.accept(ChatColor.GREEN + "Zmieniono nazwę kartografa na: " + color(name));
     }
 
-    void removeNpc() {
+    boolean removeNpc() {
+        org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return false;
+        try { java.nio.file.Files.deleteIfExists(npcFile.toPath()); }
+        catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Nie usunięto pliku Krzusława: " + ex.getMessage());
+            return false;
+        }
+        removeNpcEntitiesExcept(null);
+        return true;
+    }
+
+    private void removeNpcEntitiesExcept(UUID keep) {
         for (World world : Bukkit.getWorlds())
             for (Entity entity : world.getEntities())
-                if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
-        if (npcFile.exists()) npcFile.delete();
+                if (entity instanceof Villager && !entity.getUniqueId().equals(keep)
+                        && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
         nearbyPlayers.clear();
+    }
+
+    private boolean loadSavedNpcChunk(org.bukkit.configuration.file.YamlConfiguration yaml) {
+        if (!yaml.contains("world")) return !npcFile.exists();
+        World world = Bukkit.getWorld(yaml.getString("world", ""));
+        if (world == null || !yaml.contains("x") || !yaml.contains("y") || !yaml.contains("z")) return false;
+        return world.getChunkAt(npcLocation(yaml, world)).load();
     }
 
     void teleport(Player player) {
         if (!npcFile.exists()) { player.sendMessage(ChatColor.RED + "Krzusław nie został jeszcze postawiony."); return; }
-        org.bukkit.configuration.file.YamlConfiguration yaml =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(npcFile);
+        org.bukkit.configuration.file.YamlConfiguration yaml = readNpc();
+        if (yaml == null) { player.sendMessage(ChatColor.RED + "Nie można odczytać lokalizacji Krzusława."); return; }
         World world = Bukkit.getWorld(yaml.getString("world", ""));
         if (world == null || !yaml.contains("x")) { player.sendMessage(ChatColor.RED + "Nie zapisano lokalizacji Krzusława."); return; }
         Location location = npcLocation(yaml, world);
         world.getChunkAt(location).load();
-        player.teleport(location);
+        if (!player.teleport(location)) player.sendMessage(ChatColor.RED + "Teleportacja do Krzusława została anulowana.");
     }
 
     @EventHandler public void onNpcMount(EntityMountEvent event) {
-        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        boolean npcPassenger = event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE);
+        if (!npcPassenger && !event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        if (event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
+        if (npcPassenger && event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
     }
 
     @EventHandler public void onNpcDamage(EntityDamageEvent event) {
@@ -862,9 +1074,12 @@ public final class CartographerNpcSystem implements Listener {
                 (float) yaml.getDouble("yaw"), (float) yaml.getDouble("pitch"));
     }
 
-    private void saveNpc(org.bukkit.configuration.file.YamlConfiguration yaml) {
-        try { yaml.save(npcFile); }
-        catch (Exception ex) { plugin.getLogger().warning("Nie zapisano lokalizacji Krzusława: " + ex.getMessage()); }
+    private org.bukkit.configuration.file.YamlConfiguration readNpc() {
+        return NpcStateFiles.load(npcFile, plugin.getLogger());
+    }
+
+    private boolean saveNpc(org.bukkit.configuration.file.YamlConfiguration yaml) {
+        return NpcStateFiles.save(yaml, npcFile, plugin.getLogger());
     }
 
     private ItemStack item(Material material, String name, List<String> lore) {

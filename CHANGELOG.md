@@ -1,4 +1,20 @@
 ## 1.1.22 — Quest Diversity Update
+
+### Pełny audyt logiki — 13 grudnia 2026
+
+- Przegląd wszystkich 28 klas produkcyjnych i starszych modułów; szczegółowy zakres oraz jawne granice w `AUDIT.md`.
+- Magazyn Filipa wiąże kliknięcie ze stałym ID i treścią stosu, a transfer obejmuje SQL i odwracalny ekwipunek.
+- Ochrona skarbów obejmuje obie połowy DoubleChest i lejki. Zakup mapy ma spójną płatność/rekord/dostawę; cele respektują border, discovery wymaga faktycznego otwarcia, clear nie odtwarza starego inventory ani nie zostawia wiecznej blokady.
+- Skrzynki sprawdzają miejsce przed RNG, zapisują koszt i pełną wygraną w trwałym ledgerze i nie dają darmowego przerzutu przez wylogowanie. Niepoprawne własne rewards nie są zastępowane defaultem; poprawiono migracje listy wag, shulkery, książki i przepełnienie salda.
+- Nagrody daily/weekly/set/streak/Michaiła/Gerwanta/Snafa mają odwracalne wydanie przy zwykłym błędzie inventory/XP/drop/SQL. Naprawiono niebezpieczny reset autoCommit po nieudanym rollbacku oraz fałszywą porażkę po zatwierdzonym commicie.
+- Wspólny kalendarz obejmuje main i NPC. Weekly zachowuje osobny postęp zmienianych celów i jedną nagrodę na tydzień. Ukryte/brakujące definicje nie zwalniają dodatkowych slotów z nagrodami.
+- Starsze migracje v13/v14/v15 wymagają pełnego historycznego fingerprintu przed zmianą istniejących definicji; boost ma atomową flagę. Pula Michaiła nie resetuje customów po materiale. Zapis YAML jest ścisły i atomowy.
+- GUI korzystają z holderów/tożsamości przydziału i opóźnionej obsługi kliknięcia. Naprawiono utratę nazw NPC, relokację przy niewczytanym chunku, anulowany spawn, oba kierunki mount i porównania różnych światów.
+- `/dailyquest` pokazuje pomoc; `/dq reload` waliduje config i odświeża również strefę czasu i nagrody skrzynek, raportując częściowe błędy.
+- Końcowy lokalny `clean package`: **272 testy, zero failures/errors/skips**. Testy Paper live, TPS i odporność na twarde przerwanie pomiędzy SQL a autosave pozostają jawnie niewykonane.
+
+### Funkcje i wcześniejsze poprawki kandydata
+
 - Domyślna pula: 547 definicji zadań (544 aktywne), 139 COMBO, 52 zadania Endu i 250 kontraktów Michaiła.
 - Siedmiodniowa historia przydziałów i przerzutów; preferencja różnorodnych kategorii.
 - Nowe typy: PLACE, PLANT, SMELT, BOAT, GLIDE, BIOME, BREW, BRUSH, MUSIC.

@@ -5,6 +5,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityMountEvent;
@@ -15,6 +16,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
@@ -23,8 +25,6 @@ import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 
 public final class GerwantNpcSystem implements Listener {
@@ -122,16 +122,13 @@ public final class GerwantNpcSystem implements Listener {
     }
 
     private String today() {
-        try {
-            return LocalDate.now(ZoneId.of(plugin.getConfig().getString("timezone", "Europe/Warsaw"))).toString();
-        } catch (Exception ex) {
-            return LocalDate.now(ZoneId.of("Europe/Warsaw")).toString();
-        }
+        return plugin.questDay();
     }
 
     private void restoreNpc() {
         if (!npcFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) return;
         World world = Bukkit.getWorld(yaml.getString("world", ""));
         if (world == null || !yaml.contains("x")) return;
         Location location = new Location(world, yaml.getDouble("x"), yaml.getDouble("y"), yaml.getDouble("z"),
@@ -142,32 +139,46 @@ public final class GerwantNpcSystem implements Listener {
             String saved = yaml.getString("uuid", "");
             if (!saved.isBlank()) existing = Bukkit.getEntity(UUID.fromString(saved));
         } catch (IllegalArgumentException ignored) { }
-        if (existing instanceof Villager villager) {
-            configure(villager, yaml.getString("name", "Gerwant z Rudy"));
-            return;
+        List<Villager> tagged = new ArrayList<>();
+        for (World loaded : Bukkit.getWorlds()) for (Entity entity : loaded.getEntities()) {
+            if (entity instanceof Villager villager && villager.isValid()
+                    && villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) tagged.add(villager);
         }
-        Villager villager = (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (!(existing instanceof Villager) || !existing.isValid()
+                || !existing.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) {
+            existing = tagged.stream().filter(entity -> entity.getWorld().equals(world))
+                    .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(location))).orElse(null);
+        }
+        Villager villager = existing instanceof Villager found ? found : (Villager) world.spawnEntity(location, EntityType.VILLAGER);
         configure(villager, yaml.getString("name", "Gerwant z Rudy"));
+        villager.teleport(location);
         yaml.set("uuid", villager.getUniqueId().toString());
-        save(yaml);
+        if (save(yaml)) for (Villager duplicate : tagged)
+            if (!duplicate.getUniqueId().equals(villager.getUniqueId())) duplicate.remove();
     }
 
     void spawnAt(Location location, java.util.function.Consumer<String> reply) {
         if (location.getWorld() == null) return;
-        removeNpc();
-        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) { reply.accept(ChatColor.RED + "Nie można odczytać ustawień Gerwanta; plik pozostał bez zmian."); return; }
+        findNpc(yaml); // Load the previous anchor so moving the NPC cannot leave an unloaded duplicate.
         String name = yaml.getString("name", "Gerwant z Rudy");
+        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
         configure(villager, name);
         yaml.set("world", location.getWorld().getName());
-        yaml.set("x", location.getX());
-        yaml.set("y", location.getY());
-        yaml.set("z", location.getZ());
-        yaml.set("yaw", location.getYaw());
-        yaml.set("pitch", location.getPitch());
-        yaml.set("uuid", villager.getUniqueId().toString());
-        yaml.set("name", name);
-        save(yaml);
+        yaml.set("x", location.getX()); yaml.set("y", location.getY()); yaml.set("z", location.getZ());
+        yaml.set("yaw", location.getYaw()); yaml.set("pitch", location.getPitch());
+        yaml.set("uuid", villager.getUniqueId().toString()); yaml.set("name", name);
+        if (!save(yaml)) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Nie udało się zapisać ustawień Gerwanta. Poprzedni NPC został zachowany.");
+            return;
+        }
+        for (World world : Bukkit.getWorlds()) for (Entity other : world.getEntities()) {
+            if (!other.getUniqueId().equals(villager.getUniqueId())
+                    && other.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) other.remove();
+        }
+        playersInNpcRange.clear();
         reply.accept(ChatColor.GREEN + "Gerwant z Rudy już stoi na placu.");
     }
 
@@ -186,28 +197,19 @@ public final class GerwantNpcSystem implements Listener {
         villager.getPersistentDataContainer().set(npcKey, PersistentDataType.BYTE, (byte) 1);
     }
 
-    void removeNpc() {
-        if (npcFile.exists()) {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-            World world = Bukkit.getWorld(yaml.getString("world", ""));
-            if (world != null && yaml.contains("x")) {
-                world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4,
-                        (int) Math.floor(yaml.getDouble("z")) >> 4).load();
-            }
-            try {
-                String saved = yaml.getString("uuid", "");
-                Entity entity = saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
-                if (entity != null) entity.remove();
-            } catch (IllegalArgumentException ignored) { }
-            npcFile.delete();
+    boolean removeNpc() {
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) return false;
+        findNpc(yaml);
+        if (npcFile.exists() && !npcFile.delete()) {
+            plugin.getLogger().warning("Nie można usunąć " + npcFile.getName());
+            return false;
         }
-        for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : world.getEntities()) {
-                if (entity instanceof Villager
-                        && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
-            }
+        for (World world : Bukkit.getWorlds()) for (Entity entity : world.getEntities()) {
+            if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
         }
         playersInNpcRange.clear();
+        return true;
     }
 
     void renameNpc(String name, java.util.function.Consumer<String> reply) {
@@ -215,9 +217,10 @@ public final class GerwantNpcSystem implements Listener {
             reply.accept(ChatColor.RED + "Gerwant jeszcze niy stoi. Najpierw go postaw.");
             return;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) { reply.accept(ChatColor.RED + "Nie można odczytać ustawień Gerwanta."); return; }
         yaml.set("name", name);
-        save(yaml);
+        if (!save(yaml)) { reply.accept(ChatColor.RED + "Nie udało się zapisać nowej nazwy Gerwanta."); return; }
         Entity entity = findNpc(yaml);
         if (entity instanceof Villager villager) configure(villager, name);
         reply.accept(ChatColor.GREEN + "Gerwant mo teraz miano: " + color(name));
@@ -228,7 +231,8 @@ public final class GerwantNpcSystem implements Listener {
             player.sendMessage(ChatColor.RED + "Gerwanta jeszcze niy postawiono.");
             return;
         }
-        Entity entity = findNpc(YamlConfiguration.loadConfiguration(npcFile));
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        Entity entity = yaml == null ? null : findNpc(yaml);
         if (entity == null) {
             player.sendMessage(ChatColor.RED + "Niy idzie znaleźć Gerwanta.");
             return;
@@ -244,26 +248,24 @@ public final class GerwantNpcSystem implements Listener {
         }
         try {
             String saved = yaml.getString("uuid", "");
-            return saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
+            Entity entity = saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
+            return entity instanceof Villager && entity.isValid()
+                    && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE) ? entity : null;
         } catch (IllegalArgumentException ex) {
             return null;
         }
     }
 
-    private void save(YamlConfiguration yaml) {
-        try {
-            yaml.save(npcFile);
-        } catch (java.io.IOException ex) {
-            plugin.getLogger().warning("Nie udało się zapisać ustawień Gerwanta: " + ex.getMessage());
-        }
+    private boolean save(YamlConfiguration yaml) {
+        return NpcStateFiles.save(yaml, npcFile, plugin.getLogger());
     }
 
     @EventHandler
     public void onNpcClick(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
         if (!(event.getRightClicked() instanceof Villager villager)
                 || !villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
+        if (event.getHand() != EquipmentSlot.HAND) return;
         Player player = event.getPlayer();
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_TRADE, 0.8f, 0.9f);
         say(player, GREETINGS[random.nextInt(GREETINGS.length)]);
@@ -272,8 +274,9 @@ public final class GerwantNpcSystem implements Listener {
 
     @EventHandler
     public void onNpcMount(EntityMountEvent event) {
-        // getEntity() to pasażer, a getMount() to encja, na którą próbuje wsiąść.
-        if (!event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        // Protect both the NPC as passenger (boats/minecarts) and as a mount.
+        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                && !event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
     }
 
@@ -293,8 +296,9 @@ public final class GerwantNpcSystem implements Listener {
 
     private void startAmbientTask() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!npcFile.exists()) return;
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+            if (!npcFile.exists()) { playersInNpcRange.clear(); return; }
+            YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+            if (yaml == null) { playersInNpcRange.clear(); return; }
             String savedUuid = yaml.getString("uuid", "");
             if (savedUuid.isBlank()) return;
             Entity entity;
@@ -303,15 +307,17 @@ public final class GerwantNpcSystem implements Listener {
             } catch (IllegalArgumentException ex) {
                 return;
             }
-            if (!(entity instanceof Villager villager) || !villager.isValid()) return;
+            if (!(entity instanceof Villager villager) || !villager.isValid()
+                    || !villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
             World savedWorld = Bukkit.getWorld(yaml.getString("world", ""));
-            if (savedWorld == null || villager.getWorld() != savedWorld) return;
+            if (savedWorld == null) return;
 
             Location anchor = new Location(savedWorld, yaml.getDouble("x"), yaml.getDouble("y"),
                     yaml.getDouble("z"), (float) yaml.getDouble("yaw"), 0.0f);
             villager.setAI(false);
             villager.setVelocity(new Vector(0, 0, 0));
-            if (villager.getLocation().distanceSquared(anchor) > 0.0025) villager.teleport(anchor);
+            if (villager.getWorld() != savedWorld || villager.getLocation().distanceSquared(anchor) > 0.0025) villager.teleport(anchor);
+            if (villager.getWorld() != savedWorld) { playersInNpcRange.clear(); return; }
 
             Player nearest = null;
             double nearestDistance = Double.MAX_VALUE;
@@ -360,10 +366,10 @@ public final class GerwantNpcSystem implements Listener {
 
     private record MobProgress(int slot, Template template, int amount, int progress) { }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMobKilled(EntityDeathEvent event) {
         Player player = event.getEntity().getKiller();
-        if (player == null) return;
+        if (player == null || player.getGameMode() != GameMode.SURVIVAL) return;
         String mob = event.getEntityType().name();
         String day = today();
         UUID uuid = player.getUniqueId();
@@ -381,7 +387,7 @@ public final class GerwantNpcSystem implements Listener {
                     int progress = rows.getInt("progress");
                     int slot = rows.getInt("slot");
                     Contract generated = template == null ? null : new Contract(template, slot, uuid, day);
-                    if (generated != null && template.mob().name().equals(mob) && progress < generated.amount) {
+                    if (generated != null && available(template) && template.mob().name().equals(mob) && progress < generated.amount) {
                         matching.add(new MobProgress(slot, template, generated.amount, progress));
                     }
                 }
@@ -394,11 +400,13 @@ public final class GerwantNpcSystem implements Listener {
         for (MobProgress target : matching) {
             int updated;
             try (PreparedStatement update = db.prepareStatement(
-                    "UPDATE gerwant_contracts SET progress=MIN(progress+1, ?) WHERE uuid=? AND day=? AND slot=? AND claimed=0")) {
+                    "UPDATE gerwant_contracts SET progress=MIN(progress+1, ?) WHERE uuid=? AND day=? AND slot=? AND contract_id=? AND claimed=0 AND progress<?")) {
                 update.setInt(1, target.amount());
                 update.setString(2, uuid.toString());
                 update.setString(3, day);
                 update.setInt(4, target.slot());
+                update.setString(5, target.template().id());
+                update.setInt(6, target.amount());
                 updated = update.executeUpdate();
             } catch (SQLException ex) {
                 plugin.getLogger().warning("Nie udało się zapisać postępu kontraktu Gerwanta: " + ex.getMessage());
@@ -426,8 +434,14 @@ public final class GerwantNpcSystem implements Listener {
         return null;
     }
 
-    private List<Contract> getContracts(Player player) {
-        String day = todayContractDay();
+    private boolean available(Template template) {
+        return switch (template.mob()) {
+            case BLAZE, PIGLIN, HOGLIN -> plugin.isDimensionEnabled("NETHER");
+            default -> true;
+        };
+    }
+
+    private List<Contract> getContracts(Player player, String day) {
         UUID uuid = player.getUniqueId();
         Map<Integer, Contract> assigned = new TreeMap<>();
         try (PreparedStatement query = db.prepareStatement(
@@ -437,8 +451,9 @@ public final class GerwantNpcSystem implements Listener {
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
                     Template template = template(rows.getString("contract_id"));
-                    if (template == null) continue;
-                    Contract contract = new Contract(template, rows.getInt("slot"), uuid, day);
+                    int slot = rows.getInt("slot");
+                    if (template == null || slot < 0 || slot >= CONTRACT_COUNT) continue;
+                    Contract contract = new Contract(template, slot, uuid, day);
                     contract.progress = rows.getInt("progress");
                     contract.claimed = rows.getInt("claimed") == 1;
                     assigned.put(contract.slot, contract);
@@ -459,16 +474,17 @@ public final class GerwantNpcSystem implements Listener {
             }
         } catch (SQLException ex) {
             plugin.getLogger().warning("Nie udało się odczytać historii kontraktów Gerwanta: " + ex.getMessage());
+            return new ArrayList<>(assigned.values());
         }
 
         Set<String> used = new HashSet<>();
         assigned.values().forEach(contract -> used.add(contract.template.id()));
         List<Template> candidates = new ArrayList<>(CONTRACT_POOL);
-        candidates.removeIf(template -> used.contains(template.id()) || recent.contains(template.id()));
+        candidates.removeIf(template -> !available(template) || used.contains(template.id()) || recent.contains(template.id()));
         Collections.shuffle(candidates);
         if (candidates.size() < CONTRACT_COUNT - assigned.size()) {
             candidates = new ArrayList<>(CONTRACT_POOL);
-            candidates.removeIf(template -> used.contains(template.id()));
+            candidates.removeIf(template -> !available(template) || used.contains(template.id()));
             Collections.shuffle(candidates);
         }
 
@@ -533,9 +549,21 @@ public final class GerwantNpcSystem implements Listener {
         }
     }
 
+    private static final class ContractMenu implements InventoryHolder {
+        final UUID owner;
+        final String day;
+        final Map<Integer, String> ids = new HashMap<>();
+        Inventory inventory;
+        ContractMenu(UUID owner, String day) { this.owner = owner; this.day = day; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
     private void open(Player player) {
-        List<Contract> contracts = getContracts(player);
-        Inventory inventory = Bukkit.createInventory(null, 27, TITLE);
+        String day = todayContractDay();
+        List<Contract> contracts = getContracts(player, day);
+        ContractMenu menu = new ContractMenu(player.getUniqueId(), day);
+        Inventory inventory = Bukkit.createInventory(menu, 27, TITLE);
+        menu.inventory = inventory;
         ItemStack frame = item(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
         ItemStack accent = item(Material.RED_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 0; slot < 27; slot++) inventory.setItem(slot, frame);
@@ -552,6 +580,7 @@ public final class GerwantNpcSystem implements Listener {
         for (Contract contract : contracts) {
             Template template = contract.template;
             int index = contract.slot;
+            menu.ids.put(index, template.id());
             Material icon = Material.matchMaterial(template.mob().name() + "_SPAWN_EGG");
             if (icon == null) icon = Material.PAPER;
             List<String> lore = new ArrayList<>();
@@ -568,7 +597,10 @@ public final class GerwantNpcSystem implements Listener {
             else lore.add(ChatColor.GRAY + "Dodatkowa księga: brak");
             inventory.setItem(infoSlots[index], item(icon, ChatColor.GOLD + template.name(), lore));
 
-            if (contract.claimed) {
+            if (!available(template)) {
+                inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.RED + "NETHER WYŁĄCZONY",
+                        List.of(ChatColor.GRAY + "Kontrakt i postęp są zachowane.", ChatColor.GRAY + "Wróć po włączeniu Netheru.")));
+            } else if (contract.claimed) {
                 inventory.setItem(claimSlots[index], item(Material.GRAY_DYE, ChatColor.DARK_GRAY + "ODEBRANO",
                         List.of(ChatColor.GRAY + "Ten kontrakt je już rozliczony.")));
             } else if (contract.progress >= contract.amount) {
@@ -589,9 +621,14 @@ public final class GerwantNpcSystem implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof ContractMenu menu)) return;
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (!(event.getWhoClicked() instanceof Player player) || !menu.owner.equals(player.getUniqueId())) return;
+        if (!menu.day.equals(todayContractDay())) {
+            say(player, "To już nowy dziyń. Pokazuja aktualne kontrakty.");
+            open(player);
+            return;
+        }
         int slot = event.getRawSlot();
         int contractSlot = switch (slot) {
             case 19 -> 0;
@@ -600,12 +637,16 @@ public final class GerwantNpcSystem implements Listener {
             default -> -1;
         };
         if (contractSlot < 0) return;
-        String day = todayContractDay();
-        List<Contract> contracts = getContracts(player);
+        String day = menu.day;
+        List<Contract> contracts = getContracts(player, day);
         Contract contract = contracts.stream().filter(value -> value.slot == contractSlot).findFirst().orElse(null);
-        if (contract == null) {
+        if (contract == null || !Objects.equals(menu.ids.get(contractSlot), contract.template.id())) {
             say(player, "Niy mom teraz dlo ciebie tego zlecenia. Sprōbuj za chwila.");
             open(player);
+            return;
+        }
+        if (!available(contract.template)) {
+            say(player, "Nether je wyłączony. Zlecenie i twój postęp poczekajōm.");
             return;
         }
         if (contract.claimed) {
@@ -618,31 +659,47 @@ public final class GerwantNpcSystem implements Listener {
             open(player);
             return;
         }
-        try (PreparedStatement claim = db.prepareStatement(
-                "UPDATE gerwant_contracts SET claimed=1 WHERE uuid=? AND day=? AND slot=? AND claimed=0 AND progress>=?")) {
-            claim.setString(1, player.getUniqueId().toString());
-            claim.setString(2, day);
-            claim.setInt(3, contractSlot);
-            claim.setInt(4, contract.amount);
-            if (claim.executeUpdate() != 1) {
+        ItemStack book;
+        try {
+            book = contract.bookReward == null ? null : enchantedBook(contract.bookReward);
+            if (contract.bookReward != null && book == null) throw new IllegalStateException("Nie udało się przygotować księgi");
+            if (book != null) {
+                Inventory simulation = Bukkit.createInventory(null, 36);
+                simulation.setContents(cloneStorage(player.getInventory().getStorageContents()));
+                if (!simulation.addItem(book.clone()).isEmpty()) {
+                    say(player, "Zwolnij miejsce na księga, zanim ci zapłaca.");
+                    return;
+                }
+            }
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się przygotować nagrody Gerwanta: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Nagroda jest chwilowo niedostępna. Kontrakt pozostaje do odbioru.");
+            return;
+        }
+        ItemStack[] before = cloneStorage(player.getInventory().getStorageContents());
+        int beforeLevel = player.getLevel(), beforeTotal = player.getTotalExperience();
+        float beforeExp = player.getExp();
+        try {
+            if (!GerwantRewardStore.claim(db, plugin.getLogger(), player.getUniqueId(), day, contractSlot,
+                    contract.template.id(), contract.amount, contract.template.stars(), () -> {
+                        if (book != null && !player.getInventory().addItem(book).isEmpty())
+                            throw new IllegalStateException("Ekwipunek nie pomieścił księgi");
+                        player.giveExp(contract.xp);
+                    }, () -> {
+                        player.getInventory().setStorageContents(before);
+                        player.setLevel(beforeLevel); player.setExp(beforeExp); player.setTotalExperience(beforeTotal);
+                    })) {
                 say(player, "Coś tu niy pasuje. Sprawdź zlecenie jeszcze roz.");
                 open(player);
                 return;
             }
-        } catch (SQLException ex) {
+        } catch (SQLException | RuntimeException ex) {
             plugin.getLogger().warning("Nie udało się rozliczyć kontraktu Gerwanta: " + ex.getMessage());
             player.sendMessage(ChatColor.RED + "Nie udało się odebrać nagrody. Spróbuj ponownie.");
             return;
         }
-        player.giveExp(contract.xp);
-        if (contract.bookReward != null) {
-            ItemStack book = enchantedBook(contract.bookReward);
-            if (book != null) {
-                Map<Integer, ItemStack> overflow = player.getInventory().addItem(book);
-                overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
-            }
-        }
-        crates.awardStars(player, contract.template.stars());
+        player.sendMessage(ChatColor.GOLD + "★ +" + contract.template.stars() + " gwiazdek! Saldo: "
+                + crates.getStars(player.getUniqueId()) + " ★");
         say(player, "Robota zrobiono. Potwōr martwy, zapłata twoja. Tak sie robi interesy.");
         player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.8f, 0.9f);
         open(player);
@@ -650,7 +707,13 @@ public final class GerwantNpcSystem implements Listener {
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (TITLE.equals(event.getView().getTitle())) event.setCancelled(true);
+        if (event.getView().getTopInventory().getHolder() instanceof ContractMenu) event.setCancelled(true);
+    }
+
+    private static ItemStack[] cloneStorage(ItemStack[] contents) {
+        ItemStack[] copy = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) copy[i] = contents[i] == null ? null : contents[i].clone();
+        return copy;
     }
 
     private void say(Player player, String message) {

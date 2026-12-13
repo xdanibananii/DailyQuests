@@ -21,6 +21,7 @@ final class QuestUniqueEventMigration {
             if (done.next()) return;
         }
         db.setAutoCommit(false);
+        boolean transactionFinished = false;
         try {
             for (Map.Entry<String, Map<String, List<Integer>>> entry : taskTypes.entrySet()) {
                 for (Map.Entry<String, List<Integer>> objective : entry.getValue().entrySet()) {
@@ -56,11 +57,12 @@ final class QuestUniqueEventMigration {
                 done.executeUpdate("INSERT INTO quest_data_migrations(version) VALUES('unique-events-v1')");
             }
             db.commit();
+            transactionFinished = true;
         } catch (SQLException ex) {
-            try { db.rollback(); } catch (SQLException rollback) { ex.addSuppressed(rollback); }
+            try { db.rollback(); transactionFinished = true; } catch (SQLException rollback) { ex.addSuppressed(rollback); }
             throw ex;
         } finally {
-            db.setAutoCommit(true);
+            if (transactionFinished) db.setAutoCommit(true);
         }
     }
 }

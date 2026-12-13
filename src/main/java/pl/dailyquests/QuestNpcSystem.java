@@ -33,8 +33,6 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 
 public final class QuestNpcSystem implements Listener {
@@ -111,6 +109,7 @@ public final class QuestNpcSystem implements Listener {
     static void initializeSchema(Connection connection) throws SQLException {
         if (!connection.getAutoCommit()) throw new SQLException("Kontrakty wymagają własnej transakcji migracji");
         connection.setAutoCommit(false);
+        boolean transactionFinished = false;
         try (Statement st = connection.createStatement()) {
             st.executeUpdate("CREATE TABLE IF NOT EXISTS npc_contracts (uuid TEXT NOT NULL, day TEXT NOT NULL, slot INTEGER NOT NULL, quest_id TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,slot))");
             boolean hasSlot = false;
@@ -129,47 +128,46 @@ public final class QuestNpcSystem implements Listener {
             st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_insert AFTER INSERT ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
             st.executeUpdate("CREATE TRIGGER IF NOT EXISTS npc_contract_history_update AFTER UPDATE OF quest_id ON npc_contracts BEGIN INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(OLD.uuid,OLD.day,OLD.quest_id); INSERT OR IGNORE INTO npc_contract_history(uuid,day,quest_id) VALUES(NEW.uuid,NEW.day,NEW.quest_id); END");
             connection.commit();
+            transactionFinished = true;
         } catch (SQLException ex) {
-            try { connection.rollback(); } catch (SQLException rollbackFailure) { ex.addSuppressed(rollbackFailure); }
+            try { connection.rollback(); transactionFinished = true; }
+            catch (SQLException rollbackFailure) { ex.addSuppressed(rollbackFailure); }
             throw ex;
         } finally {
-            connection.setAutoCommit(true);
+            if (transactionFinished) connection.setAutoCommit(true);
         }
     }
 
 
     private void restoreNpc() {
         if (!npcFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return;
         World world = Bukkit.getWorld(yaml.getString("world", ""));
-        if (world == null || !yaml.contains("x")) return;
+        if (world == null) return;
         Location location = new Location(world, yaml.getDouble("x"), yaml.getDouble("y"), yaml.getDouble("z"),
                 (float) yaml.getDouble("yaw"), (float) yaml.getDouble("pitch"));
-        world.getChunkAt(location).load();
-        String savedUuid = yaml.getString("uuid", "");
-        Entity existing = null;
-        try { if (!savedUuid.isBlank()) existing = Bukkit.getEntity(UUID.fromString(savedUuid)); }
-        catch (IllegalArgumentException ignored) {}
-        if (existing instanceof Villager villager) {
-            configure(villager, yaml.getString("name", "Michaił Łomonosow"));
+        Entity existing = findNpc(yaml);
+        if (existing == null) existing = world.getEntities().stream()
+                .filter(entity -> entity instanceof Villager && entity.isValid()
+                        && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE))
+                .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(location))).orElse(null);
+        boolean spawned = existing == null;
+        Villager villager = existing instanceof Villager found ? found : (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            plugin.getLogger().warning("Odtworzenie Michaiła zostało anulowane; zachowano poprzedni zapis NPC.");
             return;
         }
-        Villager villager = (Villager) world.spawnEntity(location, EntityType.VILLAGER);
         configure(villager, yaml.getString("name", "Michaił Łomonosow"));
+        villager.teleport(location);
         yaml.set("uuid", villager.getUniqueId().toString());
-        saveNpc(yaml);
+        if (saveNpc(yaml)) removeOtherNpcs(villager.getUniqueId());
+        else if (spawned) villager.remove();
     }
 
     private void loadDefaultPool() {
         if (!questsFile.exists()) {
             plugin.saveResource("npc_quests.yml", false);
-        }
-        YamlConfiguration current = new YamlConfiguration();
-        try {
-            current.load(questsFile);
-        } catch (Exception ex) {
-            plugin.getLogger().warning("Nie zmieniono puli kontraktów: nie można bezpiecznie odczytać npc_quests.yml: " + ex.getMessage());
-            return;
         }
         YamlConfiguration defaults = new YamlConfiguration();
         try (InputStreamReader reader = new InputStreamReader(
@@ -179,89 +177,20 @@ public final class QuestNpcSystem implements Listener {
             plugin.getLogger().warning("Nie udało się wczytać domyślnych kontraktów: " + ex.getMessage());
             return;
         }
-        ConfigurationSection defaultContracts = defaults.getConfigurationSection("contracts");
-        if (defaultContracts == null) return;
-        ConfigurationSection existing = current.getConfigurationSection("contracts");
-        if (existing == null) existing = current.createSection("contracts");
-        int added = 0;
-        int metadataUpdated = 0;
-        int removedShieldContracts = 0;
-        int removedDuplicateContracts = 0;
-        int removedNetheriteContracts = 0;
-        Set<String> duplicateContractIds = Set.of(
-                "leather_for_saddler",
-                "fish_for_cook",
-                "ender_pearls_for_portal",
-                "gold_for_jeweler",
-                "paper_for_librarian",
-                "nautilus_shells_for_captain"
-        );
-        // Usuń niechciane wpisy także z istniejących konfiguracji serwerów.
-        // Zachowaj pozostałe własne kontrakty administratora.
-        for (String id : new ArrayList<>(existing.getKeys(false))) {
-            String item = existing.getString(id + ".item", "").toUpperCase(Locale.ROOT);
-            if ("SHIELD".equals(item) || "TURTLE_SCUTE".equals(item) || "SCUTE".equals(item)) {
-                existing.set(id, null);
-                removedShieldContracts++;
-            } else if (duplicateContractIds.contains(id)) {
-                existing.set(id, null);
-                removedDuplicateContracts++;
-            } else if ("ANCIENT_DEBRIS".equals(item) || "NETHERITE_SCRAP".equals(item)) {
-                existing.set(id, null);
-                removedNetheriteContracts++;
+        try {
+            ContractPoolMigration.Result result = ContractPoolMigration.migrate(questsFile.toPath(), defaults);
+            if (result.changed()) {
+                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + result.added()
+                        + ", wycofano rozpoznane stare definicje " + result.retired()
+                        + ", uzupełniono metadane " + result.metadataUpdated()
+                        + "; własne wpisy zachowano, a oryginał zapisano w npc_quests.pre-safe-merge.yml.");
             }
-        }
-        for (String id : defaultContracts.getKeys(false)) {
-            ConfigurationSection contract = defaultContracts.getConfigurationSection(id);
-            if (contract == null) continue;
-            if (!existing.contains(id)) {
-                existing.set(id, contract.getValues(true));
-                added++;
-            } else if (contract.contains("dimension") && !existing.isSet(id + ".dimension")) {
-                existing.set(id + ".dimension", contract.getString("dimension"));
-                metadataUpdated++;
-            }
-        }
-        // Ender pearls are obtainable in the Overworld; older pool versions
-        // incorrectly restricted this contract to an enabled End dimension.
-        if (existing.contains("ender_pearls_for_portal.dimension")
-                && "END".equalsIgnoreCase(existing.getString("ender_pearls_for_portal.dimension", ""))) {
-            existing.set("ender_pearls_for_portal.dimension", "OVERWORLD");
-            metadataUpdated++;
-        }
-        // Bukkit/Paper exposes the item as TURTLE_SCUTE; migrate older SCUTE configs.
-        for (String id : existing.getKeys(false)) {
-            String item = existing.getString(id + ".item", "");
-            if ("SCUTE".equalsIgnoreCase(item)) {
-                existing.set(id + ".item", "TURTLE_SCUTE");
-                metadataUpdated++;
-            } else if ("CHAIN".equalsIgnoreCase(item)) {
-                existing.set(id + ".item", "IRON_CHAIN");
-                metadataUpdated++;
-            }
-        }
-        if (added > 0 || metadataUpdated > 0 || removedShieldContracts > 0
-                || removedDuplicateContracts > 0 || removedNetheriteContracts > 0) {
-            try {
-                current.save(questsFile);
-                plugin.getLogger().info("Zaktualizowano pulę kontraktów Michaiła: dodano " + added
-                        + ", usunięto kontrakty tarczowe " + removedShieldContracts
-                        + ", duplikaty " + removedDuplicateContracts
-                        + ", kontrakty netheritowe " + removedNetheriteContracts
-                        + ", uzupełniono metadane " + metadataUpdated
-                        + "; pozostałe własne wpisy zachowano.");
-            } catch (java.io.IOException ex) {
-                plugin.getLogger().warning("Nie udało się zapisać nowych kontraktów: " + ex.getMessage());
-            }
+        } catch (Exception ex) {
+            plugin.getLogger().warning("Nie zmieniono puli kontraktów: nie można bezpiecznie zaktualizować npc_quests.yml: " + ex.getMessage());
         }
     }
 
-    private String today() {
-        ZoneId zone;
-        try { zone = ZoneId.of(plugin.getConfig().getString("timezone", "Europe/Warsaw")); }
-        catch (Exception ex) { zone = ZoneId.of("Europe/Warsaw"); }
-        return LocalDate.now(zone).toString();
-    }
+    private String today() { return plugin.questDay(); }
 
     private YamlConfiguration quests() {
         long modified = questsFile.lastModified(), length = questsFile.length();
@@ -269,6 +198,8 @@ public final class QuestNpcSystem implements Listener {
             YamlConfiguration loaded = new YamlConfiguration();
             try {
                 loaded.load(questsFile);
+                if (loaded.getConfigurationSection("contracts") == null)
+                    throw new IllegalArgumentException("Brak poprawnej sekcji contracts");
                 poolCache = loaded;
             } catch (Exception ex) {
                 plugin.getLogger().warning("Nie udało się odczytać puli kontraktów; zachowano poprzednią: " + ex.getMessage());
@@ -373,6 +304,7 @@ public final class QuestNpcSystem implements Listener {
         for (int slot = 0; slot < 3; slot++) {
             if (occupiedSlots.contains(slot) || candidates.isEmpty()) continue;
             prioritizeContracts(candidates, assigned.values(), uuid, slot);
+            if (candidates.isEmpty()) break;
             String id = candidates.remove(0);
             try (PreparedStatement insert = db.prepareStatement(
                     "INSERT OR IGNORE INTO npc_contracts(uuid,day,slot,quest_id,claimed) VALUES(?,?,?, ?,0)")) {
@@ -437,6 +369,7 @@ public final class QuestNpcSystem implements Listener {
         for (Contract c : assigned) if (c.slot != slot) categories.add(contractCategory(c));
         Map<String, Contract> details = new HashMap<>();
         for (String id : candidates) details.put(id, readContract(id));
+        candidates.removeIf(id -> details.get(id) == null || !plugin.isDimensionEnabled(details.get(id).dimension));
         Collections.shuffle(candidates);
         candidates.sort(Comparator.comparingInt((String id) -> Math.abs(contractTier(details.get(id)) - slot))
                 .thenComparingInt(id -> categories.contains(contractCategory(details.get(id))) ? 1 : 0)
@@ -449,10 +382,17 @@ public final class QuestNpcSystem implements Listener {
 
     void spawnAt(Location location, CommandSenderAdapter reply) {
         if (location.getWorld() == null) return;
-        removeNpc();
-        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) {
+            reply.send(ChatColor.RED + "Nie można odczytać poprzedniego położenia Michaiła. Poprzedni NPC został zachowany.");
+            return;
+        }
         String npcName = yaml.getString("name", "Michaił Łomonosow");
+        Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            reply.send(ChatColor.RED + "Postawienie Michaiła zostało anulowane. Poprzedni NPC został zachowany.");
+            return;
+        }
         configure(villager, npcName);
         yaml.set("world", location.getWorld().getName());
         yaml.set("x", location.getX());
@@ -462,7 +402,13 @@ public final class QuestNpcSystem implements Listener {
         yaml.set("pitch", location.getPitch());
         yaml.set("uuid", villager.getUniqueId().toString());
         yaml.set("name", npcName);
-        saveNpc(yaml);
+        if (!saveNpc(yaml)) {
+            villager.remove();
+            reply.send(ChatColor.RED + "Nie udało się zapisać ustawień Michaiła. Poprzedni NPC został zachowany.");
+            return;
+        }
+        removeOtherNpcs(villager.getUniqueId());
+        playersInNpcRange.clear();
         reply.send(ChatColor.GREEN + "Michaił Łomonosow zajął już swoje miejsce.");
     }
 
@@ -488,7 +434,8 @@ public final class QuestNpcSystem implements Listener {
     private void startAmbientTask() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (!npcFile.exists()) return;
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+            YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+            if (yaml == null) return;
             String savedUuid = yaml.getString("uuid", "");
             if (savedUuid.isBlank()) return;
 
@@ -559,30 +506,60 @@ public final class QuestNpcSystem implements Listener {
 
     void renameNpc(String name, java.util.function.Consumer<String> reply) {
         if (!npcFile.exists()) { reply.accept(ChatColor.RED + "Michaił nie został jeszcze postawiony."); return; }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-        Entity entity = null;
-        try { String id = yaml.getString("uuid", ""); if (!id.isBlank()) entity = Bukkit.getEntity(UUID.fromString(id)); }
-        catch (IllegalArgumentException ignored) {}
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) { reply.accept(ChatColor.RED + "Nie można odczytać ustawień Michaiła."); return; }
+        Entity entity = findNpc(yaml);
         if (!(entity instanceof Villager villager) || !villager.isValid()) {
             reply.accept(ChatColor.RED + "Nie znaleziono Michaiła. Spróbuj ponownie po jego odtworzeniu."); return;
         }
-        yaml.set("name", name); saveNpc(yaml);
+        yaml.set("name", name);
+        if (!saveNpc(yaml)) { reply.accept(ChatColor.RED + "Nie udało się zapisać nowej nazwy Michaiła."); return; }
         villager.setCustomName(ChatColor.GOLD + "✦ " + color(name) + ChatColor.GOLD + " ✦");
         villager.setCustomNameVisible(true);
         reply.accept(ChatColor.GREEN + "Zmieniono nazwę NPC na: " + color(name));
     }
 
-    void removeNpc() {
+    boolean removeNpc() {
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return false;
+        if (npcFile.exists() && !npcFile.delete()) {
+            plugin.getLogger().warning("Nie można usunąć " + npcFile.getName());
+            return false;
+        }
+        removeOtherNpcs(null);
+        playersInNpcRange.clear();
+        return true;
+    }
+
+    private void removeOtherNpcs(UUID keep) {
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
-                if (entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
+                if (!entity.getUniqueId().equals(keep) && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) entity.remove();
             }
         }
-        if (npcFile.exists()) npcFile.delete();
+    }
+
+    private Entity findNpc(YamlConfiguration yaml) {
+        if (!loadSavedNpcChunk(yaml)) return null;
+        try {
+            String id = yaml.getString("uuid", "");
+            Entity entity = id.isBlank() ? null : Bukkit.getEntity(UUID.fromString(id));
+            return entity instanceof Villager && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                    ? entity : null;
+        } catch (IllegalArgumentException ex) { return null; }
+    }
+
+    private boolean loadSavedNpcChunk(YamlConfiguration yaml) {
+        if (!npcFile.exists()) return true;
+        World world = Bukkit.getWorld(yaml.getString("world", ""));
+        if (world == null || !yaml.contains("x") || !yaml.contains("y") || !yaml.contains("z")) return false;
+        return world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4,
+                (int) Math.floor(yaml.getDouble("z")) >> 4).load();
     }
 
     void teleportToNpc(Player player) {
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = NpcStateFiles.load(npcFile, plugin.getLogger());
+        if (yaml == null) { player.sendMessage(ChatColor.RED + "Nie można odczytać ustawień Michaiła."); return; }
         String worldName = yaml.getString("world");
         World world = worldName == null ? null : Bukkit.getWorld(worldName);
         if (world == null || !yaml.contains("x")) {
@@ -601,9 +578,8 @@ public final class QuestNpcSystem implements Listener {
         lastWarning.remove(event.getPlayer().getUniqueId());
     }
 
-    private void saveNpc(YamlConfiguration yaml) {
-        try { yaml.save(npcFile); }
-        catch (Exception ex) { plugin.getLogger().warning("Nie zapisano lokalizacji NPC: " + ex.getMessage()); }
+    private boolean saveNpc(YamlConfiguration yaml) {
+        return NpcStateFiles.save(yaml, npcFile, plugin.getLogger());
     }
 
     @EventHandler public void onNpcInteract(PlayerInteractEntityEvent event) {
@@ -678,7 +654,18 @@ public final class QuestNpcSystem implements Listener {
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
         if (!menu.playerId.equals(player.getUniqueId())) return;
+        switch (event.getClick()) {
+            case LEFT, RIGHT, SHIFT_LEFT, SHIFT_RIGHT -> { }
+            default -> { return; }
+        }
         int clicked = event.getRawSlot();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == menu)
+                handleContractClick(player, menu, clicked);
+        });
+    }
+
+    private void handleContractClick(Player player, ContractMenu menu, int clicked) {
         if (clicked == 49) { player.closeInventory(); return; }
         int slot = switch (clicked) { case 29, 38 -> 0; case 31, 40 -> 1; case 33, 42 -> 2; default -> -1; };
         if (slot < 0) return;
@@ -705,10 +692,18 @@ public final class QuestNpcSystem implements Listener {
         ItemStack[] original = cloneContents(player.getInventory().getStorageContents());
         ItemStack[] remaining = removeDelivery(original, required, c.amount);
         if (remaining == null) return;
+        int previousLevel = player.getLevel(), previousTotal = player.getTotalExperience();
+        float previousExp = player.getExp();
         try {
             boolean completed = completeDelivery(db, player.getUniqueId(), day, slot, expectedId, c.stars,
-                    () -> player.getInventory().setStorageContents(remaining),
-                    () -> player.getInventory().setStorageContents(original));
+                    () -> {
+                        player.getInventory().setStorageContents(remaining);
+                        if (c.xp > 0) player.giveExp(c.xp);
+                    },
+                    () -> {
+                        try { player.getInventory().setStorageContents(original); }
+                        finally { restoreExperience(player, previousLevel, previousExp, previousTotal); }
+                    });
             if (!completed) {
                 player.sendMessage(ChatColor.RED + "Kontrakt został już zmieniony lub rozliczony. Towar pozostał w ekwipunku.");
                 open(player, getContracts(player));
@@ -724,17 +719,18 @@ public final class QuestNpcSystem implements Listener {
                     + " gwiazdek! " + ChatColor.GRAY + "Saldo: " + ChatColor.WHITE + crates.getStars(player.getUniqueId()) + " ★");
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
         }
-        if (c.xp > 0) player.giveExp(c.xp);
         say(player, "Dostawa się zgadza. Dobra robota — oto twoja zapłata.");
         open(player, getContracts(player));
     }
 
-    /** SQL reward and claim are committed together; the exact inventory snapshot is restored on failure. */
+    /** SQL reward and claim are committed together; inventory and XP callbacks are restored on failure. */
     static boolean completeDelivery(Connection connection, UUID uuid, String day, int slot, String expectedId,
                                     int stars, Runnable removeItems, Runnable restoreItems) throws SQLException {
         if (!connection.getAutoCommit()) throw new SQLException("Kontrakt wymaga własnej transakcji rozliczenia");
         connection.setAutoCommit(false);
         boolean inventoryChanged = false;
+        boolean transactionFinished = false;
+        Throwable failure = null;
         try {
             try (PreparedStatement update = connection.prepareStatement(
                     "UPDATE npc_contracts SET claimed=1 WHERE uuid=? AND day=? AND slot=? AND quest_id=? AND claimed=0")) {
@@ -742,7 +738,7 @@ public final class QuestNpcSystem implements Listener {
                 update.setString(2, day);
                 update.setInt(3, slot);
                 update.setString(4, expectedId);
-                if (update.executeUpdate() != 1) { connection.rollback(); return false; }
+                if (update.executeUpdate() != 1) { connection.rollback(); transactionFinished = true; return false; }
             }
             if (stars > 0) {
                 try (PreparedStatement reward = connection.prepareStatement(
@@ -755,15 +751,27 @@ public final class QuestNpcSystem implements Listener {
             inventoryChanged = true;
             removeItems.run();
             connection.commit();
+            transactionFinished = true;
             return true;
         } catch (SQLException | RuntimeException ex) {
-            try { connection.rollback(); } catch (SQLException rollbackFailure) { ex.addSuppressed(rollbackFailure); }
+            failure = ex;
+            try { connection.rollback(); transactionFinished = true; }
+            catch (SQLException rollbackFailure) {
+                ex.addSuppressed(rollbackFailure);
+                java.util.logging.Logger.getLogger("DailyQuests").severe(
+                        "Nie cofnięto kontraktu Michaiła; połączenie pozostaje zablokowane: " + rollbackFailure.getMessage());
+            }
             if (inventoryChanged) {
                 try { restoreItems.run(); } catch (RuntimeException restoreFailure) { ex.addSuppressed(restoreFailure); }
             }
             throw ex;
         } finally {
-            connection.setAutoCommit(true);
+            try { if (transactionFinished) connection.setAutoCommit(true); }
+            catch (SQLException restoreModeFailure) {
+                if (failure != null) failure.addSuppressed(restoreModeFailure);
+                java.util.logging.Logger.getLogger("DailyQuests").severe(
+                        "Nie udało się przywrócić połączenia po kontrakcie Michaiła: " + restoreModeFailure.getMessage());
+            }
         }
     }
 
@@ -786,19 +794,52 @@ public final class QuestNpcSystem implements Listener {
         if (candidates.isEmpty()) { say(player, "Nie mam teraz innego zlecenia."); open(player, currentContracts); return; }
         if (player.getLevel() < 10) { say(player, "Do ponownego losowania potrzebujesz 10 poziomów doświadczenia."); open(player, currentContracts); return; }
         prioritizeContracts(candidates, currentContracts, player.getUniqueId(), slot);
-        try (PreparedStatement update = db.prepareStatement("UPDATE npc_contracts SET quest_id=?,claimed=0 WHERE uuid=? AND day=? AND slot=? AND quest_id=? AND claimed=0")) {
-            update.setString(1, candidates.get(0)); update.setString(2, player.getUniqueId().toString()); update.setString(3, day); update.setInt(4, slot); update.setString(5, expectedId);
-            if (update.executeUpdate() != 1) { say(player, "Nie udało się zmienić kontraktu."); open(player, getContracts(player)); return; }
-            player.setLevel(player.getLevel() - 10); player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
-            say(player, "Mam dla ciebie coś innego. Nowy kontrakt kosztował 10 poziomów doświadczenia."); open(player, getContracts(player));
-        } catch (SQLException ex) { plugin.getLogger().warning("Nie udało się przerzucić kontraktu NPC: " + ex.getMessage()); say(player, "Coś poszło nie tak. Spróbuj ponownie."); open(player, currentContracts); }
+        if (candidates.isEmpty()) { say(player, "Pula zleceń została zmieniona. Spróbuj ponownie."); return; }
+        int previousLevel = player.getLevel(), previousTotal = player.getTotalExperience();
+        float previousExp = player.getExp();
+        try {
+            boolean changed = completeReroll(db, player.getUniqueId(), day, slot, expectedId, candidates.get(0),
+                    () -> player.setLevel(previousLevel - 10),
+                    () -> restoreExperience(player, previousLevel, previousExp, previousTotal));
+            if (!changed) { say(player, "Nie udało się zmienić kontraktu."); open(player, getContracts(player)); return; }
+        } catch (SQLException | RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się przerzucić kontraktu NPC: " + ex.getMessage());
+            say(player, "Coś poszło nie tak. Spróbuj ponownie.");
+            open(player, getContracts(player));
+            return;
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
+        say(player, "Mam dla ciebie coś innego. Nowy kontrakt kosztował 10 poziomów doświadczenia.");
+        open(player, getContracts(player));
+    }
+
+    static boolean completeReroll(Connection connection, UUID uuid, String day, int slot, String expectedId,
+                                  String replacement, Runnable chargeLevels, Runnable restoreLevels) throws SQLException {
+        return WorldRewardTransaction.complete(connection, () -> {
+            try (PreparedStatement update = connection.prepareStatement(
+                    "UPDATE npc_contracts SET quest_id=?,claimed=0 WHERE uuid=? AND day=? AND slot=? AND quest_id=? AND claimed=0")) {
+                update.setString(1, replacement);
+                update.setString(2, uuid.toString());
+                update.setString(3, day);
+                update.setInt(4, slot);
+                update.setString(5, expectedId);
+                return update.executeUpdate() == 1;
+            }
+        }, chargeLevels, restoreLevels);
+    }
+
+    private static void restoreExperience(Player player, int level, float exp, int total) {
+        player.setLevel(level);
+        player.setExp(exp);
+        player.setTotalExperience(total);
     }
     @EventHandler public void onContractDrag(InventoryDragEvent event) {
         if (event.getView().getTopInventory().getHolder() instanceof ContractMenu) event.setCancelled(true);
     }
 
     @EventHandler public void onNpcMount(EntityMountEvent event) {
-        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                && !event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
         if (event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
     }

@@ -98,6 +98,16 @@ class TaskPoolLegacyRepairTest {
         assertEquals(before, current.saveToString());
     }
 
+    @Test void disabledKnownBrokenDefaultIsRepairedWithoutReenablingIt() throws Exception {
+        YamlConfiguration snapshots = resource("task-pool-v16-broken.yml");
+        YamlConfiguration current = damaged(snapshots);
+        current.set("tasks.walk_1000.enabled", false);
+        assertEquals(12, TaskPoolMigration.repairLegacyV16(current, resource("tasks.yml"), snapshots));
+        assertFalse(current.getBoolean("tasks.walk_1000.enabled", true));
+        assertEquals("WALK", current.getString("tasks.walk_1000.type"));
+        assertEquals(1000, current.getInt("tasks.walk_1000.amount"));
+    }
+
     private static void boost(ConfigurationSection task) {
         int xp = task.getInt("reward-xp");
         int amount = task.getInt("reward-item-amount");

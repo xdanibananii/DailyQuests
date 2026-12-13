@@ -30,6 +30,7 @@ final class QuestProgressStore {
         UniqueEvent event = uniqueKey == null ? null : new UniqueEvent(player, taskId, eventType, uniqueKey);
         if (event != null && recorded.contains(event)) return false;
         boolean transaction = false;
+        boolean transactionFinished = false;
         try {
             // This store runs synchronously on the server thread and owns its transaction.
             if (!db.getAutoCommit()) throw new SQLException("Niezakończona transakcja postępu");
@@ -42,6 +43,7 @@ final class QuestProgressStore {
                     marker.setString(3, taskId); marker.setString(4, eventType); marker.setString(5, uniqueKey);
                     if (marker.executeUpdate() == 0) {
                         db.rollback();
+                        transactionFinished = true;
                         recorded.add(event);
                         return false;
                     }
@@ -53,6 +55,7 @@ final class QuestProgressStore {
                 task.setString(3, day); task.setString(4, taskId);
                 if (task.executeUpdate() != 1) {
                     db.rollback();
+                    transactionFinished = true;
                     return false;
                 }
             }
@@ -69,16 +72,17 @@ final class QuestProgressStore {
                 }
             }
             db.commit();
+            transactionFinished = true;
             if (event != null) recorded.add(event);
             return true;
         } catch (SQLException ex) {
-            if (transaction) try { db.rollback(); } catch (SQLException rollback) {
+            if (transaction) try { db.rollback(); transactionFinished = true; } catch (SQLException rollback) {
                 logger.severe("Nie udało się wycofać postępu zadania: " + rollback.getMessage());
             }
             logger.warning("Nie udało się zapisać postępu zadania: " + ex.getMessage());
             return false;
         } finally {
-            if (transaction) try { db.setAutoCommit(true); } catch (SQLException ex) {
+            if (transactionFinished) try { db.setAutoCommit(true); } catch (SQLException ex) {
                 logger.severe("Nie udało się zakończyć transakcji postępu: " + ex.getMessage());
             }
         }

@@ -107,6 +107,7 @@ final class PlacedBlockTracker implements Listener {
         Set<Position> affected = new LinkedHashSet<>(sources);
         for (Position source : sources) affected.add(source.shift(dx, dy, dz));
         boolean transaction = false;
+        boolean transactionFinished = false;
         try {
             requireAutoCommit();
             db.setAutoCommit(false);
@@ -133,35 +134,38 @@ final class PlacedBlockTracker implements Listener {
                 }
             }
             db.commit();
+            transactionFinished = true;
             affected.forEach(pending::remove);
             return true;
         } catch (SQLException ex) {
-            if (transaction) rollback(ex);
+            if (transaction) transactionFinished = rollback(ex);
             // Piston movement remains vanilla. Refuse rewards at any possibly moved location
             // until its provenance can be consumed; do not make a failed SQL write an exploit.
             for (Position position : affected) pending.putIfAbsent(position, "UNKNOWN");
             logger.warning("Nie zapisano ruchu tłoka; zachowano ochronę bloków w pamięci: " + ex.getMessage());
             return false;
         } finally {
-            if (transaction) finishTransaction();
+            if (transactionFinished) finishTransaction();
         }
     }
 
     private void clear(Collection<Position> positions) {
         if (positions.isEmpty()) return;
         boolean transaction = false;
+        boolean transactionFinished = false;
         try {
             requireAutoCommit();
             db.setAutoCommit(false);
             transaction = true;
             deletePositions(positions);
             db.commit();
+            transactionFinished = true;
             positions.forEach(pending::remove);
         } catch (SQLException ex) {
-            if (transaction) rollback(ex);
+            if (transaction) transactionFinished = rollback(ex);
             logger.warning("Nie usunięto starych znaczników bloków: " + ex.getMessage());
         } finally {
-            if (transaction) finishTransaction();
+            if (transactionFinished) finishTransaction();
         }
     }
 
@@ -183,8 +187,9 @@ final class PlacedBlockTracker implements Listener {
         if (!db.getAutoCommit()) throw new SQLException("Niezakończona transakcja przed śledzeniem bloków");
     }
 
-    private void rollback(SQLException original) {
-        try { db.rollback(); } catch (SQLException ex) { original.addSuppressed(ex); }
+    private boolean rollback(SQLException original) {
+        try { db.rollback(); return true; }
+        catch (SQLException ex) { original.addSuppressed(ex); return false; }
     }
 
     private void finishTransaction() {

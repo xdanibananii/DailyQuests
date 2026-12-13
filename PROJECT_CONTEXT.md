@@ -5,13 +5,17 @@
 ## Bieżący stan gałęzi develop
 
 - **Wersja kodu:** kandydat 1.1.22, Java 25 i Paper API `26.3.build.242-stable`.
+- **Pełny audyt:** 13 grudnia 2026 przejrzano wszystkie 28 klas produkcyjnych i ich współpracę. Potwierdzone błędy poprawiono; zakres, źródła historyczne i ograniczenia są w `AUDIT.md`. To nie jest deklaracja 100% pokrycia testami ani test live.
 - **Pula:** 547 definicji / 544 aktywne zadania, 139 COMBO, 52 zadania Endu; 250 kontraktów Michaiła. Wyłączone definicje pozostają czytelne dla wcześniejszych przydziałów.
-- **Migracje:** v16 naprawia wyłącznie rozpoznane uszkodzone definicje; v18 dodaje nowe zadania i rozpoznaje pełne fingerprinty wcześniejszych defaultów. Niestandardowe wpisy są zachowywane. Niepoprawny YAML zatrzymuje migrację przed zapisem.
+- **Migracje:** v13/v14/v15 wymagają pełnego historycznego fingerprintu przed zmianą istniejącej definicji; v15 ma flagę w tym samym atomowym zapisie co boost. v16 naprawia rozpoznane uszkodzenia; v18 dodaje defaulty. Kontrakty i rewards również mają zachowanie customów, kopie i ścisły odczyt. Niepoprawny YAML nie zastępuje pliku pustą konfiguracją.
 - **Postęp:** zdarzenia unikalne są przypisane do zadania i doby. SQLite zatwierdza marker, licznik COMBO i licznik zadania razem; cache zmienia się dopiero po commicie. Historia wcześniejszych instalacji jest migrowana bez resetu.
 - **Naliczanie:** osobne listenery dla alchemii, craftingu/kowadła i archeologii sprawdzają rzeczywiste działania. Ruch pomija teleporty i rozdziela ułamki pomiędzy tryby, światy i doby. Postęp jest naliczany w Survival.
-- **Nagrody:** dzienne, tygodniowe i bonusy zestawów zapisują odebranie oraz gwiazdki razem. Michaił atomowo zapisuje odebranie i gwiazdki, a przy błędzie odtwarza dokładny stan oddawanych przedmiotów. Pełne pojemniki nie są przyjmowane jako dostawa pustych pudełek.
+- **Nagrody:** dzienne/weekly/set ze streakiem, Michaił, Gerwant i Snaf łączą odpowiednie SQL z odwracalną dostawą. Normalny błąd inventory/XP/drop/commit nie zużywa claimu. Nieudany rollback nie włącza autoCommit, a cleanup po commicie nie cofa przedmiotów. Pełne pojemniki nie są przyjmowane jako dostawa pustych pudełek.
+- **Skrzynki/magazyn/mapy:** `dq_crate_pending` utrwala opłacony wynik podczas animacji/restartu; miejsce jest sprawdzane przed RNG. Filip używa ID i treści widocznego stosu oraz transakcyjnych transferów. Ochrona skarbów obejmuje DoubleChest i lejki; zakup mapy ma rollback SQL/ekwipunku/bloku.
+- **Kalendarz i weekly:** wspólny `QuestCalendar` dla wszystkich NPC i main. `weekly_challenge_progress` zachowuje postęp różnych wariantów po Nether off/on, z jednym claimem na tydzień. Ukryte dzienne zadania rezerwują swoje sloty.
+- **NPC/GUI:** własne holdery i deferred click z kontrolą tożsamości okna. Wspólny strict/atomic `NpcStateFiles`, zachowana nazwa przy przeniesieniu i poprzedni NPC przy błędzie zapisu/anulowaniu spawnu; ładowana zapisana kotwica.
 - **Ochrona wydobycia:** pochodzenie postawionych bloków jest zachowywane przy zmianie materiału, tłokach oraz przenoszeniu przez spadający blok i Endermana. Wykluczone uprawy można normalnie zbierać.
-- **Walidacja:** testy Maven obejmują SQLite i zdarzenia na mockach API; aktualny zakres i pozostałe próby na serwerze są w `VALIDATION.md`. Historyczne wstrzymanie kompilacji dotyczyło 1.1.13, nie bieżącego kandydata.
+- **Walidacja:** lokalny `clean package` przeszedł: 272 testy w 29 zestawach, 0 failures/errors/skips. Testy obejmują SQLite i kontrolowane zdarzenia na mockach API; zakres i pozostałe próby serwerowe są w `VALIDATION.md`. Historyczne wstrzymanie kompilacji dotyczyło 1.1.13, nie bieżącego kandydata.
 - **Dystrybucja:** `develop` jest kandydatem; brak scalenia do `main`, publicznego wydania i wdrożenia na serwer.
 
 ## Stan projektu
@@ -44,15 +48,22 @@ Pakiet główny: `pl.dailyquests`.
 |---|---|
 | `DailyQuestsPlugin.java` | Główna klasa pluginu: inicjalizacja, SQLite, dzienne zadania, losowanie i postęp, komendy, GUI, wyzwania tygodniowe, serie, ranking, wskazówki map i obsługa eventów Bukkit/Paper. |
 | `QuestProgressStore.java` / `QuestRewardStore.java` | Transakcyjne zapisy postępu, unikalnych zdarzeń i nagród. |
+| `QuestCalendar.java` / `WeeklyProgressStore.java` | Wspólna doba/tydzień i trwały postęp poszczególnych wariantów weekly. |
 | `TaskPoolMigration.java` / `QuestUniqueEventMigration.java` | Bezpieczna aktualizacja definicji YAML i historii SQLite. |
+| `LegacyTaskPoolDefaults.java` / `ContractPoolMigration.java` | Pełne historyczne fingerprinty i ochrona własnych pul przed dawnymi migracjami. |
 | `BrewingQuestListener.java` / `InventoryQuestListener.java` / `ArchaeologyQuestListener.java` | Potwierdzanie rzeczywistych działań gracza. |
 | `MovementProgress.java` / `PlacedBlockTracker.java` / `SleepQuestListener.java` | Ułamki dystansu, pochodzenie przenoszonych bloków oraz ukończenie nocy. |
 | `CrateSystem.java` | Gwiazdki, saldo graczy, skrzynka, losowanie i wydawanie nagród. |
+| `CratePurchaseStore.java` | Trwała opłata i wynik skrzynki oczekujący na odbiór. |
 | `QuestNpcSystem.java` | NPC Michaił Łomonosow i dzienne kontrakty. |
 | `CrateNpcSystem.java` | NPC Strażnik Skarbca i interakcje ze skrzynką. |
 | `CartographerNpcSystem.java` | NPC Krzusław Wędrowny, mapy skarbów, aktywne lokalizacje i wskazówki. |
 | `FilipNpcSystem.java` | NPC Filip Sznupacz i funkcje wspólnego magazynu. |
+| `SharedStorageStore.java` | Transakcyjne wpłaty/wypłaty ze stałą tożsamością stosu. |
 | `SnafNpcSystem.java` | NPC Snaf i dzienna zupa/posiłek. |
+| `GerwantNpcSystem.java` / `GerwantRewardStore.java` | Kontrakty na moby i transakcyjny odbiór nagrody. |
+| `NpcStateFiles.java` | Ścisły odczyt i atomowy zapis stanu sześciu NPC. |
+| `WorldRewardTransaction.java` / `WorldRewardDelivery.java` | Odwracalne wykonanie SQL razem z ekwipunkiem/światem oraz kontrola overflow. |
 
 Aktualnie główna logika jest mocno skupiona w `DailyQuestsPlugin.java`. Nie wykonuj dużego refaktoringu tej klasy przy okazji małej poprawki. Wydzielanie modułów planuj osobno, z zachowaniem działania pluginu i danych graczy.
 
@@ -60,7 +71,7 @@ Aktualnie główna logika jest mocno skupiona w `DailyQuestsPlugin.java`. Nie wy
 
 Pliki domyślne znajdują się w `src/main/resources/`; po instalacji użytkownik edytuje ich kopie w `plugins/DailyQuests/`.
 
-- `config.yml` — strefa czasowa, liczba zadań, wygląd GUI, przełączniki Nether/End.
+- `config.yml` — wspólna strefa czasowa i przełączniki Nether/End. Historyczne `daily-tasks`, `gui-title`, `gui-size` nie zmieniają obecnego stałego układu 5/3/3.
 - `tasks.yml` — 547 definicji zadań dziennych, w tym 52 End i 139 COMBO; 544 definicje aktywne.
 - `npc_quests.yml` — pula 250 kontraktów Michaiła.
 - `rewards.yml` — nagrody skrzynki i ich wagi.
@@ -85,20 +96,19 @@ Domyślnie Nether i End są wyłączone w `config.yml`. Nie zmieniaj tego bez wy
 
 ### Gracz
 - `/zadania`, `/dq` — panel zadań.
+- `/dq help`, `/dailyquest` — pomoc (komendy administracyjne w pomocy zależą od uprawnienia).
 - `/dq weekly` — wyzwanie tygodnia.
 - `/dq top` — ranking.
 - `/dq gwiazdki` — saldo gwiazdek.
-- `/dq skrzynka` — dostęp do skrzynki (w praktyce interakcja jest również powiązana z NPC Strażnika Skarbca).
 - `/dq mapa pomoc` i `/dq mapa potwierdz` — prośba o wskazówkę i potwierdzenie zakupu.
 
 ### Administrator (`dailyquests.admin`, domyślnie OP)
-- `/dq help`, `/dailyquest` — pomoc.
 - `/dq roll` — ponowne losowanie zadań dla wszystkich graczy; resetuje dzisiejszy postęp.
 - `/dq nether on|off`, `/dq end on|off` — przełączniki wymiarów.
-- `/dq reload` — przeładowanie konfiguracji i puli zadań.
+- `/dq reload` — przeładowanie konfiguracji, strefy czasu, puli zadań i nagród skrzynek.
 - `/dq gwiazdki dodaj|usun|ustaw <gracz> <ilość>`.
 - `/dq gwiazdki sprawdz <gracz>`.
-- `/dq npc quest|skarbiec|kartograf|filip|snaf postaw|usun|tp`.
+- `/dq npc quest|skarbiec|kartograf|filip|snaf|gerwant postaw|usun|tp`.
 - `/dq npc <typ> rename <nazwa>`.
 - `/dq kartograf list`, `/dq kartograf tp <id>`, `/dq kartograf wyczysc` (czyszczenie wymaga potwierdzenia).
 

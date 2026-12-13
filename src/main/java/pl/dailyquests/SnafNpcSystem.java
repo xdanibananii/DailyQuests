@@ -22,8 +22,6 @@ import org.bukkit.inventory.meta.SuspiciousStewMeta;
 
 import java.io.File;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 
 public final class SnafNpcSystem implements Listener {
@@ -33,6 +31,13 @@ public final class SnafNpcSystem implements Listener {
     private final NamespacedKey npcKey;
     private final File npcFile;
     private final Random random = new Random();
+
+    static final class SoupHolder implements InventoryHolder {
+        final UUID owner;
+        private Inventory inventory;
+        SoupHolder(UUID owner) { this.owner = owner; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
 
     private final Set<UUID> playersInNpcRange = new HashSet<>();
     private final Map<UUID, Long> lastAmbientMessage = new HashMap<>();
@@ -76,13 +81,13 @@ public final class SnafNpcSystem implements Listener {
     }
 
     private String today() {
-        try { return LocalDate.now(ZoneId.of(plugin.getConfig().getString("timezone", "Europe/Warsaw"))).toString(); }
-        catch (Exception ex) { return LocalDate.now(ZoneId.of("Europe/Warsaw")).toString(); }
+        return plugin.questDay();
     }
 
     private void restoreNpc() {
         if (!npcFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        YamlConfiguration yaml = readNpc();
+        if (yaml == null) return;
         World world = Bukkit.getWorld(yaml.getString("world", ""));
         if (world == null || !yaml.contains("x")) return;
         Location location = new Location(world, yaml.getDouble("x"), yaml.getDouble("y"), yaml.getDouble("z"),
@@ -92,28 +97,51 @@ public final class SnafNpcSystem implements Listener {
         Entity existing = null;
         try { if (!saved.isBlank()) existing = Bukkit.getEntity(UUID.fromString(saved)); }
         catch (IllegalArgumentException ignored) { }
-        if (existing instanceof Villager villager) {
+        if (existing instanceof Villager villager
+                && villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) {
             configure(villager, yaml.getString("name", "Snaf"));
             return;
         }
+        if (existing != null) {
+            plugin.getLogger().warning("Zapisany UUID Snafa wskazuje inną encję; nie zmieniono jej.");
+            return;
+        }
         Villager villager = (Villager) world.spawnEntity(location, EntityType.VILLAGER);
+        if (!villager.isValid()) {
+            villager.remove();
+            plugin.getLogger().warning("Odtworzenie Snafa zostało anulowane.");
+            return;
+        }
         configure(villager, yaml.getString("name", "Snaf"));
         yaml.set("uuid", villager.getUniqueId().toString());
-        save(yaml);
+        if (!save(yaml)) villager.remove();
     }
 
     void spawnAt(Location location, java.util.function.Consumer<String> reply) {
         if (location.getWorld() == null) return;
-        removeNpc();
+        YamlConfiguration yaml = readNpc();
+        if (yaml == null || !loadSavedNpcChunk(yaml)) {
+            reply.accept(ChatColor.RED + "Nie można odczytać poprzedniej lokalizacji Snafa. Sprawdź plik NPC i dostępność świata.");
+            return;
+        }
         Villager villager = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+        if (!villager.isValid()) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Postawienie Snafa zostało anulowane. Poprzedni NPC pozostaje bez zmian.");
+            return;
+        }
         String name = yaml.getString("name", "Snaf");
         configure(villager, name);
         yaml.set("world", location.getWorld().getName());
         yaml.set("x", location.getX()); yaml.set("y", location.getY()); yaml.set("z", location.getZ());
         yaml.set("yaw", location.getYaw()); yaml.set("pitch", location.getPitch());
         yaml.set("uuid", villager.getUniqueId().toString()); yaml.set("name", name);
-        save(yaml);
+        if (!save(yaml)) {
+            villager.remove();
+            reply.accept(ChatColor.RED + "Nie zapisano nowej lokalizacji Snafa. Poprzedni NPC pozostaje bez zmian.");
+            return;
+        }
+        removeNpcEntitiesExcept(villager.getUniqueId());
         reply.accept(ChatColor.GREEN + "Postawiono Snafa.");
     }
 
@@ -127,28 +155,33 @@ public final class SnafNpcSystem implements Listener {
         villager.getPersistentDataContainer().set(npcKey, PersistentDataType.BYTE, (byte) 1);
     }
 
-    void removeNpc() {
-        if (npcFile.exists()) {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-            World savedWorld = Bukkit.getWorld(yaml.getString("world", ""));
-            if (savedWorld != null && yaml.contains("x")) savedWorld.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4, (int) Math.floor(yaml.getDouble("z")) >> 4).load();
-            String saved = yaml.getString("uuid", "");
-            try {
-                Entity entity = saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
-                if (entity != null) entity.remove();
-            } catch (IllegalArgumentException ignored) { }
-            npcFile.delete();
+    boolean removeNpc() {
+        YamlConfiguration yaml = readNpc();
+        if (yaml == null || !loadSavedNpcChunk(yaml)) return false;
+        try { java.nio.file.Files.deleteIfExists(npcFile.toPath()); }
+        catch (java.io.IOException ex) {
+            plugin.getLogger().warning("Nie usunięto pliku Snafa: " + ex.getMessage());
+            return false;
         }
+        removeNpcEntitiesExcept(null);
+        return true;
+    }
+
+    private void removeNpcEntitiesExcept(UUID keep) {
         for (World world : Bukkit.getWorlds()) for (Entity entity : world.getEntities()) {
             if (entity instanceof Villager villager
+                    && !villager.getUniqueId().equals(keep)
                     && villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) villager.remove();
         }
+        playersInNpcRange.clear();
     }
 
     void renameNpc(String name, java.util.function.Consumer<String> reply) {
         if (!npcFile.exists()) { reply.accept(ChatColor.RED + "Snaf nie jest jeszcze postawiony."); return; }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
-        yaml.set("name", name); save(yaml);
+        YamlConfiguration yaml = readNpc();
+        if (yaml == null) { reply.accept(ChatColor.RED + "Nie można odczytać pliku Snafa."); return; }
+        yaml.set("name", name);
+        if (!save(yaml)) { reply.accept(ChatColor.RED + "Nie zapisano nowej nazwy Snafa."); return; }
         Entity entity = findNpc(yaml);
         if (entity instanceof Villager villager) configure(villager, name);
         reply.accept(ChatColor.GREEN + "Zmieniono nazwę Snafa na: " + color(name));
@@ -156,23 +189,37 @@ public final class SnafNpcSystem implements Listener {
 
     void teleport(Player player) {
         if (!npcFile.exists()) { player.sendMessage(ChatColor.RED + "Snaf nie jest jeszcze postawiony."); return; }
-        Entity entity = findNpc(YamlConfiguration.loadConfiguration(npcFile));
+        YamlConfiguration yaml = readNpc();
+        if (yaml == null) { player.sendMessage(ChatColor.RED + "Nie można odczytać pliku Snafa."); return; }
+        Entity entity = findNpc(yaml);
         if (entity == null) { player.sendMessage(ChatColor.RED + "Nie znaleziono Snafa."); return; }
-        player.teleport(entity.getLocation());
+        if (!player.teleport(entity.getLocation())) player.sendMessage(ChatColor.RED + "Teleportacja do Snafa została anulowana.");
     }
 
     private Entity findNpc(YamlConfiguration yaml) {
-        World world = Bukkit.getWorld(yaml.getString("world", ""));
-        if (world != null && yaml.contains("x")) world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4, (int) Math.floor(yaml.getDouble("z")) >> 4).load();
+        if (!loadSavedNpcChunk(yaml)) return null;
         try {
             String saved = yaml.getString("uuid", "");
-            return saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
+            Entity entity = saved.isBlank() ? null : Bukkit.getEntity(UUID.fromString(saved));
+            return entity instanceof Villager && entity.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)
+                    ? entity : null;
         } catch (IllegalArgumentException ex) { return null; }
     }
 
-    private void save(YamlConfiguration yaml) {
-        try { yaml.save(npcFile); }
-        catch (java.io.IOException ex) { plugin.getLogger().warning("Nie udało się zapisać Snafa: " + ex.getMessage()); }
+    private boolean loadSavedNpcChunk(YamlConfiguration yaml) {
+        if (!yaml.contains("world")) return !npcFile.exists();
+        World world = Bukkit.getWorld(yaml.getString("world", ""));
+        if (world == null || !yaml.contains("x") || !yaml.contains("y") || !yaml.contains("z")) return false;
+        return world.getChunkAt((int) Math.floor(yaml.getDouble("x")) >> 4,
+                (int) Math.floor(yaml.getDouble("z")) >> 4).load();
+    }
+
+    private YamlConfiguration readNpc() {
+        return NpcStateFiles.load(npcFile, plugin.getLogger());
+    }
+
+    private boolean save(YamlConfiguration yaml) {
+        return NpcStateFiles.save(yaml, npcFile, plugin.getLogger());
     }
 
     @EventHandler
@@ -189,9 +236,10 @@ public final class SnafNpcSystem implements Listener {
 
     @EventHandler
     public void onMount(EntityMountEvent event) {
-        if (!event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
+        boolean npcPassenger = event.getEntity().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE);
+        if (!npcPassenger && !event.getMount().getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
         event.setCancelled(true);
-        if (event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
+        if (npcPassenger && event.getEntity().isInsideVehicle()) event.getEntity().leaveVehicle();
     }
 
     @EventHandler
@@ -211,21 +259,25 @@ public final class SnafNpcSystem implements Listener {
     private void startAmbientTask() {
         Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (!npcFile.exists()) return;
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(npcFile);
+            YamlConfiguration yaml = readNpc();
+            if (yaml == null) return;
             String savedUuid = yaml.getString("uuid", "");
             if (savedUuid.isBlank()) return;
             Entity entity;
             try { entity = Bukkit.getEntity(UUID.fromString(savedUuid)); }
             catch (IllegalArgumentException ex) { return; }
-            if (!(entity instanceof Villager villager) || !villager.isValid()) return;
+            if (!(entity instanceof Villager villager) || !villager.isValid()
+                    || !villager.getPersistentDataContainer().has(npcKey, PersistentDataType.BYTE)) return;
             World savedWorld = Bukkit.getWorld(yaml.getString("world", ""));
-            if (savedWorld == null || villager.getWorld() != savedWorld) return;
+            if (savedWorld == null) return;
 
             Location anchor = new Location(savedWorld, yaml.getDouble("x"), yaml.getDouble("y"),
                     yaml.getDouble("z"), (float) yaml.getDouble("yaw"), 0.0f);
             villager.setAI(false);
             villager.setVelocity(new Vector(0, 0, 0));
-            if (villager.getLocation().distanceSquared(anchor) > 0.0025) villager.teleport(anchor);
+            if (villager.getWorld() != savedWorld || villager.getLocation().distanceSquared(anchor) > 0.0025) {
+                if (!villager.teleport(anchor)) return;
+            }
 
             Player nearest = null;
             double nearestDistance = Double.MAX_VALUE;
@@ -285,7 +337,9 @@ public final class SnafNpcSystem implements Listener {
     }
 
     private void open(Player player) {
-        Inventory inventory = Bukkit.createInventory(null, 27, TITLE);
+        SoupHolder holder = new SoupHolder(player.getUniqueId());
+        Inventory inventory = Bukkit.createInventory(holder, 27, TITLE);
+        holder.inventory = inventory;
         ItemStack filler = item(Material.GREEN_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 0; slot < 27; slot++) if (slot < 9 || slot > 17) inventory.setItem(slot, filler);
         boolean claimed = alreadyClaimed(player.getUniqueId());
@@ -304,36 +358,56 @@ public final class SnafNpcSystem implements Listener {
 
     @EventHandler
     public void onClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof SoupHolder holder)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || event.getRawSlot() != 13) return;
+        if (!holder.owner.equals(player.getUniqueId())) return;
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory().getHolder() == holder) claim(player);
+        });
+    }
+
+    private void claim(Player player) {
+        if (player.getGameMode() != GameMode.SURVIVAL) {
+            player.sendMessage(ChatColor.RED + "Zupę możesz odbierać w trybie Survival.");
+            return;
+        }
         String day = today();
-        try (PreparedStatement insert = db.prepareStatement(
-                "INSERT OR IGNORE INTO snaf_daily_claims(uuid,day,claimed_at) VALUES(?,?,?)")) {
-            insert.setString(1, player.getUniqueId().toString());
-            insert.setString(2, day);
-            insert.setLong(3, System.currentTimeMillis());
-            if (insert.executeUpdate() != 1) {
+        int soups = 0, stews = 0;
+        List<ItemStack> portions = new ArrayList<>(3);
+        try {
+            // Construct every portion before claiming the day or changing the inventory.
+            for (int i = 0; i < 3; i++) {
+                if (random.nextDouble() < 0.20) {
+                    portions.add(createEffectStew());
+                    stews++;
+                } else {
+                    portions.add(new ItemStack(Material.MUSHROOM_STEW));
+                    soups++;
+                }
+            }
+            WorldRewardDelivery delivery = new WorldRewardDelivery(player);
+            boolean claimed = WorldRewardTransaction.complete(db, () -> {
+                try (PreparedStatement insert = db.prepareStatement(
+                        "INSERT OR IGNORE INTO snaf_daily_claims(uuid,day,claimed_at) VALUES(?,?,?)")) {
+                    insert.setString(1, player.getUniqueId().toString());
+                    insert.setString(2, day);
+                    insert.setLong(3, System.currentTimeMillis());
+                    return insert.executeUpdate() == 1;
+                }
+            }, () -> portions.forEach(stack -> delivery.add(stack, true)), delivery::restore);
+            if (!claimed) {
                 player.sendMessage(ChatColor.RED + "Dzisiejsze 3 zupki zostały już odebrane. Wróć jutro!");
                 open(player);
                 return;
             }
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się zapisać odbioru Snafa: " + ex.getMessage());
+        } catch (SQLException | RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się wydać porcji Snafa: " + ex.getMessage());
+            for (Throwable suppressed : ex.getSuppressed())
+                plugin.getLogger().severe("Błąd odtwarzania porcji Snafa: " + suppressed.getMessage());
             player.sendMessage(ChatColor.RED + "Nie udało się odebrać zupy. Spróbuj ponownie później.");
             return;
         }
-
-        int soups = 0, stews = 0;
-        for (int i = 0; i < 3; i++) {
-            if (random.nextDouble() < 0.20) {
-                giveEffectStew(player);
-                stews++;
-            } else {
-                soups++;
-            }
-        }
-        if (soups > 0) give(player, Material.MUSHROOM_STEW, soups);
         player.sendMessage(ChatColor.GREEN + "Snaf wręcza ci dzisiejszą porcję: "
                 + ChatColor.WHITE + soups + "× zupa grzybowa"
                 + ChatColor.GRAY + " oraz " + ChatColor.LIGHT_PURPLE + stews + "× potrawka z losowym efektem"
@@ -344,7 +418,7 @@ public final class SnafNpcSystem implements Listener {
 
     private record StewEffect(String name, PotionEffectType type, int durationTicks) { }
 
-    // Wszystkie warianty efektów podejrzanej potrawki dostępne w vanilla Minecraft.
+    // Pula efektów Snafa; jej zawartość i czasy pozostają bez zmian.
     private static final List<StewEffect> STEW_EFFECTS = List.of(
             new StewEffect("Odporność na ogień", PotionEffectType.FIRE_RESISTANCE, 80),
             new StewEffect("Ślepota", PotionEffectType.BLINDNESS, 120),
@@ -356,7 +430,7 @@ public final class SnafNpcSystem implements Listener {
             new StewEffect("Wither", PotionEffectType.WITHER, 160)
     );
 
-    private void giveEffectStew(Player player) {
+    private ItemStack createEffectStew() {
         StewEffect effect = STEW_EFFECTS.get(random.nextInt(STEW_EFFECTS.size()));
         ItemStack stew = new ItemStack(Material.SUSPICIOUS_STEW);
         if (stew.getItemMeta() instanceof SuspiciousStewMeta meta) {
@@ -368,8 +442,7 @@ public final class SnafNpcSystem implements Listener {
             ));
             stew.setItemMeta(meta);
         }
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(stew);
-        overflow.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
+        return stew;
     }
 
     private String formatDuration(int ticks) {
@@ -377,17 +450,9 @@ public final class SnafNpcSystem implements Listener {
         return (ticks / 20) + " s";
     }
 
-    private void give(Player player, Material material, int amount) {
-        // Zupy mają maksymalny rozmiar stosu 1; dostarczaj każdą miskę osobno.
-        for (int i = 0; i < amount; i++) {
-            Map<Integer, ItemStack> overflow = player.getInventory().addItem(new ItemStack(material, 1));
-            overflow.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
-        }
-    }
-
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
-        if (TITLE.equals(event.getView().getTitle())) event.setCancelled(true);
+        if (event.getView().getTopInventory().getHolder() instanceof SoupHolder) event.setCancelled(true);
     }
 
     private ItemStack item(Material material, String name, List<String> lore) {

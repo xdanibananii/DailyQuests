@@ -41,9 +41,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private Connection db;
     private QuestProgressStore questProgressStore;
     private QuestRewardStore questRewardStore;
+    private WeeklyProgressStore weeklyProgressStore;
     private PlacedBlockTracker placedBlockTracker;
     private final Set<Material> protectedQuestBlocks = EnumSet.noneOf(Material.class);
-    private ZoneId zone;
+    private QuestCalendar questCalendar;
     private final Map<UUID, List<Task>> cache = new ConcurrentHashMap<>();
     private final Map<UUID, String> cacheDay = new ConcurrentHashMap<>();
     private final MovementProgress movementProgress = new MovementProgress();
@@ -63,6 +64,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     private record TaskSlot(int slot, String taskId) { }
     private static final class ComboPart { String type,target,label; int amount,progress; }
     private record PendingMapHint(String mapId, long expiresAt) { }
+    private record Experience(int level, float fraction, int total) {
+        static Experience before(Player player) { return new Experience(player.getLevel(), player.getExp(), player.getTotalExperience()); }
+        void restore(Player player) { player.setLevel(level); player.setExp(fraction); player.setTotalExperience(total); }
+    }
 
     private static final class QuestMenu implements InventoryHolder {
         final UUID playerId;
@@ -86,6 +91,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
 
     @Override public void onEnable() {
         Set<String> originalTaskIds = new HashSet<>();
+        Set<String> originalDefaultIds = new HashSet<>();
         File originalPoolFile = new File(getDataFolder(), "tasks.yml");
         if (originalPoolFile.exists()) {
             org.bukkit.configuration.file.YamlConfiguration originalPool =
@@ -103,21 +109,25 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 return;
             }
             originalTaskIds.addAll(originalTasks.getKeys(false));
+            originalDefaultIds.addAll(LegacyTaskPoolDefaults.recognizedIds(this, originalTasks));
+        }
+        if (!validateConfigFile()) {
+            getServer().getPluginManager().disablePlugin(this);
+            return;
         }
         saveDefaultConfig();
         if (!originalPoolFile.exists()) saveResource("tasks.yml", false);
         File poolMarker = new File(getDataFolder(), "quest-pool-v13.done");
-        if (!poolMarker.exists()) {
-            mergeDefaultTasks();
+        if (!poolMarker.exists() && mergeDefaultTasks(originalTaskIds, originalDefaultIds)) {
             try { poolMarker.createNewFile(); } catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika aktualizacji puli zadan: " + ex.getMessage()); }
         }
         File comboFixMarker = new File(getDataFolder(), "quest-pool-v14.done");
-        if (!comboFixMarker.exists() && migrateShepherdCombo()) {
+        if (!comboFixMarker.exists() && migrateShepherdCombo(originalTaskIds, originalDefaultIds)) {
             try { comboFixMarker.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji combo v14: " + ex.getMessage()); }
         }
         File taskPoolMarkerV15 = new File(getDataFolder(), "quest-pool-v15.done");
-        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15(originalTaskIds)) {
+        if (!taskPoolMarkerV15.exists() && migrateTaskPoolV15(originalTaskIds, originalDefaultIds)) {
             try { taskPoolMarkerV15.createNewFile(); }
             catch (java.io.IOException ex) { getLogger().warning("Nie zapisano znacznika migracji puli v15: " + ex.getMessage()); }
         }
@@ -141,8 +151,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         TaskPoolMigration.migrate(this);
         reloadTaskPool();
-        try { zone = ZoneId.of(getConfig().getString("timezone", "Europe/Warsaw")); }
-        catch (Exception ex) { zone = ZoneId.systemDefault(); getLogger().warning("Nieprawidlowa strefa czasowa; uzywam strefy serwera."); }
+        questCalendar = new QuestCalendar(Clock.systemUTC(), getLogger()::warning);
+        questCalendar.configure(getConfig().getString("timezone", "Europe/Warsaw"));
         try {
             if (!getDataFolder().exists()) getDataFolder().mkdirs();
             db = DriverManager.getConnection("jdbc:sqlite:" + new File(getDataFolder(), "dailyquests.db").getAbsolutePath());
@@ -172,8 +182,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 // Legacy test-reset-v2.done markers are intentionally ignored.
             }
             migrateUniqueEvents();
+            WeeklyProgressStore.initialize(db);
             questProgressStore = new QuestProgressStore(db, getLogger());
             questRewardStore = new QuestRewardStore(db, getLogger());
+            weeklyProgressStore = new WeeklyProgressStore(db, getLogger());
             placedBlockTracker = new PlacedBlockTracker(db, getLogger(), this::isProtectedMiningBlock);
         } catch (SQLException e) { getLogger().severe("Nie mozna otworzyc SQLite: " + e.getMessage()); getServer().getPluginManager().disablePlugin(this); return; }
         Objects.requireNonNull(getCommand("zadania")).setExecutor(this);
@@ -211,18 +223,30 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if (db != null) try { db.close(); } catch (SQLException ignored) {}
     }
 
-    private void mergeDefaultTasks() {
+    private org.bukkit.configuration.file.YamlConfiguration loadExistingPool() throws Exception {
+        org.bukkit.configuration.file.YamlConfiguration pool = new org.bukkit.configuration.file.YamlConfiguration();
+        pool.load(new File(getDataFolder(), "tasks.yml"));
+        if (pool.getConfigurationSection("tasks") == null) throw new IllegalArgumentException("Brak sekcji tasks");
+        return pool;
+    }
+
+    private boolean legacyDefault(String id, Set<String> originalIds, Set<String> recognizedDefaults) {
+        return !originalIds.contains(id) || recognizedDefaults.contains(id);
+    }
+
+    private boolean mergeDefaultTasks(Set<String> originalIds, Set<String> recognizedDefaults) {
         File poolFile = new File(getDataFolder(), "tasks.yml");
-        org.bukkit.configuration.file.YamlConfiguration current = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration current;
         org.bukkit.configuration.file.YamlConfiguration defaults;
         try (InputStreamReader reader = new InputStreamReader(Objects.requireNonNull(getResource("tasks.yml")), StandardCharsets.UTF_8)) {
+            current = loadExistingPool();
             defaults = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(reader);
         } catch (Exception ex) {
             getLogger().warning("Nie udało się wczytać domyślnej puli zadań: " + ex.getMessage());
-            return;
+            return false;
         }
         ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
-        if (defaultTasks == null) return;
+        if (defaultTasks == null) return false;
         ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
         if (currentTasks == null) currentTasks = current.createSection("tasks");
         // Remove the requested prismarine-family quests from existing server pools as well.
@@ -232,23 +256,24 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         int removedDeepslate = 0;
         Set<String> fillerTaskIds = Set.of("walk_500", "walk_750", "break_granite", "break_diorite", "break_andesite", "break_gravel", "break_sand", "break_snow", "break_dead_bush", "break_fern", "break_moss", "break_brown_mushroom", "break_red_mushroom", "break_lily_pad", "break_vine", "break_seagrass", "break_kelp", "easy_craft_ladders", "easy_craft_signs", "easy_craft_boat", "craft_trapdoor", "craft_painting", "craft_composter", "craft_loom", "craft_stonecutter", "eat_cookie", "eat_melon_slice", "eat_dried_kelp", "kill_pig", "kill_cow", "kill_sheep", "kill_chicken", "kill_bat");
         for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
+            if (!legacyDefault(id, originalIds, recognizedDefaults)) continue;
             ConfigurationSection existing = currentTasks.getConfigurationSection(id);
             if (existing == null) continue;
             String target = existing.getString("target", "");
             String reward = existing.getString("reward-item", "");
             String description = existing.getString("description", "");
-            if (fillerTaskIds.contains(id)) { currentTasks.set(id, null); removedFiller++; continue; }
+            if (fillerTaskIds.contains(id)) { existing.set("enabled", false); removedFiller++; continue; }
             if (target.toUpperCase(Locale.ROOT).startsWith("DEEPSLATE")
                     || id.toLowerCase(Locale.ROOT).contains("deepslate")
                     || description.toLowerCase(Locale.ROOT).contains("łupk")) {
-                currentTasks.set(id, null);
+                existing.set("enabled", false);
                 removedDeepslate++;
                 continue;
             }
             if (id.toLowerCase(Locale.ROOT).contains("prismarine")
                     || target.toUpperCase(Locale.ROOT).contains("PRISMARINE")
                     || reward.toUpperCase(Locale.ROOT).contains("PRISMARINE")) {
-                currentTasks.set(id, null);
+                existing.set("enabled", false);
                 removedPrismarine++;
             }
         }
@@ -257,9 +282,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             ConfigurationSection defaultsForTask = defaultTasks.getConfigurationSection(id);
             ConfigurationSection existingTask = currentTasks.getConfigurationSection(id);
             if (existingTask == null) {
+                if (currentTasks.contains(id)) continue;
                 currentTasks.set(id, defaultsForTask.getValues(true));
                 added++;
-            } else {
+            } else if (legacyDefault(id, originalIds, recognizedDefaults)) {
                 for (String key : defaultsForTask.getKeys(false)) {
                     if (!existingTask.contains(key)) {
                         existingTask.set(key, defaultsForTask.get(key));
@@ -269,16 +295,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
         }
         try {
-            current.save(poolFile);
+            TaskPoolMigration.saveWithBackup(getDataFolder().toPath(), current, "v13");
+            return true;
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać puli zadań: " + ex.getMessage());
+            return false;
         }
     }
 
-    private boolean migrateShepherdCombo() {
+    private boolean migrateShepherdCombo(Set<String> originalIds, Set<String> recognizedDefaults) {
+        if (!legacyDefault("combo_shepherd", originalIds, recognizedDefaults)) return true;
         File poolFile = new File(getDataFolder(), "tasks.yml");
-        org.bukkit.configuration.file.YamlConfiguration current =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration current;
+        try { current = loadExistingPool(); }
+        catch (Exception ex) { getLogger().warning("Nie wczytano puli dla migracji v14: " + ex.getMessage()); return false; }
         ConfigurationSection part = current.getConfigurationSection("tasks.combo_shepherd.combo.shear");
         if (part == null) {
             getLogger().warning("Migracja combo v14: nie znaleziono tasks.combo_shepherd.combo.shear; ponowię przy kolejnym uruchomieniu.");
@@ -289,7 +319,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if ("BREAK".equals(type) && "WHITE_WOOL".equals(target)) {
             part.set("type", "SHEAR");
             try {
-                current.save(poolFile);
+                TaskPoolMigration.saveWithBackup(getDataFolder().toPath(), current, "v14");
                 return true;
             } catch (java.io.IOException ex) {
                 getLogger().warning("Nie udało się zapisać migracji combo v14: " + ex.getMessage());
@@ -300,11 +330,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return true;
     }
 
-    private boolean migrateTaskPoolV15(Set<String> existingTaskIds) {
+    private boolean migrateTaskPoolV15(Set<String> existingTaskIds, Set<String> recognizedDefaults) {
         File poolFile = new File(getDataFolder(), "tasks.yml");
-        mergeDefaultTasks();
-        org.bukkit.configuration.file.YamlConfiguration current =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration current;
+        try {
+            current = loadExistingPool();
+            if (current.getBoolean("dailyquests-migrations.v15", false)) return true;
+            if (!mergeDefaultTasks(existingTaskIds, recognizedDefaults)) return false;
+            current = loadExistingPool();
+        } catch (Exception ex) {
+            getLogger().warning("Nie wczytano puli dla migracji v15: " + ex.getMessage());
+            return false;
+        }
         org.bukkit.configuration.file.YamlConfiguration defaults;
         try (InputStreamReader reader = new InputStreamReader(
                 Objects.requireNonNull(getResource("tasks.yml")), StandardCharsets.UTF_8)) {
@@ -316,10 +353,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         ConfigurationSection currentTasks = current.getConfigurationSection("tasks");
         ConfigurationSection defaultTasks = defaults.getConfigurationSection("tasks");
         if (currentTasks == null || defaultTasks == null) return false;
-        currentTasks.set("end_dragon_breath_craft", null);
+        if (currentTasks.isConfigurationSection("end_dragon_breath_craft")
+                && legacyDefault("end_dragon_breath_craft", existingTaskIds, recognizedDefaults))
+            currentTasks.set("end_dragon_breath_craft.enabled", false);
         int removedDeepslate = 0;
         int removedInvalidPiglin = 0;
         for (String id : new ArrayList<>(currentTasks.getKeys(false))) {
+            if (!legacyDefault(id, existingTaskIds, recognizedDefaults)) continue;
             ConfigurationSection task = currentTasks.getConfigurationSection(id);
             if (task == null) continue;
             String target = task.getString("target", "");
@@ -339,18 +379,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 }
             }
             if (invalidPiglinBreak) {
-                currentTasks.set(id, null);
+                task.set("enabled", false);
                 removedInvalidPiglin++;
                 continue;
             }
             if (target.toUpperCase(Locale.ROOT).startsWith("DEEPSLATE")
                     || id.toLowerCase(Locale.ROOT).contains("deepslate")
                     || description.toLowerCase(Locale.ROOT).contains("łupk")) {
-                currentTasks.set(id, null);
+                task.set("enabled", false);
                 removedDeepslate++;
             }
         }
         for (String id : List.of("nether_walk", "nether_brew", "end_chorus")) {
+            if (!legacyDefault(id, existingTaskIds, recognizedDefaults)) continue;
             ConfigurationSection source = defaultTasks.getConfigurationSection(id);
             ConfigurationSection destination = currentTasks.getConfigurationSection(id);
             if (source == null || destination == null) continue;
@@ -364,6 +405,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 "break_honeycomb_block", "medium_farm_melon", "hard_collect_amethyst", "end_dragon_head",
                 "break_clay", "break_ice", "break_cobweb", "break_melon", "break_sculk",
                 "break_glass", "nether_glowstone", "nether_gold_block", "mid_sculk_sensors")) {
+            if (!legacyDefault(id, existingTaskIds, recognizedDefaults)) continue;
             ConfigurationSection source = defaultTasks.getConfigurationSection(id);
             ConfigurationSection destination = currentTasks.getConfigurationSection(id);
             if (source != null && destination != null && source.contains("description")) {
@@ -371,29 +413,15 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
         }
         for (String id : currentTasks.getKeys(false)) {
+            if (!legacyDefault(id, existingTaskIds, recognizedDefaults)) continue;
             ConfigurationSection task = currentTasks.getConfigurationSection(id);
             if (task != null && "THE_END".equalsIgnoreCase(task.getString("dimension", ""))) {
                 task.set("requires-nether", null);
             }
         }
-        int boostedRewards = 0;
-        if (!existingTaskIds.isEmpty()) {
-            for (String id : existingTaskIds) {
-                ConfigurationSection task = currentTasks.getConfigurationSection(id);
-                if (task == null || !defaultTasks.isConfigurationSection(id)) continue;
-                if (task.contains("reward-xp")) {
-                    int oldXp = Math.max(0, task.getInt("reward-xp"));
-                    task.set("reward-xp", (int) (Math.round((oldXp * 1.10) / 10.0) * 10));
-                }
-                if (task.contains("reward-item-amount")) {
-                    int oldAmount = Math.max(1, task.getInt("reward-item-amount"));
-                    task.set("reward-item-amount", Math.max(oldAmount, (int) Math.round(oldAmount * 1.15)));
-                }
-                boostedRewards++;
-            }
-        }
+        TaskPoolMigration.applyLegacyV15BoostOnce(current, defaultTasks, recognizedDefaults);
         try {
-            current.save(poolFile);
+            TaskPoolMigration.saveWithBackup(getDataFolder().toPath(), current, "v15");
             return true;
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się zapisać migracji puli v15: " + ex.getMessage());
@@ -413,15 +441,16 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     /** Repairs only the known obsolete comparator name, preserving custom objectives. */
     private boolean migrateComparatorTaskV17() {
         File poolFile = new File(getDataFolder(), "tasks.yml");
-        org.bukkit.configuration.file.YamlConfiguration current =
-                org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(poolFile);
+        org.bukkit.configuration.file.YamlConfiguration current;
+        try { current = loadExistingPool(); }
+        catch (Exception ex) { getLogger().warning("Nie wczytano puli dla migracji v17: " + ex.getMessage()); return false; }
         ConfigurationSection task = current.getConfigurationSection("tasks.mid_comparator");
         if (task == null || !"REDSTONE_COMPARATOR".equalsIgnoreCase(task.getString("target", ""))) {
             return true;
         }
         task.set("target", "COMPARATOR");
         try {
-            current.save(poolFile);
+            TaskPoolMigration.saveWithBackup(getDataFolder().toPath(), current, "v17");
             return true;
         } catch (java.io.IOException ex) {
             getLogger().warning("Nie udało się naprawić celu zadania komparatorów: " + ex.getMessage());
@@ -447,8 +476,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         QuestUniqueEventMigration.migrate(db, types);
     }
 
-    private String today() { return LocalDate.now(zone).toString(); }
-    private void reloadTaskPool() {
+    String questDay() { return questCalendar.day(); }
+    private String today() { return questDay(); }
+    private boolean validateConfigFile() {
+        File file = new File(getDataFolder(), "config.yml");
+        if (!file.exists()) return true;
+        try {
+            new org.bukkit.configuration.file.YamlConfiguration().load(file);
+            return true;
+        } catch (Exception ex) {
+            getLogger().severe("Niepoprawny config.yml; zachowano plik i ostatnią konfigurację: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    private boolean reloadTaskPool() {
         File file = new File(getDataFolder(), "tasks.yml");
         org.bukkit.configuration.file.YamlConfiguration loaded = new org.bukkit.configuration.file.YamlConfiguration();
         try {
@@ -464,8 +506,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 ConfigurationSection combo = task.getConfigurationSection("combo");
                 if (combo != null) for (String part : combo.getKeys(false)) addProtectedMiningTarget(combo.getConfigurationSection(part));
             }
+            return true;
         } catch (Exception ex) {
             getLogger().severe("Nie wczytano tasks.yml; zachowano ostatnią poprawną pulę: " + ex.getMessage());
+            return false;
         }
     }
 
@@ -502,6 +546,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         List<Task> base = new ArrayList<>();
         List<Task> nether = new ArrayList<>();
         List<Task> end = new ArrayList<>();
+        int reservedBase = 0, reservedNether = 0, reservedEnd = 0;
+        boolean missingDefinition = false;
         try (PreparedStatement query = db.prepareStatement(
                 "SELECT task_id,progress,claimed FROM player_tasks WHERE uuid=? AND day=? ORDER BY slot")) {
             query.setString(1, uuid.toString());
@@ -509,8 +555,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
                     Task task = loadTask(rows.getString(1));
-                    if (task == null || !isTaskEnabled(task)) continue;
-                    task.progress = rows.getInt(2);
+                    // Hidden assignments still own their slots. A temporarily removed custom
+                    // definition must not produce an extra daily reward when it is restored.
+                    if (task == null) { missingDefinition = true; continue; }
+                    if (task.dimension.equals("NETHER")) reservedNether++;
+                    else if (task.dimension.equals("THE_END")) reservedEnd++;
+                    else reservedBase++;
+                    if (!isTaskEnabled(task)) continue;
+                    task.progress = Math.max(0, Math.min(task.amount, rows.getInt(2)));
                     task.claimed = rows.getInt(3) == 1;
                     loadComboProgress(uuid, task);
                     List<Task> destination;
@@ -532,6 +584,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().warning(ex.getMessage());
             return List.of();
         }
+
+        if (missingDefinition) {
+            List<Task> existing = combineTasks(base, nether, end);
+            cache.put(uuid, existing);
+            cacheDay.put(uuid, day);
+            getLogger().warning("Brak definicji przydzielonego zadania gracza " + uuid
+                    + "; zachowano jego zapis i wstrzymano uzupełnianie zestawu do przeładowania poprawnej puli.");
+            return existing;
+        }
+        requiredBase = base.size() + Math.max(0, requiredBase - reservedBase);
+        requiredNether = nether.size() + Math.max(0, requiredNether - reservedNether);
+        requiredEnd = end.size() + Math.max(0, requiredEnd - reservedEnd);
 
         Set<String> assignedToday = tasksAssignedRecently(uuid);
         if (assignedToday == null) { List<Task> existing = new ArrayList<>(base); existing.addAll(nether); existing.addAll(end); return existing; }
@@ -581,8 +645,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             end.add(takeDiverseTask(endCandidates, end, List.of()));
 
         List<Task> result = combineTasks(base, nether, end);
+        boolean transaction = false;
+        boolean transactionFinished = false;
         try {
+            if (!db.getAutoCommit()) throw new SQLException("Niezakończona transakcja przed przydzieleniem zadań");
             db.setAutoCommit(false);
+            transaction = true;
             try (PreparedStatement insert = db.prepareStatement(
                     "INSERT INTO player_tasks(uuid,day,slot,task_id,progress,claimed) SELECT ?,?,COALESCE(MAX(slot),-1)+1,?,?,? FROM player_tasks WHERE uuid=? AND day=? HAVING NOT EXISTS (SELECT 1 FROM player_tasks WHERE uuid=? AND day=? AND task_id=?)")) {
                 for (Task task : result) {
@@ -594,12 +662,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 }
             }
             db.commit();
+            transactionFinished = true;
         } catch (SQLException ex) {
-            try { db.rollback(); } catch (SQLException rollback) { getLogger().severe(rollback.getMessage()); }
+            if (transaction) try { db.rollback(); transactionFinished = true; } catch (SQLException rollback) { getLogger().severe(rollback.getMessage()); }
             getLogger().warning("Nie udało się przydzielić zadań: " + ex.getMessage());
             return List.of();
         } finally {
-            try { db.setAutoCommit(true); } catch (SQLException ex) { getLogger().severe(ex.getMessage()); }
+            if (transactionFinished) try { db.setAutoCommit(true); } catch (SQLException ex) { getLogger().severe(ex.getMessage()); }
         }
         cache.put(uuid, result);
         cacheDay.put(uuid, day);
@@ -747,7 +816,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         if(task.comboParts.isEmpty())return;
         try(PreparedStatement q=db.prepareStatement("SELECT part,progress FROM combo_progress WHERE uuid=? AND day=? AND task_id=?")) {
             q.setString(1,uuid.toString());q.setString(2,today());q.setString(3,task.id);
-            try(ResultSet rs=q.executeQuery()) { while(rs.next()) { int idx=rs.getInt(1); if(idx>=0&&idx<task.comboParts.size())task.comboParts.get(idx).progress=rs.getInt(2); } }
+            try(ResultSet rs=q.executeQuery()) { while(rs.next()) { int idx=rs.getInt(1); if(idx>=0&&idx<task.comboParts.size()) { ComboPart part=task.comboParts.get(idx); part.progress=Math.max(0,Math.min(part.amount,rs.getInt(2))); } } }
         }
         task.progress=(int)task.comboParts.stream().filter(part->part.progress>=part.amount).count();
     }
@@ -888,6 +957,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length == 0) return List.of();
         List<String> suggestions = new ArrayList<>();
         boolean admin = sender.hasPermission("dailyquests.admin");
         if (args.length == 1) {
@@ -1015,13 +1085,13 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
-        // /zadania ma otwierać GUI; aliasy /dq i /dailyquest bez argumentów pokazują pomoc.
+        // Bukkit passes the canonical command name even for aliases; dispatch help by label first.
+        if(label.equalsIgnoreCase("dailyquest") && args.length==0) { showHelp(sender); return true; }
         if(command.getName().equalsIgnoreCase("zadania") && args.length==0) {
             if(sender instanceof Player player) open(player);
             else sender.sendMessage(ChatColor.YELLOW + "Tej komendy użyj w grze.");
             return true;
         }
-        if(label.equalsIgnoreCase("dailyquest") && args.length==0) { showHelp(sender); return true; }
         if(args.length>0 && args[0].equalsIgnoreCase("mapa")) {
             if(!(sender instanceof Player player)) {
                 sender.sendMessage(ChatColor.YELLOW+"Tej komendy użyj w grze.");
@@ -1078,18 +1148,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             } else if(action.equals("postaw")) {
                 if(!(sender instanceof Player p)) { sender.sendMessage("Tej komendy użyj w grze."); return true; }
                 if(npcType.equals("quest")) npcSystem.spawnAt(p.getLocation(), sender::sendMessage);
-                else if(npcType.equals("skarbiec")) { crateNpcSystem.spawnAt(p.getLocation()); sender.sendMessage(ChatColor.GREEN+"Postawiono Strażnika Skarbca."); }
+                else if(npcType.equals("skarbiec")) { sender.sendMessage(crateNpcSystem.spawnAt(p.getLocation()) ? ChatColor.GREEN+"Postawiono Strażnika Skarbca." : ChatColor.RED+"Nie udało się postawić NPC; sprawdź log serwera."); }
                 else if(npcType.equals("kartograf")) cartographerNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
                 else if(npcType.equals("filip")) filipNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
                 else if(npcType.equals("snaf")) snafNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
                 else gerwantNpcSystem.spawnAt(p.getLocation(), sender::sendMessage);
             } else if(action.equals("usun")) {
-                if(npcType.equals("quest")) { npcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Michaiła Łomonosowa."); }
-                else if(npcType.equals("skarbiec")) { crateNpcSystem.remove(); sender.sendMessage(ChatColor.GREEN+"Usunięto Strażnika Skarbca."); }
-                else if(npcType.equals("kartograf")) { cartographerNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Krzusława Wędrownego."); }
-                else if(npcType.equals("filip")) { filipNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Filipa Sznupacza."); }
-                else if(npcType.equals("snaf")) { snafNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Snafa."); }
-                else { gerwantNpcSystem.removeNpc(); sender.sendMessage(ChatColor.GREEN+"Usunięto Gerwanta z Rudy."); }
+                if(npcType.equals("quest")) { sender.sendMessage(npcSystem.removeNpc() ? ChatColor.GREEN+"Usunięto Michaiła Łomonosowa." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
+                else if(npcType.equals("skarbiec")) { sender.sendMessage(crateNpcSystem.remove() ? ChatColor.GREEN+"Usunięto Strażnika Skarbca." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
+                else if(npcType.equals("kartograf")) { sender.sendMessage(cartographerNpcSystem.removeNpc() ? ChatColor.GREEN+"Usunięto Krzusława Wędrownego." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
+                else if(npcType.equals("filip")) { sender.sendMessage(filipNpcSystem.removeNpc() ? ChatColor.GREEN+"Usunięto Filipa Sznupacza." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
+                else if(npcType.equals("snaf")) { sender.sendMessage(snafNpcSystem.removeNpc() ? ChatColor.GREEN+"Usunięto Snafa." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
+                else { sender.sendMessage(gerwantNpcSystem.removeNpc() ? ChatColor.GREEN+"Usunięto Gerwanta z Rudy." : ChatColor.RED+"Nie udało się usunąć NPC; sprawdź log serwera."); }
             } else if(action.equals("tp")) {
                 if(!(sender instanceof Player p)) { sender.sendMessage("Tej komendy użyj w grze."); return true; }
                 if(npcType.equals("quest")) npcSystem.teleportToNpc(p);
@@ -1185,7 +1255,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         if(args.length>0 && args[0].equalsIgnoreCase("reload")){
             if(!sender.hasPermission("dailyquests.admin")){sender.sendMessage(ChatColor.RED+"Brak uprawnien.");return true;}
-            reloadConfig();reloadTaskPool();cache.clear();sender.sendMessage(ChatColor.GREEN+"DailyQuests: przeladowano konfigurację i pulę zadań.");return true;
+            if (!validateConfigFile()) {
+                sender.sendMessage(ChatColor.RED + "Nie przeładowano konfiguracji: config.yml zawiera błąd. Sprawdź log serwera.");
+                return true;
+            }
+            reloadConfig();
+            boolean clockLoaded = questCalendar.configure(getConfig().getString("timezone", "Europe/Warsaw"));
+            boolean tasksLoaded = reloadTaskPool();
+            boolean rewardsLoaded = crateSystem.reloadRewards();
+            cache.clear();
+            cacheDay.clear();
+            sender.sendMessage(clockLoaded && tasksLoaded && rewardsLoaded
+                    ? ChatColor.GREEN+"DailyQuests: przeładowano konfigurację, pulę zadań i nagrody skrzynek."
+                    : ChatColor.YELLOW+"DailyQuests: nie wszystkie pliki lub ustawienia zostały przeładowane. Szczegóły w logu serwera.");
+            return true;
         }
         if(args.length==0 || args[0].equalsIgnoreCase("help")) { showHelp(sender); return true; }
         sender.sendMessage(ChatColor.RED + "Nieznana komenda: /" + label + " " + String.join(" ", args));
@@ -1277,34 +1360,16 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         String required=t.dimension.equals("END") ? "THE_END" : t.dimension;
         return required.equals("OVERWORLD") ? actual.equals("NORMAL") : required.equals(actual);
     }
-    private String weekKey(){java.time.temporal.WeekFields wf=java.time.temporal.WeekFields.ISO;LocalDate d=LocalDate.now(zone);return d.get(wf.weekBasedYear())+"-W"+String.format(Locale.ROOT,"%02d",d.get(wf.weekOfWeekBasedYear()));}
-    private void updateStreak(Player p) {
-        String day = today();
-        try (PreparedStatement q = db.prepareStatement("SELECT streak,last_streak_day FROM player_stats WHERE uuid=?")) {
-            q.setString(1, p.getUniqueId().toString());
-            try (ResultSet r = q.executeQuery()) {
-                int streak = 0;
-                String last = "";
-                if (r.next()) { streak = r.getInt(1); last = r.getString(2); }
-                if (day.equals(last)) return;
-                String yesterday = LocalDate.now(zone).minusDays(1).toString();
-                streak = last.equals(yesterday) ? streak + 1 : 1;
-                try (PreparedStatement u = db.prepareStatement("INSERT INTO player_stats(uuid,streak,last_streak_day) VALUES(?,?,?) ON CONFLICT(uuid) DO UPDATE SET streak=excluded.streak,last_streak_day=excluded.last_streak_day")) {
-                    u.setString(1, p.getUniqueId().toString());
-                    u.setInt(2, streak);
-                    u.setString(3, day);
-                    u.executeUpdate();
-                }
-                p.sendMessage(ChatColor.GOLD + "Seria ukończonych dni: " + ChatColor.YELLOW + streak + " ★");
-                Bukkit.broadcastMessage(ChatColor.GOLD + "✦ " + ChatColor.WHITE + p.getName()
-                        + ChatColor.GRAY + " ukończył wszystkie " + requiredTaskCount() + " zadań dziennych! "
-                        + ChatColor.GOLD + "Seria: " + ChatColor.YELLOW + "dzień " + streak + " ★");
-                if (streak % 7 == 0) {
-                    p.giveExp(500);
-                    p.sendMessage(ChatColor.LIGHT_PURPLE + "7-dniowa seria! Bonus: 500 XP.");
-                }
-            }
-        } catch (SQLException e) { getLogger().warning(e.getMessage()); }
+    private String weekKey() { return questCalendar.week(); }
+    private void announceStreak(Player player, int streak) {
+        if (streak <= 0) return;
+        player.sendMessage(ChatColor.GOLD + "Seria ukończonych dni: " + ChatColor.YELLOW + streak + " ★");
+        Bukkit.broadcastMessage(ChatColor.GOLD + "✦ " + ChatColor.WHITE + player.getName()
+                + ChatColor.GRAY + " ukończył komplet 5 zadań Overworldu! "
+                + ChatColor.GOLD + "Seria: " + ChatColor.YELLOW + "dzień " + streak + " ★");
+        if (streak % 7 == 0) {
+            player.sendMessage(ChatColor.LIGHT_PURPLE + "7-dniowa seria! Bonus: 500 XP.");
+        }
     }
     private record WeeklyChallenge(String type,String target,int amount,String title,String description,int xp,int emeralds,String dimension) {
         WeeklyChallenge(String type,String target,int amount,String title,String description,int xp,int emeralds) {
@@ -1326,7 +1391,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         new WeeklyChallenge("BREAK","ANCIENT_DEBRIS",24,"Relikt Netheru","Wykop 24 pradawne zgliszcza",3000,15,"NETHER")
     };
     private WeeklyChallenge weeklyChallenge() {
-        long week=LocalDate.now(zone).with(java.time.DayOfWeek.MONDAY).toEpochDay()/7L;
+        long week=questCalendar.date().with(java.time.DayOfWeek.MONDAY).toEpochDay()/7L;
         int start=Math.floorMod(week,WEEKLY_POOL.length);
         for(int offset=0;offset<WEEKLY_POOL.length;offset++) {
             WeeklyChallenge candidate=WEEKLY_POOL[(start+offset)%WEEKLY_POOL.length];
@@ -1338,14 +1403,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return challenge.type()+":"+challenge.target()+":"+challenge.title();
     }
     private int[] weeklyProgress(UUID uuid,WeeklyChallenge challenge) throws SQLException {
-        try(PreparedStatement query=db.prepareStatement("SELECT progress,claimed,challenge_id FROM weekly_tasks WHERE uuid=? AND week=?")) {
-            query.setString(1,uuid.toString()); query.setString(2,weekKey());
-            try(ResultSet result=query.executeQuery()) {
-                if(result.next())
-                    return new int[]{weeklyChallengeId(challenge).equals(result.getString(3)) ? result.getInt(1) : 0,result.getInt(2)};
-            }
-        }
-        return new int[]{0,0};
+        WeeklyProgressStore.State state = weeklyProgressStore.read(uuid, weekKey(), weeklyChallengeId(challenge));
+        return new int[]{state.progress(), state.claimed() ? 1 : 0};
     }
     private void updateWeekly(Player p,String type,String target,int amount) {
         if(amount<=0 || p.getGameMode()!=GameMode.SURVIVAL) return;
@@ -1361,16 +1420,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().warning("Błąd odczytu postępu weekly: " + ex.getMessage());
             return;
         }
-        try(PreparedStatement q=db.prepareStatement(
-                "INSERT INTO weekly_tasks(uuid,week,progress,claimed,challenge_id) VALUES(?,?,?,0,?) " +
-                "ON CONFLICT(uuid,week) DO UPDATE SET " +
-                "progress=CASE WHEN weekly_tasks.challenge_id=excluded.challenge_id THEN MIN("+c.amount()+",weekly_tasks.progress+excluded.progress) ELSE MIN("+c.amount()+",excluded.progress) END, " +
-                "claimed=weekly_tasks.claimed, " +
-                "challenge_id=excluded.challenge_id " +
-                "WHERE weekly_tasks.claimed=0")) {
-            q.setString(1,p.getUniqueId().toString());q.setString(2,week);q.setInt(3,Math.min(c.amount(),amount));q.setString(4,weeklyChallengeId(c));q.executeUpdate();
-            int[] after = weeklyProgress(p.getUniqueId(), c);
-            if (previous < c.amount() && after[0] >= c.amount() && after[1] == 0) {
+        try {
+            int after = weeklyProgressStore.advance(p.getUniqueId(), week, weeklyChallengeId(c), amount, c.amount());
+            if (previous < c.amount() && after >= c.amount()) {
                 Bukkit.broadcastMessage(ChatColor.GOLD + "✦ " + ChatColor.YELLOW + p.getName()
                         + ChatColor.GOLD + " ukończył wyzwanie weekendowe: " + ChatColor.YELLOW + c.title());
             }
@@ -1423,19 +1475,30 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler
     public void onWeeklyPreviewClick(InventoryClickEvent event) {
         if (!(ChatColor.DARK_GRAY + "✦ WYZWANIE TYGODNIA ✦").equals(event.getView().getTitle())) return;
+        if (!(event.getInventory().getHolder() instanceof QuestMenu menu)) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (!(event.getInventory().getHolder() instanceof QuestMenu menu)
-                || !menu.playerId.equals(player.getUniqueId()) || !menu.period.equals(weekKey())
+        int slot = event.getRawSlot();
+        afterMenuClick(player, event.getInventory(), () -> handleWeeklyClick(player, menu, slot));
+    }
+
+    private void afterMenuClick(Player player, Inventory expected, Runnable action) {
+        Bukkit.getScheduler().runTask(this, () -> {
+            if (player.isOnline() && player.getOpenInventory().getTopInventory() == expected) action.run();
+        });
+    }
+
+    private void handleWeeklyClick(Player player, QuestMenu menu, int slot) {
+        if (!menu.playerId.equals(player.getUniqueId()) || !menu.period.equals(weekKey())
                 || !menu.objectives.equals(List.of(weeklyChallengeId(weeklyChallenge())))) {
             openWeeklyPreview(player);
             return;
         }
-        if (event.getRawSlot() == 22) {
+        if (slot == 22) {
             player.closeInventory();
             return;
         }
-        if (event.getRawSlot() == 15) {
+        if (slot == 15) {
             claimWeeklyReward(player);
             if (player.isOnline()) openWeeklyPreview(player);
         }
@@ -1464,15 +1527,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             return;
         }
 
-        if (!questRewardStore.claimWeekly(player.getUniqueId(), week, weeklyChallengeId(challenge), challenge.amount(), 10)) {
+        ItemStack emeralds = new ItemStack(Material.EMERALD, challenge.emeralds());
+        WorldRewardDelivery delivery = new WorldRewardDelivery(player);
+        Experience experience = Experience.before(player);
+        if (!questRewardStore.claimWeekly(player.getUniqueId(), week, weeklyChallengeId(challenge), challenge.amount(), 10, () -> {
+            delivery.add(emeralds, true);
+            player.giveExp(challenge.xp());
+        }, () -> {
+            try { delivery.restore(); } finally { experience.restore(player); }
+        })) {
             player.sendMessage(ChatColor.RED + "Nie udało się zapisać odbioru nagrody. Spróbuj ponownie.");
             return;
         }
 
-        player.giveExp(challenge.xp());
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(
-                new ItemStack(Material.EMERALD, challenge.emeralds()));
-        overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
         player.sendMessage(ChatColor.GREEN + "Odebrano nagrodę za wyzwanie tygodnia: "
                 + challenge.xp() + " XP, " + challenge.emeralds() + " szmaragdów i 10 ★.");
     }
@@ -1697,7 +1764,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private String progressBar(int progress,int amount){
-        int filled=Math.min(10,(int)Math.floor(10.0*progress/Math.max(1,amount)));
+        int filled=Math.max(0,Math.min(10,(int)Math.floor(10.0*progress/Math.max(1,amount))));
         return ChatColor.AQUA+"▰".repeat(filled)+ChatColor.DARK_GRAY+"▰".repeat(10-filled);
     }
     private Material taskIcon(Task t) {
@@ -2010,15 +2077,19 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
     @EventHandler public void onInventoryClick(InventoryClickEvent e){
         if(!TITLE.equals(e.getView().getTitle()))return;
+        if (!(e.getInventory().getHolder() instanceof QuestMenu menu)) return;
         e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player p))return;
+        int slot = e.getRawSlot();
+        afterMenuClick(p, e.getInventory(), () -> handleDailyClick(p, menu, slot));
+    }
+
+    private void handleDailyClick(Player p, QuestMenu menu, int slot) {
         List<Task> tasks=ensureTasks(p);
-        if (!(e.getInventory().getHolder() instanceof QuestMenu menu)
-                || !menu.playerId.equals(p.getUniqueId()) || !menu.period.equals(today())
+        if (!menu.playerId.equals(p.getUniqueId()) || !menu.period.equals(today())
                 || !menu.objectives.equals(tasks.stream().map(task -> task.id).toList())) {
             open(p);
             return;
         }
-        int slot=e.getRawSlot();
         if (slot == 1) {
             WeeklyChallenge challenge = weeklyChallenge();
             try {
@@ -2086,11 +2157,18 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             List<Task> sameTier = new ArrayList<>(candidates);
             sameTier.removeIf(task -> !task.difficulty.equals(t.difficulty));
             Task next=takeDiverseTask(sameTier.isEmpty() ? candidates : sameTier, remaining, List.of());
-            try (PreparedStatement replace = db.prepareStatement("UPDATE player_tasks SET task_id=?,progress=0,claimed=0 WHERE uuid=? AND day=? AND task_id=? AND claimed=0")) {
-                replace.setString(1,next.id);replace.setString(2,p.getUniqueId().toString());replace.setString(3,today());replace.setString(4,t.id);
-                if (replace.executeUpdate()!=1) return;
-            } catch (SQLException ex) { getLogger().warning(ex.getMessage()); return; }
-            p.setLevel(p.getLevel()-5);
+            int previousLevel = p.getLevel(), previousTotal = p.getTotalExperience();
+            float previousExp = p.getExp();
+            try {
+                if (!rerollDailyTask(db, p.getUniqueId(), today(), t.id, next.id,
+                        () -> p.setLevel(previousLevel - 5), () -> {
+                            p.setLevel(previousLevel); p.setExp(previousExp); p.setTotalExperience(previousTotal);
+                        })) return;
+            } catch (SQLException | RuntimeException ex) {
+                getLogger().warning("Nie zapisano przerzutu zadania: " + ex.getMessage());
+                p.sendMessage(ChatColor.RED + "Nie udało się przerzucić zadania. Zachowano poprzedni przydział i doświadczenie.");
+                return;
+            }
             tasks.set(index,next);
             cache.put(p.getUniqueId(),tasks);
             cacheDay.put(p.getUniqueId(),today());
@@ -2102,39 +2180,70 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         if(t.claimed){grantCompletedSetBonuses(p,tasks);p.sendMessage(ChatColor.GRAY+"Ta nagroda zostala juz odebrana.");return;}
         if(t.progress<t.amount){p.sendMessage(ChatColor.RED+"To zadanie nie jest jeszcze ukonczone.");return;}
+        ItemStack rewardItem;
+        try { rewardItem = prepareTaskReward(t); }
+        catch (RuntimeException ex) {
+            getLogger().warning("Niepoprawna nagroda zadania " + t.id + ": " + ex.getMessage());
+            p.sendMessage(ChatColor.RED + "Nagroda wymaga poprawienia konfiguracji; Twój postęp zachowano.");
+            return;
+        }
         int taskStars=t.dimension.equals("THE_END")?3:t.dimension.equals("NETHER")?2:1;
-        if (!questRewardStore.claimTask(p.getUniqueId(), today(), t.id, t.amount, taskStars)) {
+        WorldRewardDelivery delivery = new WorldRewardDelivery(p);
+        Experience experience = Experience.before(p);
+        if (!questRewardStore.claimTask(p.getUniqueId(), today(), t.id, t.amount, taskStars, () -> {
+            if (rewardItem != null) delivery.add(rewardItem, true);
+            if (t.xp > 0) p.giveExp(t.xp);
+        }, () -> {
+            try { delivery.restore(); } finally { experience.restore(p); }
+        })) {
             p.sendMessage(ChatColor.RED + "Nie udało się zapisać odbioru nagrody. Spróbuj ponownie.");
             return;
         }
         t.claimed=true;
-        if(t.xp>0)p.giveExp(t.xp);
-        Material reward=material(t.rewardItem);
-        if(reward!=null){
-            ItemStack item=new ItemStack(reward,t.itemAmount);
-            if(reward==Material.POTION || reward==Material.SPLASH_POTION || reward==Material.LINGERING_POTION) {
-                PotionType potionType;
-                try { potionType=PotionType.valueOf(t.rewardPotionType); }
-                catch(IllegalArgumentException ex) { potionType=PotionType.SWIFTNESS; }
-                PotionMeta potionMeta=(PotionMeta)item.getItemMeta();
-                potionMeta.setBasePotionType(potionType);
-                item.setItemMeta(potionMeta);
-            }
-            Map<Integer,ItemStack> overflow=p.getInventory().addItem(item);
-            overflow.values().forEach(it->p.getWorld().dropItemNaturally(p.getLocation(),it));
-        }
         p.sendMessage(ChatColor.GREEN+"Odebrano nagrodę za: "+ChatColor.RESET+t.name);
         p.playSound(p.getLocation(),Sound.ENTITY_PLAYER_LEVELUP,0.7f,1.4f);
         p.sendMessage(ChatColor.GOLD+"Za zadanie otrzymujesz "+taskStars+" ★");
         grantCompletedSetBonuses(p, tasks);
         open(p);
     }
+
+    static boolean rerollDailyTask(Connection connection, UUID player, String day, String previous, String next,
+                                   Runnable charge, Runnable restore) throws SQLException {
+        return WorldRewardTransaction.complete(connection, () -> {
+            try (PreparedStatement replace = connection.prepareStatement(
+                    "UPDATE player_tasks SET task_id=?,progress=0,claimed=0 WHERE uuid=? AND day=? AND task_id=? AND claimed=0")) {
+                replace.setString(1,next); replace.setString(2,player.toString());
+                replace.setString(3,day); replace.setString(4,previous);
+                return replace.executeUpdate() == 1;
+            }
+        }, charge, restore);
+    }
+
+    private ItemStack prepareTaskReward(Task task) {
+        if (task.rewardItem.isBlank()) return null;
+        Material reward = material(task.rewardItem);
+        if (reward == null || !reward.isItem()) throw new IllegalArgumentException("Nieznany przedmiot " + task.rewardItem);
+        ItemStack item = new ItemStack(reward, task.itemAmount);
+        if (reward == Material.POTION || reward == Material.SPLASH_POTION || reward == Material.LINGERING_POTION) {
+            PotionMeta meta = (PotionMeta) item.getItemMeta();
+            meta.setBasePotionType(PotionType.valueOf(task.rewardPotionType));
+            if (!task.rewardPotionName.isBlank()) meta.setDisplayName(task.rewardPotionName);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     private void grantCompletedSetBonuses(Player player, List<Task> tasks) {
         for(String setDimension : List.of("OVERWORLD","NETHER","THE_END")) {
             List<Task> setTasks=tasks.stream().filter(x->x.dimension.equals(setDimension)).toList();
             if(setTasks.size() < (setDimension.equals("OVERWORLD") ? 5 : 3) || setTasks.stream().anyMatch(x->!x.claimed)) continue;
-            if(questRewardStore.claimSet(player.getUniqueId(),today(),setDimension)) {
-                if(setDimension.equals("OVERWORLD")) { player.giveExp(250); updateStreak(player); }
+            Experience experience = Experience.before(player);
+            QuestRewardStore.SetClaim reward = questRewardStore.claimSetWithStreak(player.getUniqueId(),today(),setDimension,
+                    streak -> {
+                        if (setDimension.equals("OVERWORLD")) player.giveExp(250 + (streak > 0 && streak % 7 == 0 ? 500 : 0));
+                    }, () -> experience.restore(player));
+            if(reward.claimed()) {
+                if(setDimension.equals("OVERWORLD")) announceStreak(player, reward.streak());
                 String label=switch(setDimension) {
                     case "NETHER" -> "kompletu Netheru";
                     case "THE_END" -> "kompletu Endu";
@@ -2147,6 +2256,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     @EventHandler public void onDrag(InventoryDragEvent e){
-        if(TITLE.equals(e.getView().getTitle()) || (ChatColor.DARK_GRAY + "✦ WYZWANIE TYGODNIA ✦").equals(e.getView().getTitle())) e.setCancelled(true);
+        if(e.getInventory().getHolder() instanceof QuestMenu) e.setCancelled(true);
     }
 }

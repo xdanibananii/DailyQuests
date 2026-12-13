@@ -5,7 +5,9 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 ## 1.1.22 — weryfikacja przed wydaniem
 
 - [x] Rozbudowa domyślnych pul, historia, kategorie i nowe mechaniki.
-- [x] Lokalny `clean package` na Java 25: 120 testów bez błędów, JAR 1.1.22. Build GitHub Actions należy oceniać dla konkretnego commita po push.
+- [x] Pełny audyt logiki wszystkich 28 klas produkcyjnych i ich integracji, także starszych modułów/NPC. Wynik i ograniczenia: `AUDIT.md`.
+- [x] Poprawki wszystkich potwierdzonych błędów audytu: transakcje/nagrody, magazyn, mapy/DoubleChest, skrzynki/RNG/paid ledger, kalendarz/weekly, GUI/lifecycle i migracje własnych konfiguracji.
+- [x] Lokalny `clean package` na Java 25: 272 testy bez błędów i pominięć, JAR 1.1.22. Build GitHub Actions należy oceniać dla konkretnego commita po push.
 - [x] Testy automatyczne migracji SQLite, zachowania własnych konfiguracji, rollbacku i powtórnego wykonania.
 - [ ] Próba aktualizacji pełnej istniejącej instalacji na kopii serwera Paper.
 - [x] Regresje listenerów alchemii, craftingu/kowadła, archeologii, snu i licznika dystansu.
@@ -14,9 +16,10 @@ Lista jest żywym backlogiem. Po wykonaniu zadania aktualizuj status i dopisz we
 - [ ] Dostępność receptur i końcowy balans czasu/nagród w świecie graczy.
 - [ ] Wydajność/TPS na działającym serwerze; testy jednostkowe nie są pomiarem obciążenia.
 - [ ] Ewentualne przypisywanie autorstwa potraw z ogniska; usunięto zawodny licznik prawoklików.
-- [ ] Trwała kolejka nagród XP/przedmiotów odporna na przerwanie procesu między zapisem a wydaniem.
+- [x] Trwały koszt i wylosowany wynik skrzynki w czasie animacji/wylogowania/restartu.
+- [ ] Osobny trwały protokół wydania XP/przedmiotów odporny na twarde przerwanie procesu pomiędzy SQLite a autosave Minecrafta. Zwykłe wyjątki synchroniczne mają już rollback; ledger animacji nie zamyka tego okna.
 
-Scenariusze i granice obecnej walidacji: `VALIDATION.md`.
+Scenariusze i granice obecnej walidacji: `VALIDATION.md`. Otwarte pozycje powyżej to próby serwerowe i odrębne rozszerzenia; nie oznaczają nieukończonych poprawek potwierdzonych w audycie. Poniższe wpisy wcześniejszych wersji zachowują historyczny kontekst.
 
 ## Przygotowanie 1.1.13 — audyt puli zadań
 
@@ -30,7 +33,7 @@ Scenariusze i granice obecnej walidacji: `VALIDATION.md`.
 - [x] Dodano osobny zestaw Endu: 3 zadania dziennie, 3 ★ za zadanie, +5 ★ za komplet.
 - [x] Zmieniono losowanie, zapisy slotów, przerzut i GUI tak, aby Overworld, Nether i End miały niezależne sekcje.
 - [x] Podniesiono nagrody w puli: XP +10%, ilości przedmiotów +15% (zaokrąglenie do pełnej sztuki).
-- [ ] Sprawdzić build GitHub Actions po zgodzie użytkownika na kompilację.
+- [x] Historyczne wstrzymanie kompilacji zakończone w pracach nad 1.1.22; bieżący wynik jest w sekcji powyżej.
 - [ ] Test Paper 26.3: przełączanie End/Nether, zachowanie postępu z SQLite, komplet Endu, gwiazdki, przerzuty w obrębie wymiaru, mikstury i dojrzałość upraw.
 - [ ] Zweryfikować wizualnie GUI przy aktywnych obu wymiarach jednocześnie.
 
@@ -49,15 +52,15 @@ Scenariusze i granice obecnej walidacji: `VALIDATION.md`.
 
 ## Priorytet 1 — stabilność i testy
 
-- [ ] Przygotować checklistę testów na serwerze Paper 26.3: nowa instalacja, aktualizacja ze starszej wersji, restart, reset doby, Nether/End, GUI, NPC i nagrody.
+- [x] Przygotować checklistę testów na serwerze Paper 26.3: nowa instalacja, aktualizacja ze starszej wersji, restart, reset doby, Nether/End, GUI, NPC i nagrody — `VALIDATION.md`.
 - [ ] Zweryfikować zachowanie wszystkich NPC po restarcie i po zmianie nazwy/pozycji.
-- [ ] Zweryfikować, czy README i help komend są zgodne z aktualnym kodem.
+- [x] Zweryfikować README/help: publiczna pomoc i alias, Gerwant, rzeczywisty zakres reload i stały układ 5/3/3.
 
 ## Priorytet 2 — utrzymanie kodu
 
 - [ ] Rozważyć stopniowe wydzielanie logiki z `DailyQuestsPlugin.java` do osobnych serwisów (zadania, tygodniówki, GUI, baza danych, komendy). Każdy etap osobno i z buildem.
 - [ ] Dodać warstwę dostępu do SQLite / migracje schematu zamiast rozbudowywać SQL bezpośrednio w głównej klasie.
-- [ ] Dodać walidację YAML przy starcie i czytelne komunikaty o błędnych wpisach.
+- [x] Ścisły odczyt YAML config/tasks/contracts/rewards/NPC, bez nadpisywania błędnych plików pustymi defaultami; pełna walidacja semantyczna dowolnych własnych celów/receptur pozostaje odrębnym rozszerzeniem.
 - [ ] Ujednolicić nazewnictwo i formatowanie kodu bez masowych zmian niezwiązanych z funkcjonalnością.
 
 ## Notatki z audytu 1.1.9
@@ -71,4 +74,4 @@ Scenariusze i granice obecnej walidacji: `VALIDATION.md`.
 ## Cleanup puli zadań (v13)
 
 - Usunięto 33 banalne/zapychające zadania: krótkie spacery, zbieranie podstawowych bloków i roślin, crafting drobnych przedmiotów, jedzenie banalnych produktów oraz zabijanie zwierząt gospodarskich.
-- Migracja `quest-pool-v13.done` usuwa te konkretne ID także z istniejących serwerowych `tasks.yml`; inne customowe zadania pozostają zachowane.
+- Historyczna migracja `quest-pool-v13.done` usuwała te ID. W kandydacie 1.1.22 rozpoznaje pełne defaulty i wyłącza nowe przydziały zamiast usuwać definicje potrzebne zapisanym zadaniom; własne zmienione wpisy pozostają.

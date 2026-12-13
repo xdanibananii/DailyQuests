@@ -71,10 +71,12 @@ final class TaskPoolMigration {
             if (destination == null || source == null || snapshots == null) continue;
             Boolean boosted = recognizedV16Variant(id, destination, source, snapshots);
             if (boosted == null) continue;
+            Boolean enabled = destination.contains("enabled") ? destination.getBoolean("enabled") : null;
             existingTasks.set(id, null);
             ConfigurationSection replacement = existingTasks.createSection(id);
             copy(source, replacement);
             if (boosted) applyV15RewardBoost(replacement);
+            if (enabled != null) replacement.set("enabled", enabled);
             repaired++;
         }
         return repaired;
@@ -104,6 +106,10 @@ final class TaskPoolMigration {
                         }
                         if (boosted) applyV15RewardBoost(candidate);
                         if (actual.equals(fingerprint(candidate))) return boosted;
+                        // Legacy cleanup now keeps old assignments by disabling their definitions.
+                        // Repair the recognized broken fields while preserving this explicit choice.
+                        candidate.set("enabled", false);
+                        if (actual.equals(fingerprint(candidate))) return boosted;
                     }
                 }
             }
@@ -120,6 +126,18 @@ final class TaskPoolMigration {
             int amount = Math.max(1, task.getInt("reward-item-amount"));
             task.set("reward-item-amount", Math.max(amount, (int) Math.round(amount * 1.15)));
         }
+    }
+
+    /** The flag is saved in the same YAML replacement as the rewards, so a failed .done write is safe. */
+    static void applyLegacyV15BoostOnce(YamlConfiguration current, ConfigurationSection defaults, Set<String> existingIds) {
+        if (current.getBoolean("dailyquests-migrations.v15", false)) return;
+        ConfigurationSection tasks = current.getConfigurationSection("tasks");
+        if (tasks == null || defaults == null) throw new IllegalArgumentException("Brak puli dla migracji v15");
+        for (String id : existingIds) {
+            ConfigurationSection task = tasks.getConfigurationSection(id);
+            if (task != null && defaults.isConfigurationSection(id)) applyV15RewardBoost(task);
+        }
+        current.set("dailyquests-migrations.v15", true);
     }
 
     static boolean migrate(JavaPlugin plugin) {
@@ -164,7 +182,7 @@ final class TaskPoolMigration {
         return result;
     }
 
-    private static void saveWithBackup(Path directory, YamlConfiguration current, String version) throws IOException {
+    static void saveWithBackup(Path directory, YamlConfiguration current, String version) throws IOException {
         Path poolFile = directory.resolve("tasks.yml");
         if (Files.exists(poolFile)) {
             Path backup = directory.resolve("tasks.pre-" + version + ".yml");

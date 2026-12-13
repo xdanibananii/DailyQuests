@@ -2,24 +2,30 @@ package pl.dailyquests;
 
 import org.bukkit.*;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.BlockStateMeta;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.block.ShulkerBox;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.NamespacedKey;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Path;
 import java.sql.*;
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
@@ -33,11 +39,10 @@ public final class CrateSystem implements Listener {
     private final Connection db;
     private final Random random = new Random();
     private final Map<UUID, BukkitTask> opening = new HashMap<>();
-    private final Map<UUID, Integer> openingCosts = new HashMap<>();
-    private final NamespacedKey crateKey;
+    private CratePurchaseStore purchases;
     private List<Reward> rewardCache;
 
-    private static final class Reward {
+    static final class Reward {
         Material material;
         int amount, weight;
         String tier, name;
@@ -48,10 +53,9 @@ public final class CrateSystem implements Listener {
 
     public CrateSystem(DailyQuestsPlugin plugin) {
         this.plugin = plugin;
-        this.crateKey = new NamespacedKey(plugin, "dq_crate_button");
         File rewardsFile = new File(plugin.getDataFolder(), "rewards.yml");
         boolean hadExistingRewards = rewardsFile.exists();
-        plugin.saveResource("rewards.yml", false);
+        if (!hadExistingRewards) plugin.saveResource("rewards.yml", false);
         if (hadExistingRewards) migratePristineDefaultRewards(rewardsFile);
         balanceExistingRewards();
         fixExistingRewardLanguage();
@@ -59,6 +63,7 @@ public final class CrateSystem implements Listener {
         try (Statement st = db.createStatement()) {
             st.executeUpdate("CREATE TABLE IF NOT EXISTS dq_wallet (uuid TEXT PRIMARY KEY, stars INTEGER NOT NULL DEFAULT 0)");
             st.executeUpdate("CREATE TABLE IF NOT EXISTS dq_crate_stats (uuid TEXT PRIMARY KEY, opened INTEGER NOT NULL DEFAULT 0, legendary INTEGER NOT NULL DEFAULT 0)");
+            purchases = new CratePurchaseStore(db, plugin.getLogger());
         } catch (SQLException ex) {
             plugin.getLogger().severe("Nie można uruchomić systemu skrzynek: " + ex.getMessage());
         }
@@ -69,41 +74,72 @@ public final class CrateSystem implements Listener {
         File marker = new File(plugin.getDataFolder(), "crate-language-v1.done");
         if (marker.exists()) return;
         File file = new File(plugin.getDataFolder(), "rewards.yml");
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        int changed = 0;
-        for (int i = 0; i < yaml.getMapList("rewards").size(); i++) {
-            String base = "rewards." + i + ".";
-            String material = yaml.getString(base + "material", "");
-            int amount = yaml.getInt(base + "amount", 1);
-            String name = ChatColor.stripColor(color(yaml.getString(base + "name", "")));
-            if ("GOLDEN_APPLE".equalsIgnoreCase(material) && amount == 1
-                    && "Złote jabłka".equalsIgnoreCase(name)) {
-                yaml.set(base + "name", "&7Złote jabłko");
-                changed++;
-            }
-            if ("DIAMOND".equalsIgnoreCase(material) && amount == 2) {
-                List<String> lore = yaml.getStringList(base + "lore");
-                for (int line = 0; line < lore.size(); line++) {
-                    if (lore.get(line).equalsIgnoreCase("&7Trzy błyszczące diamenty")
-                            || lore.get(line).equalsIgnoreCase("&7Dwa błyszczące diamenty")) {
-                        lore.set(line, amount == 1 ? "&7Jeden błyszczący diament" : "&7Dwa błyszczące diamenty");
-                        changed++;
-                    } else if (lore.get(line).equalsIgnoreCase("&7Trzy diamenty")
-                            || lore.get(line).equalsIgnoreCase("&7Dwa diamenty")) {
-                        lore.set(line, amount == 1 ? "&7Jeden diament" : "&7Dwa diamenty");
-                        changed++;
-                    }
-                }
-                yaml.set(base + "lore", lore);
-            }
-        }
         try {
-            if (changed > 0) yaml.save(file);
+            YamlConfiguration yaml = readRewardsFile(file);
+            if (yaml.getMapList("rewards").isEmpty()) return;
+            int changed = repairRewardLanguage(yaml);
+            if (changed > 0) saveRewardsFile(yaml, file);
             marker.createNewFile();
             if (changed > 0) plugin.getLogger().info("Poprawiono nazwy i opisy nagród w rewards.yml (" + changed + " zmian).");
-        } catch (java.io.IOException ex) {
+        } catch (IOException | InvalidConfigurationException ex) {
             plugin.getLogger().warning("Nie udało się poprawić języka nagród w rewards.yml: " + ex.getMessage());
         }
+    }
+
+    static int repairRewardLanguage(YamlConfiguration yaml) {
+        Object raw = yaml.get("rewards");
+        if (!(raw instanceof List<?> list) || list.stream().anyMatch(row -> !(row instanceof Map<?, ?>))) return 0;
+        List<Map<String, Object>> rows = copyRewardRows(yaml);
+        int changed = 0;
+        for (Map<String, Object> row : rows) {
+            String material = String.valueOf(row.getOrDefault("material", ""));
+            int amount;
+            try { amount = Integer.parseInt(String.valueOf(row.getOrDefault("amount", 1))); }
+            catch (NumberFormatException ex) { continue; }
+            String name = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&',
+                    String.valueOf(row.getOrDefault("name", ""))));
+            if ("GOLDEN_APPLE".equalsIgnoreCase(material) && amount == 1 && "Złote jabłka".equalsIgnoreCase(name)) {
+                row.put("name", "&7Złote jabłko");
+                changed++;
+            }
+            if ("DIAMOND".equalsIgnoreCase(material) && amount == 2 && row.get("lore") instanceof List<?> original) {
+                List<Object> lore = new ArrayList<>(original);
+                for (int line = 0; line < lore.size(); line++) {
+                    String text = String.valueOf(lore.get(line));
+                    String corrected = text.equalsIgnoreCase("&7Trzy błyszczące diamenty") ? "&7Dwa błyszczące diamenty"
+                            : text.equalsIgnoreCase("&7Trzy diamenty") ? "&7Dwa diamenty" : text;
+                    if (!text.equals(corrected)) { lore.set(line, corrected); changed++; }
+                }
+                row.put("lore", lore);
+            }
+        }
+        if (changed > 0) yaml.set("rewards", rows);
+        return changed;
+    }
+
+    private static List<Map<String, Object>> copyRewardRows(YamlConfiguration yaml) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Map<?, ?> row : yaml.getMapList("rewards")) {
+            Map<String, Object> copy = new LinkedHashMap<>();
+            row.forEach((key, value) -> copy.put(String.valueOf(key), value));
+            rows.add(copy);
+        }
+        return rows;
+    }
+
+    static YamlConfiguration readRewardsFile(File file) throws IOException, InvalidConfigurationException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.load(file);
+        return yaml;
+    }
+
+    private static void saveRewardsFile(YamlConfiguration yaml, File file) throws IOException {
+        Path temporary = Files.createTempFile(file.toPath().getParent(), "rewards-", ".tmp");
+        try {
+            yaml.save(temporary.toFile());
+            try { Files.move(temporary, file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }
+            catch (AtomicMoveNotSupportedException ex) { Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+        } finally { Files.deleteIfExists(temporary); }
     }
 
     private void migratePristineDefaultRewards(File file) {
@@ -119,7 +155,12 @@ public final class CrateSystem implements Listener {
             if ("c466ce65966b7fd31c12811d8cce407281142bfb".equals(blobSha)) {
                 File backup = new File(plugin.getDataFolder(), "rewards.yml.pre-balance-v2.bak");
                 if (!backup.exists()) Files.copy(file.toPath(), backup.toPath());
-                plugin.saveResource("rewards.yml", true);
+                try (java.io.InputStream defaults = plugin.getResource("rewards.yml")) {
+                    if (defaults == null) throw new IOException("Brak domyślnego rewards.yml w pluginie");
+                    YamlConfiguration replacement = new YamlConfiguration();
+                    replacement.load(new java.io.InputStreamReader(defaults, StandardCharsets.UTF_8));
+                    saveRewardsFile(replacement, file);
+                }
                 plugin.getLogger().info("Zaktualizowano domyślną pulę nagród skrzynek. Kopia poprzedniego pliku: "
                         + backup.getName());
             }
@@ -131,81 +172,40 @@ public final class CrateSystem implements Listener {
 
     private void balanceExistingRewards() {
         File file = new File(plugin.getDataFolder(), "rewards.yml");
-        File marker = new File(plugin.getDataFolder(), "rewards-validation-v3.done");
-
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        if (!hasValidRewardPool(yaml)) {
-            File backup = new File(plugin.getDataFolder(), "rewards.yml.corrupt.bak");
-            if (backup.exists()) backup = new File(plugin.getDataFolder(),
-                    "rewards.yml.corrupt-" + System.currentTimeMillis() + ".bak");
-
-            try {
-                if (file.exists()) Files.copy(file.toPath(), backup.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
-                plugin.saveResource("rewards.yml", true);
-                yaml = YamlConfiguration.loadConfiguration(file);
-                if (!hasValidRewardPool(yaml)) {
-                    plugin.getLogger().severe("Domyślny rewards.yml również jest nieprawidłowy. System skrzynek pozostaje wyłączony.");
-                    return;
-                }
-                plugin.getLogger().warning("Wykryto uszkodzony rewards.yml. Zapisano kopię jako "
-                        + backup.getName() + " i przywrócono domyślną pulę nagród.");
-            } catch (java.io.IOException | IllegalArgumentException ex) {
-                plugin.getLogger().severe("Nie udało się zabezpieczyć lub przywrócić rewards.yml: " + ex.getMessage());
+        File marker = new File(plugin.getDataFolder(), "crate-odds-v7.done");
+        if (marker.exists()) return;
+        try {
+            YamlConfiguration yaml = readRewardsFile(file);
+            if (yaml.getMapList("rewards").isEmpty()) {
+                plugin.getLogger().severe("Nieprawidłowa lub pusta lista rewards w rewards.yml. Zachowano plik; skrzynie nie pobiorą opłaty.");
                 return;
             }
-        }
-
-        File oddsMarker = new File(plugin.getDataFolder(), "crate-odds-v7.done");
-        if (!oddsMarker.exists()) {
-            // Nowe wagi stosujemy wyłącznie do niezmodyfikowanego pliku domyślnego.
-            // Konfiguracje administratorów zachowują własne wagi i proporcje.
+            // Only a byte-for-byte known default is eligible for a probability migration.
             if (isCurrentDefaultRewards(file)) {
-            Map<String, Integer> tierTotals = Map.of(
-                    "COMMON", 6000,
-                    "UNCOMMON", 2500,
-                    "RARE", 1000,
-                    "EPIC", 400,
-                    "LEGENDARY", 100
-            );
-            Map<String, Integer> tierCounts = new HashMap<>();
-            Map<String, Integer> tierIndexes = new HashMap<>();
-            for (Map<?, ?> row : yaml.getMapList("rewards")) {
-                Object tierValue = row.get("tier");
-                String tier = (tierValue == null ? "COMMON" : String.valueOf(tierValue)).toUpperCase(Locale.ROOT);
-                if (!tierTotals.containsKey(tier)) tier = "COMMON";
-                tierCounts.merge(tier, 1, Integer::sum);
+                rebalanceDefaultWeights(yaml);
+                saveRewardsFile(yaml, file);
             }
-
-            for (int i = 0; i < yaml.getMapList("rewards").size(); i++) {
-                String base = "rewards." + i + ".";
-                String tier = yaml.getString(base + "tier", "COMMON").toUpperCase(Locale.ROOT);
-                if (!tierTotals.containsKey(tier)) tier = "COMMON";
-                int count = tierCounts.getOrDefault(tier, 1);
-                int index = tierIndexes.merge(tier, 1, Integer::sum) - 1;
-                int target = tierTotals.get(tier);
-                int weight = target / count + (index < target % count ? 1 : 0);
-                yaml.set(base + "weight", weight);
-            }
-            try {
-                yaml.save(file);
-            } catch (java.io.IOException ex) {
-                plugin.getLogger().warning("Nie udało się zapisać nowych szans nagród: " + ex.getMessage());
-            }
-            }
-            try {
-                oddsMarker.createNewFile();
-            } catch (java.io.IOException ex) {
-                plugin.getLogger().warning("Nie udało się zapisać znacznika migracji szans nagród: " + ex.getMessage());
-            }
+            marker.createNewFile();
+        } catch (IOException | InvalidConfigurationException ex) {
+            plugin.getLogger().severe("Nie można odczytać rewards.yml. Zachowano plik bez podmiany: " + ex.getMessage());
         }
+    }
 
-        if (!marker.exists()) {
-            try {
-                marker.createNewFile();
-            } catch (java.io.IOException ex) {
-                plugin.getLogger().warning("Nie udało się zapisać znacznika walidacji nagród: " + ex.getMessage());
-            }
+    static void rebalanceDefaultWeights(YamlConfiguration yaml) {
+        Map<String, Integer> totals = Map.of("COMMON", 6000, "UNCOMMON", 2500, "RARE", 1000, "EPIC", 400, "LEGENDARY", 100);
+        Map<String, Integer> counts = new HashMap<>();
+        Map<String, Integer> indexes = new HashMap<>();
+        List<Map<String, Object>> rows = copyRewardRows(yaml);
+        for (Map<String, Object> row : rows) counts.merge(String.valueOf(row.getOrDefault("tier", "COMMON")).toUpperCase(Locale.ROOT), 1, Integer::sum);
+        for (Map<String, Object> row : rows) {
+            String tier = String.valueOf(row.getOrDefault("tier", "COMMON")).toUpperCase(Locale.ROOT);
+            if (!totals.containsKey(tier)) throw new IllegalArgumentException("Nieznana rzadkość: " + tier);
+            int count = counts.get(tier);
+            int index = indexes.merge(tier, 1, Integer::sum) - 1;
+            int target = totals.get(tier);
+            row.put("weight", target / count + (index < target % count ? 1 : 0));
         }
+        yaml.set("rewards", rows);
     }
 
     private boolean isCurrentDefaultRewards(File file) {
@@ -221,47 +221,33 @@ public final class CrateSystem implements Listener {
         }
     }
 
-    private boolean hasValidRewardPool(YamlConfiguration yaml) {
-        List<Map<?, ?>> rows = yaml.getMapList("rewards");
-        if (rows.isEmpty()) return false;
-
-        int validRewards = 0;
-        long totalWeight = 0;
-        for (Map<?, ?> row : rows) {
-            try {
-                Object materialValue = row.get("material");
-                Object amountValue = row.get("amount");
-                Object weightValue = row.get("weight");
-                if (materialValue == null || amountValue == null || weightValue == null) continue;
-                Material material = Material.matchMaterial(String.valueOf(materialValue).trim());
-                int amount = Integer.parseInt(String.valueOf(amountValue));
-                int weight = Integer.parseInt(String.valueOf(weightValue));
-                if (material == null || !material.isItem() || amount <= 0 || weight <= 0) continue;
-                validRewards++;
-                totalWeight += weight;
-            } catch (RuntimeException ignored) {
-                // Pojedynczy błędny wpis nie unieważnia całej puli.
-            }
-        }
-        return validRewards > 0 && totalWeight > 0;
+    public void close() {
+        // Paid outcomes are already in SQLite; never reroll or refund a revealed reward on disconnect.
+        opening.values().forEach(BukkitTask::cancel);
+        opening.clear();
     }
 
-    public void close() {
-        // Jeśli serwer wyłącza plugin w trakcie animacji, gracz nie może stracić opłaty.
-        for (Map.Entry<UUID, BukkitTask> entry : opening.entrySet()) {
-            entry.getValue().cancel();
-            Integer cost = openingCosts.get(entry.getKey());
-            if (cost != null) refund(entry.getKey(), cost);
-        }
-        opening.clear();
-        openingCosts.clear();
+    @EventHandler public void onQuit(PlayerQuitEvent event) {
+        BukkitTask task = opening.remove(event.getPlayer().getUniqueId());
+        if (task != null) task.cancel();
+    }
+
+    @EventHandler public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (event.getPlayer().isOnline()) deliverPending(event.getPlayer());
+        }, 1L);
+    }
+
+    public boolean reloadRewards() {
+        rewardCache = null;
+        return !loadRewards().isEmpty();
     }
 
     public int getStars(UUID uuid) {
         if (db == null) return 0;
         try (PreparedStatement q = db.prepareStatement("SELECT stars FROM dq_wallet WHERE uuid=?")) {
             q.setString(1, uuid.toString());
-            try (ResultSet r = q.executeQuery()) { return r.next() ? r.getInt(1) : 0; }
+            try (ResultSet r = q.executeQuery()) { return r.next() ? (int) Math.max(0L, Math.min(Integer.MAX_VALUE, r.getLong(1))) : 0; }
         } catch (SQLException ex) {
             plugin.getLogger().warning("Błąd odczytu gwiazdek: " + ex.getMessage());
             return 0;
@@ -269,17 +255,22 @@ public final class CrateSystem implements Listener {
     }
 
     public void awardStars(Player player, int amount) {
-        if (db == null || amount <= 0) return;
+        if (!creditStars(player.getUniqueId(), amount)) return;
+        player.sendMessage(ChatColor.GOLD + "★ " + ChatColor.YELLOW + "+" + amount
+                + " gwiazdek! " + ChatColor.GRAY + "Saldo: " + ChatColor.WHITE + getStars(player.getUniqueId()) + " ★");
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+    }
+
+    boolean creditStars(UUID player, int amount) {
+        if (db == null || amount <= 0) return false;
         try (PreparedStatement st = db.prepareStatement(
-                "INSERT INTO dq_wallet(uuid,stars) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET stars=stars+excluded.stars")) {
-            st.setString(1, player.getUniqueId().toString());
+                "INSERT INTO dq_wallet(uuid,stars) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET stars=MIN(2147483647,stars+excluded.stars)")) {
+            st.setString(1, player.toString());
             st.setInt(2, amount);
-            st.executeUpdate();
-            player.sendMessage(ChatColor.GOLD + "★ " + ChatColor.YELLOW + "+" + amount
-                    + " gwiazdek! " + ChatColor.GRAY + "Saldo: " + ChatColor.WHITE + getStars(player.getUniqueId()) + " ★");
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+            return st.executeUpdate() == 1;
         } catch (SQLException ex) {
             plugin.getLogger().warning("Błąd przyznawania gwiazdek: " + ex.getMessage());
+            return false;
         }
     }
 
@@ -323,12 +314,31 @@ public final class CrateSystem implements Listener {
                 + ChatColor.GRAY + " | Skrzynia premium: " + ChatColor.LIGHT_PURPLE + "20 ★");
     }
 
+    private static final class CrateMenu implements InventoryHolder {
+        final UUID owner;
+        final boolean rolling;
+        Inventory inventory;
+        CrateMenu(UUID owner, boolean rolling) { this.owner = owner; this.rolling = rolling; }
+        @Override public Inventory getInventory() { return inventory; }
+    }
+
+    private Inventory createMenu(Player player, boolean rolling) {
+        CrateMenu menu = new CrateMenu(player.getUniqueId(), rolling);
+        menu.inventory = Bukkit.createInventory(menu, rolling ? 54 : 27, TITLE);
+        return menu.inventory;
+    }
+
     public void open(Player player) {
-        if (db == null) {
+        if (purchases == null) {
             player.sendMessage(ChatColor.RED + "System skrzynek jest chwilowo niedostępny.");
             return;
         }
-        Inventory inv = Bukkit.createInventory(null, 27, TITLE);
+        if (opening.containsKey(player.getUniqueId())) {
+            player.sendMessage(ChatColor.YELLOW + "Losowanie już trwa. Nagroda zostanie zachowana również po wylogowaniu.");
+            return;
+        }
+        deliverPending(player);
+        Inventory inv = createMenu(player, false);
         ItemStack dark = item(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of());
         ItemStack gold = item(Material.YELLOW_STAINED_GLASS_PANE, " ", List.of());
         ItemStack green = item(Material.LIME_STAINED_GLASS_PANE, " ", List.of());
@@ -354,56 +364,56 @@ public final class CrateSystem implements Listener {
     }
 
     @EventHandler public void onClick(InventoryClickEvent event) {
-        if (!TITLE.equals(event.getView().getTitle())) return;
+        if (!(event.getView().getTopInventory().getHolder() instanceof CrateMenu menu)) return;
         event.setCancelled(true);
-        if (!(event.getWhoClicked() instanceof Player player)) return;
-        if (opening.containsKey(player.getUniqueId())) return;
-        // Podczas animacji używamy osobnego, 6-rzędowego GUI. Kliknięcia
-        // w nim są blokowane, a wybór skrzyni jest możliwy tylko w menu 3-rzędowym.
-        if (event.getView().getTopInventory().getSize() != 27) return;
+        if (!(event.getWhoClicked() instanceof Player player) || !menu.owner.equals(player.getUniqueId())) return;
+        if (menu.rolling || opening.containsKey(player.getUniqueId())) return;
         int slot = event.getRawSlot();
         if (slot != 11 && slot != 15) return;
-        boolean basic = slot == 11;
-        int cost = basic ? BASIC_COST : PREMIUM_COST;
-        List<Reward> availableRewards = rewardsForCrate(basic);
-        if (availableRewards.isEmpty()) {
-            player.sendMessage(ChatColor.RED + "Pula nagród jest chwilowo niedostępna.");
-            return;
+        if (purchases == null) return;
+        try {
+            if (purchases.find(player.getUniqueId()) != null) { deliverPending(player); return; }
+            boolean basic = slot == 11;
+            int cost = basic ? BASIC_COST : PREMIUM_COST;
+            List<Reward> availableRewards = rewardsForCrate(basic);
+            if (availableRewards.isEmpty()) {
+                player.sendMessage(ChatColor.RED + "Pula nagród jest chwilowo niedostępna.");
+                return;
+            }
+            // Capacity must not reveal/reject an unpaid random outcome: that permits free targeted rerolls.
+            if (!canFitEveryReward(availableRewards, reward -> canFitReward(player, reward))) {
+                player.sendMessage(ChatColor.RED + "Zwolnij miejsce na każdą z możliwych nagród, aby rozpocząć losowanie.");
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.7f);
+                return;
+            }
+            Reward selectedReward = choose(availableRewards);
+            if (!purchases.reserve(player.getUniqueId(), cost, serializeReward(selectedReward))) {
+                player.sendMessage(ChatColor.RED + "Nie masz wystarczająco gwiazdek! Potrzebujesz " + cost + " ★.");
+                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.7f);
+                open(player);
+                return;
+            }
+            beginOpening(player, basic, selectedReward, availableRewards);
+        } catch (SQLException | RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się rozpocząć losowania skrzyni: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Losowanie jest chwilowo niedostępne. Opłacona nagroda pozostaje zapisana do odbioru.");
+            deliverPending(player);
         }
-        Reward selectedReward = choose(availableRewards);
-        if (!canFitReward(player, selectedReward)) {
-            player.sendMessage(ChatColor.RED + "Zwolnij miejsce w ekwipunku, aby rozpocząć losowanie.");
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.7f);
-            return;
-        }
-        if (!spend(player.getUniqueId(), cost)) {
-            player.sendMessage(ChatColor.RED + "Nie masz wystarczająco gwiazdek! Potrzebujesz " + cost + " ★.");
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.7f);
-            open(player);
-            return;
-        }
-        beginOpening(player, cost, basic, selectedReward);
+    }
+
+    static <T> boolean canFitEveryReward(List<T> rewards, java.util.function.Predicate<T> canFit) {
+        return !rewards.isEmpty() && rewards.stream().allMatch(canFit);
     }
 
     @EventHandler public void onDrag(InventoryDragEvent event) {
-        if (TITLE.equals(event.getView().getTitle())) event.setCancelled(true);
-    }
-
-    private boolean spend(UUID uuid, int amount) {
-        if (db == null) return false;
-        try (PreparedStatement st = db.prepareStatement("UPDATE dq_wallet SET stars=stars-? WHERE uuid=? AND stars>=?")) {
-            st.setInt(1, amount);
-            st.setString(2, uuid.toString());
-            st.setInt(3, amount);
-            return st.executeUpdate() == 1;
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Błąd pobierania gwiazdek: " + ex.getMessage());
-            return false;
-        }
+        if (event.getView().getTopInventory().getHolder() instanceof CrateMenu) event.setCancelled(true);
     }
 
     private List<Reward> rewardsForCrate(boolean basic) {
-        List<Reward> rewards = loadRewards();
+        return rewardsForCrate(loadRewards(), basic);
+    }
+
+    static List<Reward> rewardsForCrate(List<Reward> rewards, boolean basic) {
         if (!basic) return rewards;
         List<Reward> basicRewards = new ArrayList<>();
         for (Reward original : rewards) {
@@ -412,12 +422,13 @@ public final class CrateSystem implements Listener {
             if (original.material == Material.SHULKER_SHELL) continue;
             Reward reduced = new Reward();
             reduced.material = original.material;
-            reduced.amount = Math.max(1, (original.amount + 1) / 2);
+            reduced.amount = (int) Math.max(1L, (original.amount + 1L) / 2L);
             reduced.weight = original.weight;
             reduced.tier = original.tier;
             reduced.name = original.name;
             reduced.lore = original.lore;
             reduced.enchants = original.enchants;
+            reduced.contents = new LinkedHashMap<>(original.contents);
             basicRewards.add(reduced);
         }
         return basicRewards;
@@ -453,15 +464,7 @@ public final class CrateSystem implements Listener {
         return overflow.isEmpty();
     }
 
-    private void beginOpening(Player player, int cost, boolean basic, Reward won) {
-        List<Reward> rewards = rewardsForCrate(basic);
-        if (rewards.isEmpty()) {
-            awardStars(player, cost);
-            player.sendMessage(ChatColor.RED + "Pula nagród jest nieprawidłowa lub pusta. Gwiazdki zwrócono; administrator powinien sprawdzić rewards.yml.");
-            open(player);
-            return;
-        }
-
+    private void beginOpening(Player player, boolean basic, Reward won, List<Reward> rewards) {
         // CS-style roulette: a strip of rewards moves from right to left.
         // The winning reward is fixed before the animation and stops under the center marker.
         final int winnerIndex = 48;
@@ -470,7 +473,7 @@ public final class CrateSystem implements Listener {
         for (int i = 0; i <= winnerIndex + 4; i++) strip.add(choose(rewards));
         strip.set(winnerIndex, won);
 
-        Inventory inv = Bukkit.createInventory(null, 54, TITLE);
+        Inventory inv = createMenu(player, true);
         player.openInventory(inv);
         player.sendMessage(ChatColor.LIGHT_PURPLE + "★ " + (basic ? "Skrzynia zwykła" : "Skrzynia premium") + " ruszyła! Obserwuj środek...");
         player.playSound(player.getLocation(), Sound.BLOCK_CHEST_OPEN, 1f, 0.8f);
@@ -502,11 +505,19 @@ public final class CrateSystem implements Listener {
             int ticksUntilMove = 0;
 
             @Override public void run() {
+                try { advance(); }
+                catch (RuntimeException ex) {
+                    cancel();
+                    opening.remove(player.getUniqueId());
+                    plugin.getLogger().warning("Przerwano animację skrzyni; wygrana pozostaje zapisana: " + ex.getMessage());
+                    if (player.isOnline()) deliverPending(player);
+                }
+            }
+
+            private void advance() {
                 if (!player.isOnline()) {
                     cancel();
                     opening.remove(player.getUniqueId());
-                    openingCosts.remove(player.getUniqueId());
-                    refund(player.getUniqueId(), cost);
                     return;
                 }
                 if (ticksUntilMove > 0) {
@@ -526,10 +537,14 @@ public final class CrateSystem implements Listener {
                 if (offset >= finalOffset + 1) {
                     cancel();
                     opening.remove(player.getUniqueId());
-                    openingCosts.remove(player.getUniqueId());
                     inv.setItem(22, rewardItem(won, false));
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1f, 1.6f);
-                    deliver(player, won);
+                    if (deliverPending(player)) {
+                        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                            if (player.isOnline() && player.getOpenInventory().getTopInventory() == inv
+                                    && !opening.containsKey(player.getUniqueId())) open(player);
+                        }, 50L);
+                    }
                     return;
                 }
 
@@ -539,62 +554,76 @@ public final class CrateSystem implements Listener {
             }
         }.runTaskTimer(plugin, 1L, 1L);
         opening.put(player.getUniqueId(), task);
-        openingCosts.put(player.getUniqueId(), cost);
     }
 
     private List<Reward> loadRewards() {
         if (rewardCache != null) return rewardCache;
-
-        // Plik może zostać zmieniony lub uszkodzony już po starcie serwera.
-        // Sprawdzamy go ponownie przed pierwszym losowaniem i odtwarzamy zasób z JAR-a.
-        balanceExistingRewards();
-
         File file = new File(plugin.getDataFolder(), "rewards.yml");
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         List<Reward> result = new ArrayList<>();
-        int rowNumber = 0;
-        for (Map<?, ?> row : yaml.getMapList("rewards")) {
-            rowNumber++;
-            try {
-                Reward reward = new Reward();
-                Object materialValue = row.get("material");
-                if (materialValue == null) throw new IllegalArgumentException("brak material");
-                reward.material = Material.matchMaterial(String.valueOf(materialValue).trim());
-                if (reward.material == null || !reward.material.isItem())
-                    throw new IllegalArgumentException("nieznany lub niedozwolony material: " + materialValue);
-                reward.amount = Integer.parseInt(String.valueOf(value(row, "amount", 1)));
-                reward.weight = Integer.parseInt(String.valueOf(value(row, "weight", 1)));
-                if (reward.amount <= 0) throw new IllegalArgumentException("amount musi być większe od zera");
-                if (reward.weight <= 0) throw new IllegalArgumentException("weight musi być większe od zera");
-                reward.tier = String.valueOf(value(row, "tier", "COMMON")).toUpperCase(Locale.ROOT);
-                reward.name = color(String.valueOf(value(row, "name", pretty(reward.material.name()))));
-                Object loreValue = row.get("lore");
-                reward.lore = new ArrayList<>();
-                if (loreValue instanceof List<?> lines) for (Object line : lines) reward.lore.add(color(String.valueOf(line)));
-                reward.enchants = new LinkedHashMap<>();
-                Object enchValue = row.get("enchants");
-                if (enchValue instanceof Map<?,?> enchants) for (Map.Entry<?,?> entry : enchants.entrySet())
-                    reward.enchants.put(String.valueOf(entry.getKey()), Integer.parseInt(String.valueOf(entry.getValue())));
-                Object contentsValue = row.get("contents");
-                if (contentsValue instanceof Map<?,?> contents) {
-                    for (Map.Entry<?,?> entry : contents.entrySet()) {
-                        Material contentMaterial = Material.matchMaterial(String.valueOf(entry.getKey()).trim());
-                        int contentAmount = Integer.parseInt(String.valueOf(entry.getValue()));
-                        if (contentMaterial == null || !contentMaterial.isItem() || contentAmount <= 0) {
-                            throw new IllegalArgumentException("nieprawidłowa zawartość shulker boxa: " + entry.getKey());
-                        }
-                        reward.contents.put(contentMaterial.name(), contentAmount);
-                    }
+        try {
+            YamlConfiguration yaml = readRewardsFile(file);
+            List<Map<?, ?>> rows = yaml.getMapList("rewards");
+            Object raw = yaml.get("rewards");
+            if (!(raw instanceof List<?> list) || list.size() != rows.size() || rows.isEmpty())
+                throw new IllegalArgumentException("brak poprawnej listy rewards");
+            int rowNumber = 0;
+            for (Map<?, ?> row : rows) {
+                rowNumber++;
+                try {
+                    Reward reward = parseReward(row);
+                    rewardItem(reward, false); // Validate custom enchants and complete shulker contents before charging.
+                    result.add(reward);
+                } catch (RuntimeException ex) {
+                    throw new IllegalArgumentException("wpis #" + rowNumber + ": " + ex.getMessage(), ex);
                 }
-                result.add(reward);
-            } catch (Exception ex) {
-                plugin.getLogger().warning("Pominięto rewards.yml, wpis #" + rowNumber + ": " + ex.getMessage());
             }
+            plugin.getLogger().info("Wczytano " + result.size() + " poprawnych pozycji nagród do skrzynki.");
+        } catch (IOException | InvalidConfigurationException | RuntimeException ex) {
+            // Never replace an administrator's file, silently delete invalid rows or alter relative odds.
+            result.clear();
+            plugin.getLogger().severe("Nieprawidłowy rewards.yml; plik zachowano, gwiazdki nie zostaną pobrane: " + ex.getMessage());
         }
-        if (result.isEmpty()) plugin.getLogger().severe("Nie wczytano żadnej poprawnej nagrody z rewards.yml. Sprawdź wpisy rewards (material, amount, weight); gwiazdki nie zostaną pobrane.");
-        else plugin.getLogger().info("Wczytano "+result.size()+" poprawnych pozycji nagród do skrzynki.");
         rewardCache = List.copyOf(result);
         return rewardCache;
+    }
+
+    private Reward parseReward(Map<?, ?> row) {
+        Reward reward = new Reward();
+        Object materialValue = row.get("material");
+        if (materialValue == null) throw new IllegalArgumentException("brak material");
+        reward.material = Material.matchMaterial(String.valueOf(materialValue).trim());
+        if (reward.material == null || !reward.material.isItem()) throw new IllegalArgumentException("nieprawidłowy material: " + materialValue);
+        reward.amount = Integer.parseInt(String.valueOf(value(row, "amount", 1)));
+        reward.weight = Integer.parseInt(String.valueOf(value(row, "weight", 1)));
+        if (reward.amount <= 0 || reward.weight <= 0) throw new IllegalArgumentException("amount i weight muszą być większe od zera");
+        reward.tier = String.valueOf(value(row, "tier", "COMMON")).toUpperCase(Locale.ROOT);
+        if (!Set.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY").contains(reward.tier))
+            throw new IllegalArgumentException("nieznana rzadkość: " + reward.tier);
+        reward.name = color(String.valueOf(value(row, "name", pretty(reward.material.name()))));
+        reward.lore = new ArrayList<>();
+        if (row.get("lore") instanceof List<?> lines) for (Object line : lines) reward.lore.add(color(String.valueOf(line)));
+        reward.enchants = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : configurationMap(row.get("enchants")).entrySet()) {
+            String key = String.valueOf(entry.getKey()).toLowerCase(Locale.ROOT);
+            int level = Integer.parseInt(String.valueOf(entry.getValue()));
+            if (level <= 0) throw new IllegalArgumentException("poziom zaklęcia musi być większy od zera: " + key);
+            reward.enchants.put(key, level);
+        }
+        for (Map.Entry<?, ?> entry : configurationMap(row.get("contents")).entrySet()) {
+            Material material = Material.matchMaterial(String.valueOf(entry.getKey()).trim());
+            int amount = Integer.parseInt(String.valueOf(entry.getValue()));
+            if (material == null || !material.isItem() || amount <= 0)
+                throw new IllegalArgumentException("nieprawidłowa zawartość shulkera: " + entry.getKey());
+            reward.contents.put(material.name(), amount);
+        }
+        return reward;
+    }
+
+    private static Map<?, ?> configurationMap(Object value) {
+        if (value == null) return Map.of();
+        if (value instanceof Map<?, ?> map) return map;
+        if (value instanceof org.bukkit.configuration.ConfigurationSection section) return section.getValues(false);
+        throw new IllegalArgumentException("enchants i contents muszą być mapami");
     }
 
     private String chanceForTier(List<Reward> rewards, String tier) {
@@ -618,10 +647,48 @@ public final class CrateSystem implements Listener {
         return rewards.get(rewards.size() - 1);
     }
 
-    private void deliver(Player player, Reward reward) {
-        ItemStack won = rewardItem(reward, false);
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(won);
-        overflow.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+    private boolean deliverPending(Player player) {
+        if (purchases == null || opening.containsKey(player.getUniqueId())) return false;
+        try {
+            CratePurchaseStore.Purchase purchase = purchases.find(player.getUniqueId());
+            if (purchase == null) return false;
+            YamlConfiguration yaml = new YamlConfiguration();
+            yaml.loadFromString(purchase.reward());
+            Reward reward = parseReward(yaml.getValues(false));
+            if (!canFitReward(player, reward)) {
+                player.sendMessage(ChatColor.YELLOW + "Wygrana ze skrzyni czeka. Zwolnij miejsce i otwórz menu skrzynek, aby ją odebrać.");
+                return false;
+            }
+            ItemStack won = rewardItem(reward, false);
+            ItemStack[] before = cloneStorage(player.getInventory().getStorageContents());
+            if (!purchases.complete(player.getUniqueId(), purchase.reward(), "LEGENDARY".equals(reward.tier), () -> {
+                if (!player.getInventory().addItem(won).isEmpty()) throw new IllegalStateException("Ekwipunek nie pomieścił nagrody");
+            }, () -> player.getInventory().setStorageContents(before))) return false;
+            try { announceReward(player, reward); }
+            catch (RuntimeException ex) { plugin.getLogger().warning("Nagroda została wydana, ale nie odtworzono efektu: " + ex.getMessage()); }
+            return true;
+        } catch (SQLException | InvalidConfigurationException | RuntimeException ex) {
+            plugin.getLogger().warning("Nie udało się odebrać zapisanej nagrody ze skrzyni: " + ex.getMessage());
+            player.sendMessage(ChatColor.RED + "Nie udało się odebrać nagrody. Opłacona wygrana pozostaje zapisana; spróbuj ponownie.");
+            return false;
+        }
+    }
+
+    private static ItemStack[] cloneStorage(ItemStack[] contents) {
+        ItemStack[] copy = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) copy[i] = contents[i] == null ? null : contents[i].clone();
+        return copy;
+    }
+
+    static String serializeReward(Reward reward) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("material", reward.material.name()); yaml.set("amount", reward.amount);
+        yaml.set("weight", reward.weight); yaml.set("tier", reward.tier); yaml.set("name", reward.name);
+        yaml.set("lore", reward.lore); yaml.set("enchants", reward.enchants); yaml.set("contents", reward.contents);
+        return yaml.saveToString();
+    }
+
+    private void announceReward(Player player, Reward reward) {
         ChatColor tierColor = tierColor(reward.tier);
         player.sendMessage(ChatColor.GOLD + "━━━━━━━━━━━━━━━━━━━━━━━━");
         player.sendMessage(ChatColor.GOLD + "★ " + tierColor + "WYLOSOWANO: " + reward.name
@@ -638,30 +705,6 @@ public final class CrateSystem implements Listener {
         } else if (reward.tier.equals("EPIC")) {
             player.getWorld().spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1, 0), 25, 0.5, 0.7, 0.5, 0.08);
         }
-        updateStats(player.getUniqueId(), reward.tier.equals("LEGENDARY"));
-        Bukkit.getScheduler().runTaskLater(plugin, () -> { if (player.isOnline()) open(player); }, 50L);
-    }
-
-    private void refund(UUID uuid, int amount) {
-        if (db == null) return;
-        try (PreparedStatement st = db.prepareStatement(
-                "INSERT INTO dq_wallet(uuid,stars) VALUES(?,?) ON CONFLICT(uuid) DO UPDATE SET stars=stars+excluded.stars")) {
-            st.setString(1, uuid.toString());
-            st.setInt(2, amount);
-            st.executeUpdate();
-        } catch (SQLException ex) {
-            plugin.getLogger().warning("Nie udało się zwrócić gwiazdek: " + ex.getMessage());
-        }
-    }
-
-    private void updateStats(UUID uuid, boolean legendary) {
-        if (db == null) return;
-        try (PreparedStatement st = db.prepareStatement(
-                "INSERT INTO dq_crate_stats(uuid,opened,legendary) VALUES(?,1,?) ON CONFLICT(uuid) DO UPDATE SET opened=opened+1,legendary=legendary+excluded.legendary")) {
-            st.setString(1, uuid.toString());
-            st.setInt(2, legendary ? 1 : 0);
-            st.executeUpdate();
-        } catch (SQLException ex) { plugin.getLogger().warning("Błąd statystyk skrzynek: " + ex.getMessage()); }
     }
 
     private ItemStack rewardItem(Reward reward, boolean rolling) {
@@ -669,16 +712,13 @@ public final class CrateSystem implements Listener {
         ItemMeta meta = stack.getItemMeta();
         if (meta == null) return stack;
 
-        if (!reward.contents.isEmpty() && meta instanceof BlockStateMeta blockMeta
-                && blockMeta.getBlockState() instanceof ShulkerBox shulker) {
+        if (!reward.contents.isEmpty()) {
+            if (!(meta instanceof BlockStateMeta blockMeta) || !(blockMeta.getBlockState() instanceof ShulkerBox shulker))
+                throw new IllegalArgumentException("contents wymaga nagrody będącej shulker boxem");
             for (Map.Entry<String, Integer> entry : reward.contents.entrySet()) {
                 Material material = Material.matchMaterial(entry.getKey());
-                if (material == null) continue;
-                Map<Integer, ItemStack> overflow = shulker.getInventory().addItem(
-                        new ItemStack(material, entry.getValue()));
-                if (!overflow.isEmpty()) {
-                    plugin.getLogger().warning("Nie zmieściła się cała zawartość nagrody SHULKER_BOX: " + entry.getKey());
-                }
+                if (material == null || !shulker.getInventory().addItem(new ItemStack(material, entry.getValue())).isEmpty())
+                    throw new IllegalArgumentException("Nie mieści się zawartość shulkera: " + entry.getKey());
             }
             blockMeta.setBlockState(shulker);
             meta = blockMeta;
@@ -686,7 +726,7 @@ public final class CrateSystem implements Listener {
 
         boolean specialReward = !reward.enchants.isEmpty()
                 || reward.material == Material.ELYTRA
-                || reward.material == Material.SHULKER_BOX
+                || reward.material == Material.SHULKER_BOX || !reward.contents.isEmpty()
                 || reward.material == Material.SPAWNER;
         // Zwykłe materiały kończą losowanie jako czyste przedmioty vanilla,
         // dzięki czemu stackują się z identycznymi przedmiotami gracza.
@@ -702,7 +742,9 @@ public final class CrateSystem implements Listener {
         if (!reward.enchants.isEmpty()) {
             for (Map.Entry<String,Integer> enchant : reward.enchants.entrySet()) {
                 Enchantment type = Enchantment.getByKey(NamespacedKey.minecraft(enchant.getKey().toLowerCase(Locale.ROOT)));
-                if (type != null) meta.addEnchant(type, enchant.getValue(), true);
+                if (type == null) throw new IllegalArgumentException("Nieznane zaklęcie: " + enchant.getKey());
+                if (meta instanceof EnchantmentStorageMeta book) book.addStoredEnchant(type, enchant.getValue(), true);
+                else meta.addEnchant(type, enchant.getValue(), true);
             }
         }
         stack.setItemMeta(meta);
