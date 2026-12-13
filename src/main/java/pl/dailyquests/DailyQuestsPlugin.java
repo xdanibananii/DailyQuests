@@ -1725,8 +1725,21 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 || name.endsWith("_STEM") || name.endsWith("_HYPHAE");
     }
 
-    @EventHandler public void onWoodPlace(BlockPlaceEvent event) {
-        if (event.isCancelled() || !isWoodLog(event.getBlockPlaced().getType())) return;
+    private boolean isProtectedMiningBlock(Material material) {
+        String name = material.name();
+        return isWoodLog(material) || name.endsWith("_ORE")
+                || name.equals("ANCIENT_DEBRIS") || name.equals("STONE")
+                || name.equals("DEEPSLATE") || name.equals("NETHERRACK")
+                || name.equals("END_STONE") || name.equals("OBSIDIAN")
+                || name.equals("CRYING_OBSIDIAN") || name.equals("COBBLESTONE")
+                || name.equals("COBBLED_DEEPSLATE") || name.equals("BLACKSTONE")
+                || name.equals("BASALT") || name.equals("TUFF")
+                || name.equals("GRANITE") || name.equals("DIORITE") || name.equals("ANDESITE");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onWoodPlace(BlockPlaceEvent event) {
+        if (event.isCancelled() || !isProtectedMiningBlock(event.getBlockPlaced().getType())) return;
         Location location = event.getBlockPlaced().getLocation();
         try (PreparedStatement statement = db.prepareStatement(
                 "INSERT OR REPLACE INTO placed_wood_blocks(world,x,y,z,material) VALUES(?,?,?,?,?)")) {
@@ -1737,7 +1750,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             statement.setString(5, event.getBlockPlaced().getType().name());
             statement.executeUpdate();
         } catch (SQLException ex) {
-            getLogger().warning("Nie udało się zapisać postawionego pnia: " + ex.getMessage());
+            getLogger().warning("Nie udało się zapisać postawionego bloku: " + ex.getMessage());
         }
     }
 
@@ -1765,7 +1778,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
             return storedMaterial.equals(brokenType.name());
         } catch (SQLException ex) {
-            getLogger().warning("Nie udało się sprawdzić postawionego pnia: " + ex.getMessage());
+            getLogger().warning("Nie udało się sprawdzić postawionego bloku: " + ex.getMessage());
             // Fail closed: do not award progress when the anti-exploit check fails.
             return true;
         }
@@ -1880,7 +1893,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void onBreak(BlockBreakEvent e){
         if(e.isCancelled() || e.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL)return;
         Material brokenType = e.getBlock().getType();
-        if (isWoodLog(brokenType) && consumePlacedWoodMarker(e.getBlock().getLocation(), brokenType)) return;
+        if (isProtectedMiningBlock(brokenType) && consumePlacedWoodMarker(e.getBlock().getLocation(), brokenType)) return;
         // Harvest quests explicitly ask for mature crops; immature plants do not count.
         if (!isMatureHarvestCrop(e.getBlock())) return;
         String type=normalizedBlockType(brokenType);
