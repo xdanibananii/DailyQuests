@@ -1585,6 +1585,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BREAK" -> "Zniszcz / wydobądź";
             case "KILL" -> "Pokonaj";
             case "CRAFT" -> "Wytwórz";
+            case "PLACE" -> "Postaw";
+            case "PLANT" -> "Posadź";
+            case "SMELT" -> "Przetop";
             case "FISH" -> "Złów";
             case "WALK" -> "Przejdź";
             case "SWIM" -> "Przepłyń";
@@ -1616,6 +1619,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Material fallback = switch (t.type) {
             case "BREAK" -> Material.IRON_PICKAXE;
             case "CRAFT" -> Material.CRAFTING_TABLE;
+            case "PLACE" -> Material.BRICKS;
+            case "PLANT" -> Material.WHEAT_SEEDS;
+            case "SMELT" -> Material.FURNACE;
             case "EAT" -> Material.COOKED_BEEF;
             case "ENCHANT" -> Material.ENCHANTING_TABLE;
             case "BREED" -> Material.WHEAT;
@@ -1741,6 +1747,20 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return crop.getAge() >= crop.getMaximumAge();
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestBlockPlace(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() != org.bukkit.GameMode.SURVIVAL) return;
+        String material = event.getBlockPlaced().getType().name();
+        for (Task task : ensureTasks(player)) {
+            updateEvent(player, task, "PLACE", material, 1);
+            if (material.equals("WHEAT") || material.equals("CARROTS") || material.equals("POTATOES")
+                    || material.equals("BEETROOTS") || material.equals("NETHER_WART")) {
+                updateEvent(player, task, "PLANT", material, 1);
+            }
+        }
+    }
+
     @EventHandler public void onBreak(BlockBreakEvent e){
         if(e.isCancelled())return;
         Material brokenType = e.getBlock().getType();
@@ -1808,6 +1828,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     @EventHandler
     public void onFurnaceExtract(FurnaceExtractEvent event) {
         updateCraftProgress(event.getPlayer(), event.getItemType(), event.getItemAmount());
+        if (event.getPlayer().getGameMode() == org.bukkit.GameMode.SURVIVAL) {
+            for (Task task : ensureTasks(event.getPlayer())) updateEvent(event.getPlayer(), task, "SMELT", event.getItemType().name(), event.getItemAmount());
+        }
     }
 
     @EventHandler
