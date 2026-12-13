@@ -1585,6 +1585,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             case "BREAK" -> "Zniszcz / wydobądź";
             case "KILL" -> "Pokonaj";
             case "CRAFT" -> "Wytwórz";
+            case "BOAT" -> "Przepłyń łodzią";
+            case "GLIDE" -> "Przeleć elytrą";
             case "PLACE" -> "Postaw";
             case "PLANT" -> "Posadź";
             case "SMELT" -> "Przetop";
@@ -1619,6 +1621,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Material fallback = switch (t.type) {
             case "BREAK" -> Material.IRON_PICKAXE;
             case "CRAFT" -> Material.CRAFTING_TABLE;
+            case "BOAT" -> Material.OAK_BOAT;
+            case "GLIDE" -> Material.ELYTRA;
             case "PLACE" -> Material.BRICKS;
             case "PLANT" -> Material.WHEAT_SEEDS;
             case "SMELT" -> Material.FURNACE;
@@ -1938,6 +1942,35 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return world.getEnvironment() == World.Environment.NETHER;
     }
 
+    private final Map<UUID, Double> travelQuestRemainder = new HashMap<>();
+    private final Map<UUID, String> travelQuestMode = new HashMap<>();
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onQuestTravel(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
+        Location from = event.getFrom(), to = event.getTo();
+        String mode = player.isGliding() ? "GLIDE" : player.getVehicle() instanceof org.bukkit.entity.Boat ? "BOAT" : "";
+        if (to == null || from.getWorld() != to.getWorld() || event instanceof PlayerTeleportEvent
+                || player.getGameMode() != org.bukkit.GameMode.SURVIVAL || mode.isEmpty()) {
+            travelQuestRemainder.remove(uuid);
+            travelQuestMode.remove(uuid);
+            return;
+        }
+        if (!mode.equals(travelQuestMode.put(uuid, mode))) travelQuestRemainder.remove(uuid);
+        double segment = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+        if (segment <= 0 || segment > 32) return;
+        double total = travelQuestRemainder.getOrDefault(uuid, 0.0) + segment;
+        int blocks = (int) total;
+        travelQuestRemainder.put(uuid, total - blocks);
+        if (blocks > 0) for (Task task : ensureTasks(player)) updateEvent(player, task, mode, "ANY", blocks);
+    }
+
+    @EventHandler public void onQuestTravelQuit(PlayerQuitEvent event) {
+        travelQuestRemainder.remove(event.getPlayer().getUniqueId());
+        travelQuestMode.remove(event.getPlayer().getUniqueId());
+    }
+
     @EventHandler public void onMove(PlayerMoveEvent e){
         if(e.getTo()==null)return;
         Player player=e.getPlayer();
@@ -1965,7 +1998,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         } else {
             pigRideRemainder.remove(uuid);
         }
-        if(player.isInsideVehicle()||player.isFlying()) {
+        if(player.isInsideVehicle()||player.isFlying()||player.isGliding()) {
             lastWalk.put(uuid,to.clone());
             movementRemainder.remove(uuid);
             return;
