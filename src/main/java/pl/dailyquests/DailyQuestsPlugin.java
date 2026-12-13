@@ -531,10 +531,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         List<Task> baseCandidates = new ArrayList<>();
         List<Task> netherCandidates = new ArrayList<>();
         List<Task> endCandidates = new ArrayList<>();
+        Set<String> recentObjectives = recentObjectiveKeys(assignedToday);
         for (String id : section.getKeys(false)) {
             if (assignedToday.contains(id)) continue;
             Task candidate = loadTask(id);
-            if (candidate == null || !isTaskEnabled(candidate)) continue;
+            if (candidate == null || !isTaskEnabled(candidate) || recentObjectives.contains(objectiveKey(candidate))) continue;
             if (candidate.dimension.equals("NETHER")) {
                 if (netherEnabled) netherCandidates.add(candidate);
             } else if (candidate.dimension.equals("THE_END")) {
@@ -546,6 +547,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Collections.shuffle(baseCandidates);
         Collections.shuffle(netherCandidates);
         Collections.shuffle(endCandidates);
+        for (List<Task> candidates : List.of(baseCandidates, netherCandidates, endCandidates)) {
+            Set<String> unique = new HashSet<>();
+            candidates.removeIf(task -> !unique.add(objectiveKey(task)));
+        }
         base.addAll(selectDailyBaseTasks(baseCandidates, base, requiredBase));
         while (nether.size() < requiredNether && !netherCandidates.isEmpty())
             nether.add(takeDiverseTask(netherCandidates, nether, List.of()));
@@ -576,6 +581,23 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         cache.put(uuid, result);
         cacheDay.put(uuid, day);
         return result;
+    }
+
+    private String objectiveKey(Task task) {
+        if (!"COMBO".equals(task.type)) return task.dimension + ":" + task.type + ":" + task.target;
+        List<String> parts = new ArrayList<>();
+        for (ComboPart part : task.comboParts) parts.add(part.type + ":" + part.target);
+        Collections.sort(parts);
+        return task.dimension + ":COMBO:" + String.join("|", parts);
+    }
+
+    private Set<String> recentObjectiveKeys(Set<String> ids) {
+        Set<String> keys = new HashSet<>();
+        for (String id : ids) {
+            Task task = loadTask(id);
+            if (task != null) keys.add(objectiveKey(task));
+        }
+        return keys;
     }
 
     private String questCategory(Task task) {
@@ -2315,10 +2337,12 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             ConfigurationSection available=pool();
             List<Task> candidates=new ArrayList<>();
             String replacingDimension = t.dimension;
+            Set<String> recentObjectives = recentObjectiveKeys(assignedToday);
             if(available!=null) for(String id:available.getKeys(false)) {
                 if(assignedToday.contains(id)) continue;
                 Task candidate=loadTask(id);
                 if(candidate!=null && isTaskEnabled(candidate)
+                        && !recentObjectives.contains(objectiveKey(candidate))
                         && candidate.dimension.equals(replacingDimension)) candidates.add(candidate);
             }
             if(candidates.isEmpty()) {
