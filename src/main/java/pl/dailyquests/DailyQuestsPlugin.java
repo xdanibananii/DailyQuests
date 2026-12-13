@@ -1849,19 +1849,35 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Player player = event.getPlayer();
         Material original = block.getType();
         String key = block.getWorld().getUID() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
-        if (!pendingArchaeology.add(key)) return;
-        Bukkit.getScheduler().runTaskLater(this, () -> {
-            pendingArchaeology.remove(key);
-            if (!player.isOnline() || !block.getChunk().isLoaded()
-                    || player.getWorld() != block.getWorld()
-                    || player.getLocation().distanceSquared(block.getLocation()) > 36) return;
-            Material expected = original == Material.SUSPICIOUS_SAND ? Material.SAND : Material.GRAVEL;
-            if (block.getType() != expected) return;
-            for (Task task : ensureTasks(player)) updateEvent(player, task, "BRUSH", "ANY", 1);
-        }, 10L);
+        UUID owner = player.getUniqueId();
+        UUID previous = pendingArchaeology.put(key, owner);
+        if (previous != null) return;
+        String day = today();
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int checks;
+            @Override public void run() {
+                UUID currentOwner = pendingArchaeology.get(key);
+                Player active = currentOwner == null ? null : Bukkit.getPlayer(currentOwner);
+                if (++checks > 60 || !day.equals(today()) || active == null
+                        || !block.getChunk().isLoaded() || active.getWorld() != block.getWorld()
+                        || active.getGameMode() != org.bukkit.GameMode.SURVIVAL
+                        || active.getLocation().distanceSquared(block.getLocation()) > 36
+                        || active.getInventory().getItemInMainHand().getType() != Material.BRUSH) {
+                    pendingArchaeology.remove(key);
+                    cancel();
+                    return;
+                }
+                if (block.getType() == original) return;
+                pendingArchaeology.remove(key);
+                cancel();
+                Material expected = original == Material.SUSPICIOUS_SAND ? Material.SAND : Material.GRAVEL;
+                if (block.getType() != expected) return;
+                for (Task task : ensureTasks(active)) updateEvent(active, task, "BRUSH", "ANY", 1);
+            }
+        }.runTaskTimer(this, 2L, 2L);
     }
 
-    private final Set<String> pendingArchaeology = new HashSet<>();
+    private final Map<String, UUID> pendingArchaeology = new HashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onQuestBlockPlace(BlockPlaceEvent event) {
