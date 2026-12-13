@@ -4309,138 +4309,72 @@ tasks:
     reward-xp: 350
     reward-item: EMERALD
     reward-item-amount: 2
-  diversity_combo_pale_oak_log_breeze_overworld:
-    name: "&dWyprawa: blade dębowe kłody i wichry"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+  diversity_boat_750:
+    name: "&bWilk rzeczny"
+    description: "&7Przepłyń łodzią 750 bloków"
+    difficulty: EASY
+    type: BOAT
     dimension: OVERWORLD
-    amount: 2
+    target: ANY
+    amount: 750
+    reward-xp: 250
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_boat_1500:
+    name: "&bKapitan wyprawy"
+    description: "&7Przepłyń łodzią 1500 bloków"
+    difficulty: MEDIUM
+    type: BOAT
+    dimension: OVERWORLD
+    target: ANY
+    amount: 1500
+    reward-xp: 400
+    reward-item: EMERALD
+    reward-item-amount: 2
+  diversity_glide_3000:
+    name: "&bPodniebny zwiadowca"
+    description: "&7Przeleć elytrą 3000 bloków"
+    difficulty: HARD
+    type: GLIDE
+    dimension: OVERWORLD
+    target: ANY
+    amount: 3000
     reward-xp: 550
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — blade dębowe kłody"
-        type: BREAK
-        target: PALE_OAK_LOG
-        amount: 32
-      second:
-        label: "&7Pokonaj 6 — wichry"
-        type: KILL
-        target: BREEZE
-        amount: 6
-
-  diversity_combo_dispenser_cookie_overworld:
-    name: "&dZapasy na drogę: dozowniki i ciastka"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_biome_3:
+    name: "&bMały odkrywca"
+    description: "&7Odwiedź 3 różne biomy"
+    difficulty: EASY
+    type: BIOME
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: ANY
+    amount: 3
+    reward-xp: 250
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — dozowniki"
-        type: CRAFT
-        target: DISPENSER
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — ciastka"
-        type: EAT
-        target: COOKIE
-        amount: 8
-
-  diversity_combo_vine_oak_fence_gate_overworld:
-    name: "&dWarsztat: pnącza i dębowe furtki"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
+    reward-item-amount: 2
+  diversity_biome_5:
+    name: "&bKartograf świata"
+    description: "&7Odwiedź 5 różnych biomów"
+    difficulty: MEDIUM
+    type: BIOME
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: ANY
+    amount: 5
+    reward-xp: 400
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wydobądź 32 — pnącza"
-        type: BREAK
-        target: VINE
-        amount: 32
-      second:
-        label: "&7Wytwórz 16 — dębowe furtki"
-        type: CRAFT
-        target: OAK_FENCE_GATE
-        amount: 16
-
-  diversity_combo_vex_birch_trapdoor_overworld:
-    name: "&dUzbrojenie osady: dręczycieli i brzozowe klapy"
-    description: "&7Wykonaj oba cele wyprawy"
+    reward-item-amount: 2
+  diversity_biome_8:
+    name: "&bWielka ekspedycja"
+    description: "&7Odwiedź 8 różnych biomów"
     difficulty: HARD
-    type: COMBO
+    type: BIOME
     dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
+    target: ANY
+    amount: 8
+    reward-xp: 650
     reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Pokonaj 6 — dręczycieli"
-        type: KILL
-        target: VEX
-        amount: 6
-      second:
-        label: "&7Wytwórz 16 — brzozowe klapy"
-        type: CRAFT
-        target: BIRCH_TRAPDOOR
-        amount: 16
-
-  diversity_combo_cat_cooked_rabbit_overworld:
-    name: "&dŻycie na farmie: koty i pieczone króliki"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Rozmnóż 4 — koty"
-        type: BREED
-        target: CAT
-        amount: 4
-      second:
-        label: "&7Zjedz 8 — pieczone króliki"
-        type: EAT
-        target: COOKED_RABBIT
-        amount: 8
-
-  diversity_combo_redstone_lamp_cooked_salmon_overworld:
-    name: "&dZapasy na drogę: lampy redstone i pieczone łososie"
-    description: "&7Wykonaj oba cele wyprawy"
-    difficulty: HARD
-    type: COMBO
-    dimension: OVERWORLD
-    amount: 2
-    reward-xp: 550
-    reward-item: EMERALD
-    reward-item-amount: 3
-    combo:
-      first:
-        label: "&7Wytwórz 16 — lampy redstone"
-        type: CRAFT
-        target: REDSTONE_LAMP
-        amount: 16
-      second:
-        label: "&7Zjedz 8 — pieczone łososie"
-        type: EAT
-        target: COOKED_SALMON
-        amount: 8
-
+    reward-item-amount: 2
   diversity_combo_lily_pad_oak_boat_overworld:
     name: "&dWarsztat: lilie wodne i łodzie"
     description: "&7Wykonaj oba cele wyprawy"
