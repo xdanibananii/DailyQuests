@@ -135,6 +135,8 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
                 s.executeUpdate("INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) SELECT uuid,task_id,day FROM player_tasks");
+                s.executeUpdate("CREATE TRIGGER IF NOT EXISTS task_history_insert AFTER INSERT ON player_tasks BEGIN INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) VALUES(NEW.uuid,NEW.task_id,NEW.day); END");
+                s.executeUpdate("CREATE TRIGGER IF NOT EXISTS task_history_update AFTER UPDATE OF task_id ON player_tasks BEGIN INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) VALUES(OLD.uuid,OLD.task_id,OLD.day); INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) VALUES(NEW.uuid,NEW.task_id,NEW.day); END");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
@@ -505,6 +507,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             }
         } catch (SQLException ex) {
             getLogger().warning(ex.getMessage());
+            return List.of();
         }
 
         Set<String> assignedToday = tasksAssignedRecently(uuid);
@@ -550,17 +553,25 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             end.add(takeDiverseTask(endCandidates, end, List.of()));
 
         List<Task> result = combineTasks(base, nether, end);
-        try (PreparedStatement delete = db.prepareStatement(
-                "DELETE FROM player_tasks WHERE uuid=? AND day=?")) {
-            delete.setString(1, uuid.toString());
-            delete.setString(2, day);
-            delete.executeUpdate();
+        try {
+            db.setAutoCommit(false);
+            try (PreparedStatement insert = db.prepareStatement(
+                    "INSERT INTO player_tasks(uuid,day,slot,task_id,progress,claimed) SELECT ?,?,COALESCE(MAX(slot),-1)+1,?,?,? FROM player_tasks WHERE uuid=? AND day=? HAVING NOT EXISTS (SELECT 1 FROM player_tasks WHERE uuid=? AND day=? AND task_id=?)")) {
+                for (Task task : result) {
+                    insert.setString(1, uuid.toString()); insert.setString(2, day);
+                    insert.setString(3, task.id); insert.setInt(4, task.progress); insert.setInt(5, task.claimed ? 1 : 0);
+                    insert.setString(6, uuid.toString()); insert.setString(7, day);
+                    insert.setString(8, uuid.toString()); insert.setString(9, day); insert.setString(10, task.id);
+                    insert.executeUpdate();
+                }
+            }
+            db.commit();
         } catch (SQLException ex) {
-            getLogger().warning("Nie udało się odświeżyć zadań: " + ex.getMessage());
-        }
-        for (int i = 0; i < result.size(); i++) {
-            save(uuid, i, result.get(i));
-            recordTaskHistory(uuid, result.get(i).id, day);
+            try { db.rollback(); } catch (SQLException rollback) { getLogger().severe(rollback.getMessage()); }
+            getLogger().warning("Nie udało się przydzielić zadań: " + ex.getMessage());
+            return List.of();
+        } finally {
+            try { db.setAutoCommit(true); } catch (SQLException ex) { getLogger().severe(ex.getMessage()); }
         }
         cache.put(uuid, result);
         cacheDay.put(uuid, day);
@@ -656,10 +667,11 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
     }
 
     private String color(String s){return ChatColor.translateAlternateColorCodes('&',s==null?"":s);}
-    private void save(UUID uuid,int slot,Task t) {
-        try(PreparedStatement p=db.prepareStatement("INSERT OR REPLACE INTO player_tasks(uuid,day,slot,task_id,progress,claimed) VALUES(?,?,?,?,?,?)")){
-            p.setString(1,uuid.toString());p.setString(2,today());p.setInt(3,slot);p.setString(4,t.id);p.setInt(5,t.progress);p.setInt(6,t.claimed?1:0);p.executeUpdate();
-        }catch(SQLException e){getLogger().warning("Blad zapisu zadania: "+e.getMessage());}
+    private boolean save(UUID uuid,int slot,Task t) {
+        try(PreparedStatement p=db.prepareStatement("UPDATE player_tasks SET progress=?,claimed=? WHERE uuid=? AND day=? AND task_id=?")){
+            p.setInt(1,t.progress);p.setInt(2,t.claimed?1:0);p.setString(3,uuid.toString());p.setString(4,today());p.setString(5,t.id);
+            return p.executeUpdate()==1;
+        }catch(SQLException e){getLogger().warning("Blad zapisu zadania: "+e.getMessage());return false;}
     }
     private Set<String> tasksAssignedRecently(UUID uuid) {
         Set<String> assigned = new HashSet<>();
@@ -2314,7 +2326,6 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 open(p);
                 return;
             }
-            p.setLevel(p.getLevel()-5);
             Collections.shuffle(candidates);
             List<Task> remaining = new ArrayList<>(tasks);
             remaining.remove(index);
@@ -2322,10 +2333,14 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             List<Task> sameTier = new ArrayList<>(candidates);
             sameTier.removeIf(task -> !task.difficulty.equals(t.difficulty));
             Task next=takeDiverseTask(sameTier.isEmpty() ? candidates : sameTier, remaining, List.of());
+            try (PreparedStatement replace = db.prepareStatement("UPDATE player_tasks SET task_id=?,progress=0,claimed=0 WHERE uuid=? AND day=? AND task_id=? AND claimed=0")) {
+                replace.setString(1,next.id);replace.setString(2,p.getUniqueId().toString());replace.setString(3,today());replace.setString(4,t.id);
+                if (replace.executeUpdate()!=1) return;
+            } catch (SQLException ex) { getLogger().warning(ex.getMessage()); return; }
+            p.setLevel(p.getLevel()-5);
             tasks.set(index,next);
             cache.put(p.getUniqueId(),tasks);
             cacheDay.put(p.getUniqueId(),today());
-            save(p.getUniqueId(),index,next);
             recordTaskHistory(p.getUniqueId(),next.id,today());
             p.playSound(p.getLocation(),Sound.ENTITY_EXPERIENCE_ORB_PICKUP,0.8f,1.4f);
             p.sendMessage(ChatColor.GREEN+"Wylosowano nowe zadanie za 5 poziomów XP: "+ChatColor.YELLOW+ChatColor.stripColor(next.name));
@@ -2334,7 +2349,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         }
         if(t.claimed){p.sendMessage(ChatColor.GRAY+"Ta nagroda zostala juz odebrana.");return;}
         if(t.progress<t.amount){p.sendMessage(ChatColor.RED+"To zadanie nie jest jeszcze ukonczone.");return;}
-        t.claimed=true;save(p.getUniqueId(),index,t);
+        t.claimed=true;if(!save(p.getUniqueId(),index,t)){t.claimed=false;return;}
         if(t.xp>0)p.giveExp(t.xp);
         incrementCompleted(p.getUniqueId());
         Material reward=material(t.rewardItem);
