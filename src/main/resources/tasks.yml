@@ -7019,12 +7019,12 @@ tasks:
     reward-item: EMERALD
     reward-item-amount: 2
 
-  end_expansion_craft_end_rod:
-    name: "&dLatarnie Kresu"
-    description: "&7Wytwórz 16 end rod w Endzie"
+  end_expansion_craft_glass_pane:
+    name: "&dPrzeszklenie obserwatorium"
+    description: "&7Wytwórz 16 szyb w Endzie"
     difficulty: MEDIUM
     type: CRAFT
-    target: END_ROD
+    target: GLASS_PANE
     dimension: THE_END
     amount: 16
     reward-xp: 450
@@ -7055,26 +7055,26 @@ tasks:
     reward-item: EMERALD
     reward-item-amount: 2
 
-  end_expansion_craft_purpur_stairs:
-    name: "&dKamieniarz Kresu"
-    description: "&7Wytwórz 24 purpur stairs w Endzie"
+  end_expansion_craft_stone_button:
+    name: "&dMechanizmy stacji"
+    description: "&7Wytwórz 24 kamienne przyciski w Endzie"
     difficulty: MEDIUM
     type: CRAFT
-    target: PURPUR_STAIRS
+    target: STONE_BUTTON
     dimension: THE_END
     amount: 24
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
 
-  end_expansion_craft_end_stone_bricks:
-    name: "&dCegielnia Kresu"
-    description: "&7Wytwórz 64 end stone bricks w Endzie"
+  end_expansion_craft_chest:
+    name: "&dMagazyn ekspedycji"
+    description: "&7Wytwórz 8 skrzyń w Endzie"
     difficulty: MEDIUM
     type: CRAFT
-    target: END_STONE_BRICKS
+    target: CHEST
     dimension: THE_END
-    amount: 64
+    amount: 8
     reward-xp: 450
     reward-item: EMERALD
     reward-item-amount: 2
