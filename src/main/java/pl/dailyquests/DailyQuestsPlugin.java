@@ -133,6 +133,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_music_plays (uuid TEXT NOT NULL, day TEXT NOT NULL, disc TEXT NOT NULL, PRIMARY KEY(uuid,day,disc))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS quest_biome_visits (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, biome TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension,biome))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS task_history (uuid TEXT NOT NULL, task_id TEXT NOT NULL, assigned_day TEXT NOT NULL, PRIMARY KEY(uuid,task_id,assigned_day))");
+                s.executeUpdate("INSERT OR IGNORE INTO task_history(uuid,task_id,assigned_day) SELECT uuid,task_id,day FROM player_tasks");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS daily_set_rewards (uuid TEXT NOT NULL, day TEXT NOT NULL, dimension TEXT NOT NULL, PRIMARY KEY(uuid,day,dimension))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS combo_progress (uuid TEXT NOT NULL, day TEXT NOT NULL, task_id TEXT NOT NULL, part INTEGER NOT NULL, progress INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uuid,day,task_id,part))");
                 s.executeUpdate("CREATE TABLE IF NOT EXISTS placed_wood_blocks (world TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, z INTEGER NOT NULL, material TEXT NOT NULL, PRIMARY KEY(world,x,y,z))");
@@ -505,7 +506,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             getLogger().warning(ex.getMessage());
         }
 
-        Set<String> assignedToday = tasksAssignedToday(uuid);
+        Set<String> assignedToday = tasksAssignedRecently(uuid);
         for (Task task : base) {
             assignedToday.add(task.id);
             recordTaskHistory(uuid, task.id, day);
@@ -540,7 +541,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         Collections.shuffle(baseCandidates);
         Collections.shuffle(netherCandidates);
         Collections.shuffle(endCandidates);
-        base.addAll(selectDailyBaseTasks(baseCandidates));
+        base.addAll(selectDailyBaseTasks(baseCandidates, base, requiredBase));
         while (nether.size() < requiredNether && !netherCandidates.isEmpty())
             nether.add(netherCandidates.remove(0));
         while (end.size() < requiredEnd && !endCandidates.isEmpty())
@@ -564,7 +565,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         return result;
     }
 
-    private List<Task> selectDailyBaseTasks(List<Task> candidates) {
+    private List<Task> selectDailyBaseTasks(List<Task> candidates, List<Task> existing, int required) {
         Map<String, List<Task>> byDifficulty = new HashMap<>();
         for (String difficulty : List.of("EASY", "MEDIUM", "HARD")) {
             byDifficulty.put(difficulty, new ArrayList<>());
@@ -575,7 +576,10 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         for (List<Task> group : byDifficulty.values()) Collections.shuffle(group);
 
         List<Task> selected = new ArrayList<>(5);
-        for (String difficulty : List.of("EASY", "EASY", "MEDIUM", "MEDIUM", "HARD")) {
+        List<String> desired = new ArrayList<>(List.of("EASY", "EASY", "MEDIUM", "MEDIUM", "HARD"));
+        for (Task task : existing) desired.remove(task.difficulty);
+        for (String difficulty : desired) {
+            if (existing.size() + selected.size() >= required) break;
             List<Task> group = byDifficulty.get(difficulty);
             if (group != null && !group.isEmpty()) selected.add(group.remove(0));
         }
@@ -584,9 +588,9 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
         List<Task> fallback = new ArrayList<>();
         for (List<Task> group : byDifficulty.values()) fallback.addAll(group);
         Collections.shuffle(fallback);
-        while (selected.size() < 5 && !fallback.isEmpty()) selected.add(fallback.remove(0));
+        while (existing.size() + selected.size() < required && !fallback.isEmpty()) selected.add(fallback.remove(0));
 
-        if (selected.size() < 5) {
+        if (existing.size() + selected.size() < required) {
             getLogger().warning("Pula zadań Overworld zawiera mniej niż 5 dostępnych zadań; przydzielono "
                     + selected.size() + ".");
         }
@@ -629,17 +633,17 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
             p.setString(1,uuid.toString());p.setString(2,today());p.setInt(3,slot);p.setString(4,t.id);p.setInt(5,t.progress);p.setInt(6,t.claimed?1:0);p.executeUpdate();
         }catch(SQLException e){getLogger().warning("Blad zapisu zadania: "+e.getMessage());}
     }
-    private Set<String> tasksAssignedToday(UUID uuid) {
+    private Set<String> tasksAssignedRecently(UUID uuid) {
         Set<String> assigned = new HashSet<>();
         try (PreparedStatement query = db.prepareStatement(
-                "SELECT task_id FROM task_history WHERE uuid=? AND assigned_day=?")) {
+                "SELECT DISTINCT task_id FROM task_history WHERE uuid=? AND assigned_day>=date(?, '-7 days')")) {
             query.setString(1, uuid.toString());
             query.setString(2, today());
             try (ResultSet result = query.executeQuery()) {
                 while (result.next()) assigned.add(result.getString(1));
             }
         } catch (SQLException ex) {
-            getLogger().warning("Nie udało się odczytać dzisiejszej historii zadań: " + ex.getMessage());
+            getLogger().warning("Nie udało się odczytać siedmiodniowej historii zadań: " + ex.getMessage());
         }
         return assigned;
     }
@@ -1113,7 +1117,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 while(playerRows.next()) {
                     String uuid=playerRows.getString(1);
                     List<TaskSlot> replacements=new ArrayList<>();
-                    Set<String> assigned=new HashSet<>();
+                    Set<String> assigned=tasksAssignedRecently(UUID.fromString(uuid));
                     try(PreparedStatement rows=db.prepareStatement("SELECT slot,task_id FROM player_tasks WHERE uuid=? AND day=? ORDER BY slot")) {
                         rows.setString(1,uuid); rows.setString(2,day);
                         try(ResultSet tasks=rows.executeQuery()) {
@@ -2199,7 +2203,7 @@ public final class DailyQuestsPlugin extends JavaPlugin implements Listener, Com
                 open(p);
                 return;
             }
-            Set<String> assignedToday=tasksAssignedToday(p.getUniqueId());
+            Set<String> assignedToday=tasksAssignedRecently(p.getUniqueId());
             // Also protect against task assignments made before daily history was introduced.
             for(Task existing:tasks) {
                 assignedToday.add(existing.id);
